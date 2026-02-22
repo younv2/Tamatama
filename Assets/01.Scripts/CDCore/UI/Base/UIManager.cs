@@ -1,0 +1,216 @@
+/*
+ UIManager v0.2
+
+기능
+    - UI 관리 
+    - 캔버스 생성
+    - 팝업 스택 관리 및 활성화/비활성화
+    - Fade 관리
+ Todo
+    -
+ 
+ */
+using Cysharp.Threading.Tasks;
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace CD.Core
+{
+    public class UIManager : Singleton<UIManager>
+    {
+        private Dictionary<Type, BasePopup> m_Popups = new();
+        private Dictionary<CanvasType, Transform> m_CanvasRoots = new();
+        private List<BasePopup> m_PopupList = new();
+
+        private FadeHandler m_FadeHandler;
+        private ToastHandler m_ToastHandler;
+        private const string prefabPath = "UI/Prefab";
+        public void Init()
+        {
+            var canvasTypes = Enum.GetValues(typeof(CanvasType));
+            m_FadeHandler = new();
+            m_ToastHandler = new();
+            foreach (CanvasType type in canvasTypes)
+            {
+                CreateCanvas(type);
+            }
+
+            m_FadeHandler.InitFade();
+            m_ToastHandler.Init();
+        }
+        #region Canvas 관련
+        public void CreateCanvas(CanvasType _canvasType, bool _isDontDestroy = true)
+        {
+            GameObject canvasObject = new GameObject($"Canvas_{_canvasType.ToString()}");
+            UnityEngine.Object.DontDestroyOnLoad(canvasObject);
+            Canvas canvas = canvasObject.AddComponent<Canvas>();
+
+            canvas.renderMode = RenderMode.ScreenSpaceCamera;
+            canvas.worldCamera = CameraManager.Instance.UICamera;
+            canvas.sortingOrder = (int)_canvasType;
+            canvas.gameObject.layer = LayerMask.NameToLayer("UI");
+            canvas.planeDistance = 100;
+            canvasObject.AddComponent<GraphicRaycaster>();
+            CanvasScaler canvasScaler = canvasObject.AddComponent<CanvasScaler>();
+            canvasScaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+
+            canvasScaler.referenceResolution = new Vector2(1920, 1080);
+            canvasScaler.matchWidthOrHeight = 0.5f;
+
+            GameObject container = new GameObject($"Container", typeof(RectTransform));
+            container.transform.SetParent(canvasObject.transform, false);
+            RectTransform rect = container.GetComponent<RectTransform>();
+
+            rect.anchorMin = new Vector2(0, 0);
+            rect.anchorMax = new Vector2(1, 1);
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+
+            rect.pivot = new Vector2(0.5f, 0.5f);
+            rect.localScale = Vector3.one;
+            if (_canvasType != CanvasType.Fade)
+                container.AddComponent<UISafeArea>();
+            m_CanvasRoots.Add(_canvasType, container.transform);
+        }
+
+        public bool TryGetCanvasRoot(CanvasType _canvasType, out Transform _root)
+        {
+            _root = null;
+            if (m_CanvasRoots.TryGetValue(_canvasType,out var transform))
+            {
+                _root = transform;
+                return true;
+            }
+            return false;
+        }
+        #endregion
+
+        #region 팝업 관련
+        public void RegisterPopup<T>(T _popup) where T : BasePopup
+        {
+            if (!m_Popups.ContainsKey(typeof(T)))
+            {
+                m_Popups.Add(typeof(T), _popup);
+                _popup.gameObject.SetActive(false);
+            }
+        }
+        public UniTask RegisterPopupAsync<T>(string _path) where T : BasePopup
+        {
+            var utcs = new UniTaskCompletionSource();
+            
+            ResourcesSystem.Instance.LoadResourceAsync<GameObject>(_path).ForgetWithFinishCallback((prefab) =>
+            {
+                if (prefab != null)
+                {
+                    GameObject instance = GameObject.Instantiate(prefab);
+                    T popup = instance.GetComponent<T>();
+
+                    RegisterPopup(popup);
+                }
+                else
+                {
+                    Logger.LogError($"[UIManager] 팝업 로드 실패: {_path}");
+                }
+
+                utcs.TrySetResult();
+            });
+
+            return utcs.Task;
+        }
+        public T RegisterPopup<T>(string _path) where T : BasePopup
+        {
+            var prefab = ResourcesSystem.Instance.LoadResource<GameObject>(_path);
+
+            GameObject instance = GameObject.Instantiate(prefab);
+            T popup = instance.GetComponent<T>();
+
+            RegisterPopup(popup);
+
+            return popup;
+        }
+        public T ShowPopup<T>(CanvasType _canvasType) where T : BasePopup
+        {
+            if (!m_CanvasRoots.TryGetValue(_canvasType, out var container))
+                return null;
+
+            if (!m_Popups.TryGetValue(typeof(T), out var basePopup))
+                basePopup = RegisterPopup<T>($"{prefabPath}/{typeof(T).Name}.prefab");
+
+            T popup = basePopup as T;
+            if (popup == null) return null;
+
+            popup.transform.SetParent(container, false);
+            popup.transform.SetAsLastSibling();
+
+            if (m_PopupList.Contains(popup))
+            {
+                m_PopupList.Remove(popup);
+            }
+            m_PopupList.Add(popup);
+
+            popup.Show();
+            return popup;
+        }
+        public void CloseAllPopups()
+        {
+            var popupsToClose = m_PopupList.ToArray();
+
+            foreach (var popup in popupsToClose)
+            {
+                if (popup.gameObject.activeSelf)
+                {
+                    ClosePopup(popup);
+                }
+            }
+            m_PopupList.Clear();
+        }
+        public void CloseTopPopup()
+        {
+            if (m_PopupList.Count == 0) return;
+
+            BasePopup topPopup = m_PopupList[m_PopupList.Count - 1];
+
+            if (topPopup.OnEscape())
+            {
+                ClosePopup(topPopup);
+            }
+        }
+
+        public void ClosePopup(BasePopup _popup)
+        {
+            if (m_PopupList.Contains(_popup))
+            {
+                m_PopupList.Remove(_popup);
+            }
+
+            _popup.Hide();
+            _popup.transform.SetParent(null);
+        }
+        #endregion
+
+        
+        public async UniTask ShowFadeIn(float _duration = 1f,CancellationToken _token = default)
+        {
+            await m_FadeHandler.ShowFadeIn(_duration,_token);
+        }
+
+        public async UniTask ShowFadeOut(float _duration = 1f, CancellationToken _token = default)
+        {
+            await m_FadeHandler.ShowFadeOut(_duration,_token);
+        }
+        public async UniTask ShowFadeInOut(float _inDuration = 1f,float _outDuration = 1f,float _delay = 0f, CancellationToken _token = default)
+        {
+            await m_FadeHandler.ShowFadeInOut(_inDuration,_outDuration, _delay, _token);
+        }
+
+        public void ShowToastMessage(string _str, float _duration = 1f, CancellationToken _token = default)
+        {
+            m_ToastHandler.ShowToastMsg(_str,_duration,_token);
+        }
+
+    }
+
+}

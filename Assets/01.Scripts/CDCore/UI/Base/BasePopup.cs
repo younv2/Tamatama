@@ -1,0 +1,47 @@
+/*
+ BasePopup v0.1
+
+기능 
+    - 기본 팝업 기능
+    - 
+ Todo
+    -
+ 
+ */
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace CD.Core
+{
+    public abstract class BasePopup : BaseUI
+    {
+        [SerializeField] private Button m_CloseBtn;
+
+        public override void OnInit()
+        {
+            if (m_CloseBtn != null)
+            {
+                m_CloseBtn.onClick.RemoveAllListeners();
+                m_CloseBtn.onClick.AddListener(OnClose);
+            }
+            else
+                Debug.LogWarning($"[로그]{gameObject.name} - CloseBtn 할당 필요");
+
+            OnPopupInit();
+        }
+
+        public abstract void OnPopupInit();
+
+        public void OnClose()
+        {
+            UIManager.Instance.ClosePopup(this);
+        }
+
+        public virtual bool OnEscape()
+        {
+            OnClose();
+            return true;
+        }
+    }
+}
+

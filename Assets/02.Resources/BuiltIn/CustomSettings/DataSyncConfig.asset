@@ -1,0 +1,39 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a3ee2c740a6cb1a4b9ed0b221e4655b4, type: 3}
+  m_Name: DataSyncConfig
+  m_EditorClassIdentifier: 
+  ExportFormat: 0
+  SavePath: Assets/AddressableResources/Remote/Data
+  SheetList:
+  - FileName: Item
+    SheetId: 1qoDld5j-F5qvgTxgeP1vj_Y9k6jr7uUFKo9dQnPN3u4
+    TabName:
+    - Item
+    - EggItem
+    - EquipmentItem
+    IsSplitFiles: 1
+    GroupByColumn: 
+    KeyColumn: 
+    SplitExportColumns: []
+    SubFolder: 
+  - FileName: Language
+    SheetId: 1UdxuqrRtrJd9rcSkx7adC9T52P1hmO2pKWMDe6LD9Yk
+    TabName:
+    - "\uC2DC\uD2B81"
+    IsSplitFiles: 0
+    GroupByColumn: Category
+    KeyColumn: Key
+    SplitExportColumns:
+    - KR
+    - EN
+    SubFolder: Language

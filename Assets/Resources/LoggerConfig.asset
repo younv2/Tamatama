@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ed52a8842c536a47bcf25c95b606d4e, type: 3}
+  m_Name: LoggerConfig
+  m_EditorClassIdentifier: Assembly-CSharp::CD.Core.LoggerConfigSO
+  MasterLogSwitch: 1
+  LoggerConfigs:
+  - LogType: 6
+    IsEnabled: 1
+    Color: {r: 1, g: 0, b: 0.98475456, a: 0}
+  - LogType: 0
+    IsEnabled: 1
+    Color: {r: 1, g: 0.32040966, b: 0, a: 0}
+  - LogType: 2
+    IsEnabled: 1
+    Color: {r: 0, g: 1, b: 0.9330976, a: 0}
+  - LogType: 3
+    IsEnabled: 1
+    Color: {r: 0, g: 1, b: 0.39954376, a: 0}
+  - LogType: 4
+    IsEnabled: 1
+    Color: {r: 0.8473921, g: 1, b: 0, a: 0}
+  - LogType: 5
+    IsEnabled: 1
+    Color: {r: 0.1445632, g: 0, b: 1, a: 0}
+  - LogType: 1
+    IsEnabled: 1
+    Color: {r: 0.019096127, g: 0.735849, b: 0, a: 0}
