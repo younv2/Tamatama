@@ -40,12 +40,14 @@ namespace CD.Core
 
         private SimpleObjectPool<AudioSource> m_SfxPool;
 
-        public bool IsInit  { get; }
+        public bool IsInit  { get; private set; }
 
         public UniTask InitAsync()
         {
             m_SfxPool = new SimpleObjectPool<AudioSource>();
             m_SfxPool.Init(m_SfxPrefab, m_SfxContainer, 10, 30);
+
+            IsInit = true;
 
             return UniTask.CompletedTask;
         }

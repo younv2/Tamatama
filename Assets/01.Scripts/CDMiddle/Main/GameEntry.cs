@@ -10,6 +10,9 @@ public class GameEntry : MonoBehaviour
     private async void Start()
     {
         await SoundManager.Instance.InitAsync();
+
+        await SafeAreaManager.Instance.InitAsync();
+
         await UIManager.Instance.InitAsync();
     }
 

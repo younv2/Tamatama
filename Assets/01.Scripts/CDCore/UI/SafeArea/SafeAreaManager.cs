@@ -1,8 +1,9 @@
 using System.Collections.Generic;
 using UnityEngine;
 using CD.Core;
+using Cysharp.Threading.Tasks;
 
-public class SafeAreaManager : Singleton<SafeAreaManager>
+public class SafeAreaManager : Singleton<SafeAreaManager>,IInitializable
 {
     private List<UISafeArea> m_Areas = new List<UISafeArea>();
     private Rect m_CachedSafeArea;
@@ -11,12 +12,18 @@ public class SafeAreaManager : Singleton<SafeAreaManager>
     private Vector2 m_MinAnchor;
     private Vector2 m_MaxAnchor;
 
-    public void Init()
+    public bool IsInit { get; private set; }
+
+    public UniTask InitAsync()
     {
         m_CachedSafeArea = Screen.safeArea;
         m_CachedScreenSize = new Vector2Int(Screen.width, Screen.height);
 
         CalculateAnchor();
+
+        IsInit = true;
+        return UniTask.CompletedTask;
+
     }
 
     public void Register(UISafeArea _area)
@@ -42,5 +49,10 @@ public class SafeAreaManager : Singleton<SafeAreaManager>
         {
             m_Areas[cnt].Run(m_MinAnchor, m_MaxAnchor);
         }
+    }
+
+    UniTask IInitializable.InitAsync()
+    {
+        throw new System.NotImplementedException();
     }
 }

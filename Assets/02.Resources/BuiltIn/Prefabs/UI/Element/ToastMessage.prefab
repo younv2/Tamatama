@@ -65,7 +65,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: sdfsdfds
+  m_text: '[NO_TABLE::]'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 28c974967ceb38e4aa4affcafc1d4028, type: 2}
   m_sharedMaterial: {fileID: -5876338173598151039, guid: 28c974967ceb38e4aa4affcafc1d4028, type: 2}
@@ -229,4 +229,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 584bea6094910f843b6beb2852a2e8d3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ToastMessage
-  m_Text: {fileID: 0}
+  m_Text: {fileID: 8565683294143700419}

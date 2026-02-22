@@ -1,10 +1,12 @@
 /*
- UIManager v0.2
+ UIManager v0.3
 
 기능
     - UI 관리 
     - 캔버스 생성
     - 팝업 스택 관리 및 활성화/비활성화
+    - 일반 UI (HUD, 고정 패널) 관리
+    - 토스트 메시지 관리
     - Fade 관리
  Todo
     -
@@ -27,9 +29,9 @@ namespace CD.Core
 
         private FadeHandler m_FadeHandler;
         private ToastHandler m_ToastHandler;
-        private const string prefabPath = "UI/Prefab";
+        private const string prefabPath = "Prefabs/UI";
 
-        public bool IsInit => throw new NotImplementedException();
+        public bool IsInit { get; private set; }
 
         public UniTask InitAsync()
         {
@@ -43,6 +45,8 @@ namespace CD.Core
 
             m_FadeHandler.InitFade();
             m_ToastHandler.Init();
+
+            IsInit = true;
 
             return UniTask.CompletedTask;
         }
@@ -142,7 +146,7 @@ namespace CD.Core
                 return null;
 
             if (!m_Popups.TryGetValue(typeof(T), out var basePopup))
-                basePopup = RegisterPopup<T>($"{prefabPath}/{typeof(T).Name}.prefab");
+                basePopup = RegisterPopup<T>($"{prefabPath}/Popup/{typeof(T).Name}.prefab");
 
             T popup = basePopup as T;
             if (popup == null) return null;
@@ -196,7 +200,80 @@ namespace CD.Core
         }
         #endregion
 
-        
+        #region 일반 UI (HUD, 고정 패널) 관련
+
+        // 팝업이 아닌 일반 UI들을 보관할 딕셔너리 (스택으로 관리하지 않음)
+        private Dictionary<Type, BaseUI> m_FixedUIs = new();
+
+        public void RegisterUI<T>(T _ui) where T : BaseUI
+        {
+            if (!m_FixedUIs.ContainsKey(typeof(T)))
+            {
+                m_FixedUIs.Add(typeof(T), _ui);
+                _ui.gameObject.SetActive(false);
+            }
+        }
+
+        public T RegisterUI<T>(string _path) where T : BaseUI
+        {
+            // 이미 등록되어 있다면 그걸 반환
+            if (m_FixedUIs.TryGetValue(typeof(T), out var existingUI))
+                return existingUI as T;
+
+            var prefab = ResourcesSystem.Instance.LoadResource<GameObject>(_path);
+            if (prefab == null)
+            {
+                CDLogger.LogError($"[UIManager] UI 로드 실패: {_path}");
+                return null;
+            }
+
+            GameObject instance = GameObject.Instantiate(prefab);
+            T ui = instance.GetComponent<T>();
+
+            RegisterUI(ui);
+            return ui;
+        }
+
+        public T ShowUI<T>(CanvasType _canvasType) where T : BaseUI
+        {
+            if (!m_CanvasRoots.TryGetValue(_canvasType, out var container))
+            {
+                CDLogger.LogError($"[UIManager] {_canvasType} 캔버스를 찾을 수 없습니다.");
+                return null;
+            }
+
+            if (!m_FixedUIs.TryGetValue(typeof(T), out var baseUI))
+            {
+                baseUI = RegisterUI<T>($"{prefabPath}/Element/{typeof(T).Name}.prefab");
+            }
+
+            T ui = baseUI as T;
+            if (ui == null) return null;
+
+            ui.transform.SetParent(container, false);
+
+            ui.transform.SetAsLastSibling();
+            ui.Show();
+
+            return ui;
+        }
+
+        public void HideUI<T>() where T : BaseUI
+        {
+            if (m_FixedUIs.TryGetValue(typeof(T), out var ui))
+            {
+                ui.Hide();
+            }
+        }
+
+        public T GetUI<T>() where T : BaseUI
+        {
+            if (m_FixedUIs.TryGetValue(typeof(T), out var ui))
+                return ui as T;
+            return null;
+        }
+
+        #endregion
         public async UniTask ShowFadeIn(float _duration = 1f,CancellationToken _token = default)
         {
             await m_FadeHandler.ShowFadeIn(_duration,_token);

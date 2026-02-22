@@ -1,16 +1,25 @@
 using UnityEngine;
 using CD.Core;
+using Cysharp.Threading.Tasks;
 public class GameSystem : MonoSingleton<GameSystem>
 {
     private async void Start()
     {
 #if UNITY_EDITOR
+        await CheckInitAsync();
 
-        if(SoundManager.Instance.IsInit) 
-            return;
-        CDLogger.Log("[GameSystem] 초기화되지 않은 매니저들을 강제 부팅합니다. (Editor Only)",CDLogType.System);
-        await SoundManager.Instance.InitAsync();
-        await UIManager.Instance.InitAsync();
 #endif
+        UILoader.Load();
+    }
+    public UniTask CheckInitAsync()
+    {
+        if (SoundManager.Instance.IsInit)
+            return UniTask.CompletedTask;
+        CDLogger.Log("[GameSystem] 초기화되지 않은 매니저들을 강제 부팅합니다. (Editor Only)", CDLogType.System);
+        SoundManager.Instance.InitAsync();
+        SafeAreaManager.Instance.InitAsync();
+        UIManager.Instance.InitAsync();
+
+        return UniTask.CompletedTask;
     }
 }
