@@ -38,7 +38,7 @@ namespace CD.Core
             if (Events.TryGetValue(type, out Delegate del))
             {
                 (del as Action<T>)?.Invoke(_eventData);
-                Logger.Log("이벤트 실행 됨.", LogType.System, _filePath, _memberName);
+                CDLogger.Log("이벤트 실행 됨.", CDLogType.System, _filePath, _memberName);
             }
         }
 

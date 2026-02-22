@@ -16,7 +16,7 @@ namespace CD.Core
             AsyncOperation op = SceneManager.LoadSceneAsync(_sceneName);
             await op.ToUniTask();
 
-            Logger.Log($"{_sceneName} 씬 로드 완료!",LogType.System);
+            CDLogger.Log($"{_sceneName} 씬 로드 완료!",CDLogType.System);
         }
         public async UniTask LoadSceneWithLoadingScene(string _sceneName, string _loadingSceneName)
         {

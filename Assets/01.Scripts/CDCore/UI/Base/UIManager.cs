@@ -19,7 +19,7 @@ using UnityEngine.UI;
 
 namespace CD.Core
 {
-    public class UIManager : Singleton<UIManager>
+    public class UIManager : Singleton<UIManager>, IInitializable
     {
         private Dictionary<Type, BasePopup> m_Popups = new();
         private Dictionary<CanvasType, Transform> m_CanvasRoots = new();
@@ -28,7 +28,10 @@ namespace CD.Core
         private FadeHandler m_FadeHandler;
         private ToastHandler m_ToastHandler;
         private const string prefabPath = "UI/Prefab";
-        public void Init()
+
+        public bool IsInit => throw new NotImplementedException();
+
+        public UniTask InitAsync()
         {
             var canvasTypes = Enum.GetValues(typeof(CanvasType));
             m_FadeHandler = new();
@@ -40,6 +43,8 @@ namespace CD.Core
 
             m_FadeHandler.InitFade();
             m_ToastHandler.Init();
+
+            return UniTask.CompletedTask;
         }
         #region Canvas 관련
         public void CreateCanvas(CanvasType _canvasType, bool _isDontDestroy = true)
@@ -112,7 +117,7 @@ namespace CD.Core
                 }
                 else
                 {
-                    Logger.LogError($"[UIManager] 팝업 로드 실패: {_path}");
+                    CDLogger.LogError($"[UIManager] 팝업 로드 실패: {_path}");
                 }
 
                 utcs.TrySetResult();
@@ -211,6 +216,7 @@ namespace CD.Core
             m_ToastHandler.ShowToastMsg(_str,_duration,_token);
         }
 
+        
     }
 
 }

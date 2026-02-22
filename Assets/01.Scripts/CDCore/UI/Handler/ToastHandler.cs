@@ -12,7 +12,7 @@ namespace CD.Core
 
         public void Init()
         {
-            ResourcesSystem.Instance.LoadResourceAsync<GameObject>("UI/Prefab/ToastMessage.prefab").ForgetWithFinishCallback((prefab) =>
+            ResourcesSystem.Instance.LoadResourceAsync<GameObject>("Prefabs/UI/Element/ToastMessage.prefab").ForgetWithFinishCallback((prefab) =>
             {
                 m_ToastMessagePrefab = prefab;
                 if (UIManager.Instance.TryGetCanvasRoot(CanvasType.System_Overlay, out var root))

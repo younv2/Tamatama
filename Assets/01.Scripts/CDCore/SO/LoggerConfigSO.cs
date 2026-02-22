@@ -16,7 +16,7 @@ namespace CD.Core
     [Serializable]
     public class LoggerConfig
     {
-        public LogType LogType;
+        public CDLogType LogType;
         public bool IsEnabled = true;
         public Color Color = Color.white;
     }
@@ -31,14 +31,14 @@ namespace CD.Core
         {
             if (LoggerConfigs == null) return;
 
-            var duplicateCheck = new System.Collections.Generic.HashSet<LogType>();
+            var duplicateCheck = new System.Collections.Generic.HashSet<CDLogType>();
             foreach (var config in LoggerConfigs)
             {
                 if (config == null) continue;
 
                 if (duplicateCheck.Contains(config.LogType))
                 {
-                    Logger.Log($"중복된 타입이 발견되었습니다: {config.LogType}",LogType.System);
+                    CDLogger.Log($"중복된 타입이 발견되었습니다: {config.LogType}",CDLogType.System);
                 }
                 else
                 {

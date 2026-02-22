@@ -2,19 +2,15 @@
  게임의 시작점
 */
 
+using CD.Core;
 using UnityEngine;
 
 public class GameEntry : MonoBehaviour
 {
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    private async void Start()
     {
-        
+        await SoundManager.Instance.InitAsync();
+        await UIManager.Instance.InitAsync();
     }
 
-    // Update is called once per frame
-    void Update()
-    {
-        
-    }
 }

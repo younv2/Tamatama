@@ -30,7 +30,7 @@ namespace CD.Core
 
                 if (handle.Result is not T result)
                 {
-                    Logger.LogError($"타입 불일치! Path: {_path}, Requested: {typeof(T)}, Cached: {handle.Result?.GetType()}");
+                    CDLogger.LogError($"타입 불일치! Path: {_path}, Requested: {typeof(T)}, Cached: {handle.Result?.GetType()}");
                     return null;
                 }
                 return result;
@@ -49,14 +49,14 @@ namespace CD.Core
                 }
                 else
                 {
-                    Logger.LogError($"[ResourcesSystem] 로드 실패: {_path}");
+                    CDLogger.LogError($"[ResourcesSystem] 로드 실패: {_path}");
                     m_Handles.Remove(_path);
                     return null;
                 }
             }
             catch (Exception e)
             {
-                Logger.LogError($"[ResourcesSystem] 예외 발생: {e.Message}");
+                CDLogger.LogError($"[ResourcesSystem] 예외 발생: {e.Message}");
                 m_Handles.Remove(_path);
                 return null;
             }

@@ -21,7 +21,7 @@ namespace CD.Core
         Warning,
         Error
     }
-    public enum LogType
+    public enum CDLogType
     {
         System,
         Gameplay,
@@ -31,12 +31,12 @@ namespace CD.Core
         Performance,
         Custom
     }
-    public static class Logger
+    public static class CDLogger
     {
         private static LoggerConfigSO m_Config;
-        private static Dictionary<LogType, string> m_LogColorDict = new Dictionary<LogType, string>();
-        private static Dictionary<LogType, bool> m_LogEnabledDict = new Dictionary<LogType, bool>();
-        static Logger()
+        private static Dictionary<CDLogType, string> m_LogColorDict = new Dictionary<CDLogType, string>();
+        private static Dictionary<CDLogType, bool> m_LogEnabledDict = new Dictionary<CDLogType, bool>();
+        static CDLogger()
         {
             m_Config = UnityEngine.Resources.Load<LoggerConfigSO>("LoggerConfig");
 
@@ -49,7 +49,7 @@ namespace CD.Core
                 }
             }
         }
-        public static bool Assert(bool _condition, string _message, LogType _type = LogType.System)
+        public static bool Assert(bool _condition, string _message, CDLogType _type = CDLogType.System)
         {
             if (!_condition)
             {
@@ -58,7 +58,7 @@ namespace CD.Core
             }
             return true; 
         }
-        public static bool IsNull<T>(T _target, string _message = "", LogType _type = LogType.System) where T : class
+        public static bool IsNull<T>(T _target, string _message = "", CDLogType _type = CDLogType.System) where T : class
         {
             // 유니티 오브젝트의 경우 '가짜 Null' 체크를 위해 별도 처리 필요
             if (_target is UnityEngine.Object unityObj)
@@ -82,21 +82,21 @@ namespace CD.Core
             return false;
         }
         [Conditional("ENABLE_LOG")]
-        public static void Log(string _message, LogType _logType = LogType.Custom,
+        public static void Log(string _message, CDLogType _logType = CDLogType.Custom,
             [CallerFilePath] string _path = "", [CallerMemberName] string _mem = "")
         {
             DoLog(LogLevel.Info, _logType, _message, _path, _mem);
         }
 
         [Conditional("ENABLE_LOG")]
-        public static void LogWarning(string _message, LogType _logType = LogType.System,
+        public static void LogWarning(string _message, CDLogType _logType = CDLogType.System,
             [CallerFilePath] string _path = "", [CallerMemberName] string _mem = "")
         {
             DoLog(LogLevel.Warning, _logType, _message, _path, _mem);
         }
 
         [Conditional("ENABLE_LOG")]
-        public static void LogError(string _message, LogType _logType = LogType.System,
+        public static void LogError(string _message, CDLogType _logType = CDLogType.System,
             [CallerFilePath] string _path = "", [CallerMemberName] string _mem = "")
         {
             DoLog(LogLevel.Error, _logType, _message, _path, _mem);
@@ -111,7 +111,7 @@ namespace CD.Core
         /// <param name="_filePath"></param>
         /// <param name="_memberName"></param>
         [Conditional("ENABLE_LOG")]
-        private static void DoLog(LogLevel _logLevel = LogLevel.Info, LogType _logType = LogType.Custom, string _message = "",
+        private static void DoLog(LogLevel _logLevel = LogLevel.Info, CDLogType _logType = CDLogType.Custom, string _message = "",
             string _filePath = "", string _memberName = "")
         {
             if (!GetIsEnabled(_logType)) return;
@@ -134,11 +134,11 @@ namespace CD.Core
             }
         }
 
-        private static bool GetIsEnabled(LogType _logType)
+        private static bool GetIsEnabled(CDLogType _logType)
         {
             return m_LogEnabledDict.TryGetValue(_logType, out bool isEnabled) ? isEnabled : true;
         }
-        public static string GetColorCode(LogType _logType)
+        public static string GetColorCode(CDLogType _logType)
         {
             return m_LogColorDict.TryGetValue(_logType, out string colorCode) ? "#" + colorCode : "#FFFFFF";
         }

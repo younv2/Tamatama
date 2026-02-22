@@ -27,7 +27,7 @@ namespace CD.Core
     {
 
     }
-    public class SoundManager : MonoSingleton<SoundManager>
+    public class SoundManager : MonoSingleton<SoundManager>, IInitializable
     {
         [SerializeField] private AudioMixer m_MainMixer;
         [Space]
@@ -39,10 +39,15 @@ namespace CD.Core
         [SerializeField] private AudioSource m_SfxPrefab;
 
         private SimpleObjectPool<AudioSource> m_SfxPool;
-        public void Init()
+
+        public bool IsInit  { get; }
+
+        public UniTask InitAsync()
         {
             m_SfxPool = new SimpleObjectPool<AudioSource>();
             m_SfxPool.Init(m_SfxPrefab, m_SfxContainer, 10, 30);
+
+            return UniTask.CompletedTask;
         }
         public void SetVolume(SoundType _type, float _volume)
         {
@@ -101,6 +106,8 @@ namespace CD.Core
             if (source != null)
                 m_SfxPool.Release(source);
         }
+
+        
         #endregion
     }
 }

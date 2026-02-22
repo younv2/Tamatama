@@ -29,7 +29,7 @@ namespace CD.Core
             {
                 if (_applicationIsQuitting)
                 {
-                    Logger.Log($"Instance '{typeof(T)}' already destroyed on application quit.",LogType.System);
+                    CDLogger.Log($"Instance '{typeof(T)}' already destroyed on application quit.",CDLogType.System);
                     return _instance;
                 }
 
@@ -46,15 +46,15 @@ namespace CD.Core
 
                         if (!_instance)
                         {
-                            Logger.LogError("Something went really wrong - there should never be more than 1 singleton! Reopening the scene might fix it.");
+                            CDLogger.LogError("Something went really wrong - there should never be more than 1 singleton! Reopening the scene might fix it.");
                         }
 
-                        Logger.Log($"An instance of {typeof(T)} is needed in the scene, so '{_instance.name}' was created with DontDestroyOnLoad.",LogType.System);
+                        CDLogger.Log($"An instance of {typeof(T)} is needed in the scene, so '{_instance.name}' was created with DontDestroyOnLoad.",CDLogType.System);
                     }
 
                     if (FindObjectsByType(typeof(T), FindObjectsSortMode.None).Length > 1)
                     {
-                        Logger.LogError($"Something went really wrong - there should never be more than 1 singleton! Reopening the scene might fix it.");
+                        CDLogger.LogError($"Something went really wrong - there should never be more than 1 singleton! Reopening the scene might fix it.");
                     }
 
                     if (_instance.Persistent) DontDestroyOnLoad(_instance.gameObject);
@@ -68,7 +68,7 @@ namespace CD.Core
             if (_instance &&
                 _instance != this)
             {
-                Logger.LogWarning($"{typeof(T)} already exist!");
+                CDLogger.LogWarning($"{typeof(T)} already exist!");
                 Destroy(gameObject);
                 return;
             }
