@@ -196,7 +196,7 @@ namespace CD.Core
             }
 
             _popup.Hide();
-            _popup.transform.SetParent(null);
+            _popup.transform.SetParent(null,false);
         }
         #endregion
 

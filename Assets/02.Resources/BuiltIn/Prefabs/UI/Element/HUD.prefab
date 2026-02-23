@@ -681,6 +681,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+  cooldownTime: 0.2
 --- !u!1 &3470265705427726192
 GameObject:
   m_ObjectHideFlags: 0
@@ -802,6 +803,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+  cooldownTime: 0.2
 --- !u!1 &3888429674376356172
 GameObject:
   m_ObjectHideFlags: 0
@@ -865,6 +867,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c90c0b78ce7a07543acf2ae57a338f21, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HUD
+  m_HatchStationBtn: {fileID: 2079874762358583321}
 --- !u!1 &4156344746554215273
 GameObject:
   m_ObjectHideFlags: 0
@@ -1123,6 +1126,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+  cooldownTime: 0.2
 --- !u!1 &7656759654357162681
 GameObject:
   m_ObjectHideFlags: 0
@@ -1460,6 +1464,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+  cooldownTime: 0.2
 --- !u!1 &8896043760000515842
 GameObject:
   m_ObjectHideFlags: 0
@@ -1581,3 +1586,4 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+  cooldownTime: 0.2
