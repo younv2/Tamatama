@@ -6,7 +6,6 @@ public static class SceneName
 }
 public enum CanvasType
 {
-
     HUD = 9000,
     Overlay = 9010,
     System_Overlay = 9020,

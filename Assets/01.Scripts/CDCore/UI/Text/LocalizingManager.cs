@@ -11,65 +11,97 @@ using UnityEngine;
 
 namespace CD.Core
 {
+    public enum LocalizationLanguage
+    {
+        KO, EN
+    }
+    public class LocalizingData
+    {
+        public string Category;
+        public string Key;
+    }
     public class LocalizingManager : Singleton<LocalizingManager>
     {
-        public event Action<SystemLanguage> OnLanguageChanged;
+        public event Action<LocalizationLanguage> OnLanguageChanged;
 
-        public SystemLanguage CurLanguage { get; private set; } = SystemLanguage.Korean;
+        public LocalizationLanguage CurLanguage { get; private set; } = LocalizationLanguage.KO;
 
-        private Dictionary<SystemLanguage, Dictionary<string, string>> languageTables;
-        private Dictionary<string, string> curLanguageTable;
+        private Dictionary<LocalizationLanguage, Dictionary<string,Dictionary<string, string>>> languageTables =new();
+        private Dictionary<string,Dictionary<string, string>> curLanguageTable = new();
 
 
-        public void Initialize(SystemLanguage lang, Dictionary<string, string> loadedTable)
+        public void Initialize(LocalizationLanguage lang, Dictionary<string,Dictionary<string, string>> loadedTable)
         {
-            CurLanguage = lang;
-            curLanguageTable = loadedTable;
+            if (!languageTables.ContainsKey(lang))
+            {
+                if (loadedTable != null)
+                {
+                    languageTables[lang] = loadedTable;
+                    CDLogger.Log($"새로운 언어 데이터 캐싱 완료: {lang}", CDLogType.System);
+                }
+                else
+                {
+                    CDLogger.Log($"언어 데이터가 없습니다! 로드가 필요합니다: {lang}", CDLogType.System);
+                    return;
+                }
+            }
+            else
+            {
+                CDLogger.Log($"이미 로드된 언어입니다. 캐시된 데이터를 사용합니다: {lang}", CDLogType.System);
+            }
 
-            Debug.Log($"[Localization] 초기화 완료: {lang} ({curLanguageTable.Count} keys)");
+            CurLanguage = lang;
+            curLanguageTable = languageTables[lang];
+
+            CDLogger.Log($"초기화 완료: {lang} ({curLanguageTable.Count} keys)",CDLogType.System);
 
             OnLanguageChanged?.Invoke(CurLanguage);
         }
 
-        public void SetLanguage(SystemLanguage lang)
+        public void SetLanguage(LocalizationLanguage lang)
         {
             if (lang == CurLanguage)
                 return;
 
             if (languageTables == null || !languageTables.ContainsKey(lang))
             {
-                Debug.LogWarning($"[Localization] {lang} 테이블이 없습니다.");
+                CDLogger.LogWarning($"{lang} 테이블이 없습니다.");
                 return;
             }
 
             ApplyLanguageInternal(lang);
             OnLanguageChanged?.Invoke(CurLanguage);
         }
-        public string GetText(string _key, params object[] _params)
+        public string GetText(string _category, string _key, params object[] _params)
         {
-            if (curLanguageTable == null)
-                return $"[NO_TABLE::{_key}]";
-            var text = curLanguageTable.TryGetValue(_key, out var value) ? value : $"[MISSING_KEY::{_key}]";
-            text = string.Format(text, _params);
-            return text;
+            string resultText = $"[{_category}::{_key}]";
+
+            if (curLanguageTable != null && curLanguageTable.TryGetValue(_category, out var categoryDict) &&
+                categoryDict.TryGetValue(_key, out var value))
+            {
+                resultText = value;
+            }
+
+            if (_params != null && _params.Length > 0)
+                resultText = string.Format(resultText, _params);
+
+            return resultText;
         }
 
-        private void ApplyLanguageInternal(SystemLanguage _lang)
+        private void ApplyLanguageInternal(LocalizationLanguage _lang)
         {
             CurLanguage = _lang;
             curLanguageTable = languageTables[_lang];
-            Debug.Log($"[Localization] Language Applied: {CurLanguage}");
+            CDLogger.Log($"[Localization] Language Applied: {CurLanguage}",CDLogType.System);
         }
         //TODO : 폰트 캐시 처리 필요 및 어드레서블 고려
-        public TMP_FontAsset GetFontByLangauge(SystemLanguage _curLang)
+        public TMP_FontAsset GetFontByLanguage(LocalizationLanguage _curLang)
         {
             switch(_curLang)
             {
-                case SystemLanguage.Korean:
+                case LocalizationLanguage.KO:
                     return Resources.Load<TMP_FontAsset>("Fonts/NotoSansKR-Medium SDF");
-                case SystemLanguage.Japanese:
-                    return Resources.Load<TMP_FontAsset>("Fonts/NotoSansJP-Medium SDF");
-                case SystemLanguage.English:
+                case LocalizationLanguage.EN:
                 default:
                     return Resources.Load<TMP_FontAsset>("Fonts/Roboto-Medium SDF");
             }

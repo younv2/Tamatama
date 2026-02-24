@@ -8,6 +8,7 @@ namespace CD.Core
     {
         public enum FontPolicy { Auto, Fixed }
 
+        [SerializeField] private string m_Category;
         [SerializeField] private string m_Key;
         [SerializeField] private FontPolicy m_FontPolicy = FontPolicy.Auto;
 
@@ -57,17 +58,17 @@ namespace CD.Core
             if (m_IsIgnore || m_Mgr == null || m_Target == null) return;
 
             // 텍스트 교체
-            m_Target.text = m_Mgr.GetText(m_Key);
+            m_Target.text = m_Mgr.GetText(m_Category,m_Key);
 
             // 폰트 교체
             if (m_FontPolicy == FontPolicy.Auto)
             {
-                var font = m_Mgr.GetFontByLangauge(m_Mgr.CurLanguage);
+                var font = m_Mgr.GetFontByLanguage(m_Mgr.CurLanguage);
                 if (font != null) m_Target.font = font;
             }
         }
 
-        private void HandleLanguageChanged(SystemLanguage _lang) => Refresh();
+        private void HandleLanguageChanged(LocalizationLanguage _lang) => Refresh();
 
 #if UNITY_EDITOR
         public void OnValidate() { if (Application.isPlaying) Refresh(); }

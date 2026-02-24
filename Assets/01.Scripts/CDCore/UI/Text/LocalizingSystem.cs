@@ -16,20 +16,28 @@ namespace CD.Core
     public static class LocalizingSystem
     {
 
-        public static SystemLanguage ResolveLanguage(SystemLanguage deviceLang)
+        public static LocalizationLanguage ResolveLanguage(SystemLanguage deviceLang)
         {
             switch (deviceLang)
             {
                 case SystemLanguage.Korean: 
-                    return SystemLanguage.Korean;
-                default: 
-                    return SystemLanguage.English;
+                    return LocalizationLanguage.KO;
+                case SystemLanguage.English:
+                    return LocalizationLanguage.EN;
+                default:
+                    CDLogger.Log($"지원하지 않는 기기 언어({deviceLang})입니다. 기본 언어(EN)로 설정합니다.", CDLogType.System);
+                    return LocalizationLanguage.EN;
             }
         }
-
-        public static Dictionary<string, string> ParseLanguageJson(string json)
+        public static LocalizationLanguage GetDeviceLanguage()
         {
-            var result = new Dictionary<string, string>();
+            SystemLanguage deviceLanguage = Application.systemLanguage;
+
+            return ResolveLanguage(deviceLanguage);
+        }
+        public static Dictionary<string,Dictionary<string, string>> ParseLanguageJson(string json)
+        {
+            var result = new Dictionary<string, Dictionary<string, string>>();
 
             if (string.IsNullOrEmpty(json)) return result;
 
@@ -37,16 +45,7 @@ namespace CD.Core
             {
                 var raw = JsonConvert.DeserializeObject<Dictionary<string, Dictionary<string, string>>>(json);
 
-                foreach (var category in raw)
-                {
-                    foreach (var item in category.Value)
-                    {
-                        if (result.ContainsKey(item.Key))
-                            Debug.LogWarning($"[LocalizingSystem] 중복 키 발생: {item.Key}");
-
-                        result[item.Key] = item.Value;
-                    }
-                }
+                result = raw;
             }
             catch (System.Exception e)
             {

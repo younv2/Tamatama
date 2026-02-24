@@ -20,6 +20,8 @@ public class GameSystem : MonoSingleton<GameSystem>
         
         UIManager.Instance.InitAsync();
 
+        DataManager.Instance.InitAsync();
+
         return UniTask.CompletedTask;
     }
 }

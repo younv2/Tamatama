@@ -15,6 +15,7 @@ namespace CD.Core
 {
     public abstract class BasePopup : BaseUI
     {
+        [SerializeField] private TextUI m_TitleTxt;
         [SerializeField] private Button m_CloseBtn;
 
         public override void OnInit()
@@ -26,7 +27,6 @@ namespace CD.Core
             }
             else
                 Debug.LogWarning($"[로그]{gameObject.name} - CloseBtn 할당 필요");
-
             OnPopupInit();
         }
 

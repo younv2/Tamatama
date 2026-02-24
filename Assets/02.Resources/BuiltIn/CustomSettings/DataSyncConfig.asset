@@ -23,6 +23,6 @@ MonoBehaviour:
     GroupByColumn: Category
     KeyColumn: Key
     SplitExportColumns:
-    - KR
+    - KO
     - EN
     SubFolder: Language

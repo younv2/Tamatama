@@ -148,6 +148,18 @@ PrefabInstance:
       propertyPath: m_PreferredWidth
       value: 11111
       objectReference: {fileID: 0}
+    - target: {fileID: 5370215775126961858, guid: 4aa119a73ec20334b8726dcaa4648a0c, type: 3}
+      propertyPath: m_text
+      value: '[::]'
+      objectReference: {fileID: 0}
+    - target: {fileID: 5370215775126961858, guid: 4aa119a73ec20334b8726dcaa4648a0c, type: 3}
+      propertyPath: m_Localizer.m_Key
+      value: Title
+      objectReference: {fileID: 0}
+    - target: {fileID: 5370215775126961858, guid: 4aa119a73ec20334b8726dcaa4648a0c, type: 3}
+      propertyPath: m_Localizer.m_Category
+      value: HatchStationPopup
+      objectReference: {fileID: 0}
     - target: {fileID: 6674061443414049737, guid: 4aa119a73ec20334b8726dcaa4648a0c, type: 3}
       propertyPath: m_Name
       value: HatchStationPopup
@@ -247,6 +259,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4e29b1a8efbd4b44bb3f3716e73f07ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &7626231018168158094 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 5370215775126961858, guid: 4aa119a73ec20334b8726dcaa4648a0c, type: 3}
+  m_PrefabInstance: {fileID: 2545385360806820172}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 044e090d951a0d042b904e8bca1e3700, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CD.Core.TextUI
 --- !u!1 &9208737512402320005 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 6674061443414049737, guid: 4aa119a73ec20334b8726dcaa4648a0c, type: 3}
@@ -264,4 +287,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 2dfc2b30acba6f34ca9753d0c8073848, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HatchStationPopup
+  m_TitleTxt: {fileID: 7626231018168158094}
   m_CloseBtn: {fileID: 2959455105396820699}

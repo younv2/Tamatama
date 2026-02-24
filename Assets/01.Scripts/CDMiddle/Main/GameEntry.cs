@@ -12,6 +12,8 @@ public class GameEntry : MonoBehaviour
         await SoundManager.Instance.InitAsync();
 
         await UIManager.Instance.InitAsync();
+
+        await DataManager.Instance.InitAsync();
     }
 
 }
