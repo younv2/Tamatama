@@ -11,6 +11,8 @@ public class GameEntry : MonoBehaviour
     {
         await SoundManager.Instance.InitAsync();
 
+        await CameraManager.Instance.InitAsync();
+
         await SafeAreaManager.Instance.InitAsync();
 
         await UIManager.Instance.InitAsync();

@@ -8,12 +8,13 @@
     -
  
  */
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.Rendering.Universal; 
 
 namespace CD.Core
 {
-    public class CameraManager : Singleton<CameraManager>
+    public class CameraManager : Singleton<CameraManager>, IInitializable
     {
         private Camera m_MainCam;
         private Camera m_UICam;
@@ -21,12 +22,18 @@ namespace CD.Core
         public Camera MainCamera => m_MainCam;
         public Camera UICamera => m_UICam;
 
-        public void Init()
+        public bool IsInit { get; private set; }
+
+        public UniTask InitAsync()
         {
             m_MainCam = Camera.main;
 
             CreateUICamera();
             ConnectCameraStack();
+
+            IsInit = true;
+
+            return UniTask.CompletedTask;
         }
 
         private void CreateUICamera()
@@ -41,10 +48,13 @@ namespace CD.Core
             m_UICam = uiCamObj.AddComponent<Camera>();
 
             // [UI 카메라 표준 세팅]
+            
             m_UICam.clearFlags = CameraClearFlags.Depth; // 배경 투명하게
             m_UICam.cullingMask = 1 << LayerMask.NameToLayer("UI"); // UI만 찍어라
             m_UICam.depth = 100; // 메인 카메라(보통 -1 or 0)보다 나중에 그려라
             m_UICam.orthographic = true; // 원근감 제거 (2D)
+            var cameraData = m_UICam.GetUniversalAdditionalCameraData();
+            cameraData.renderType = CameraRenderType.Overlay;
         }
 
         private void ConnectCameraStack()
@@ -75,5 +85,7 @@ namespace CD.Core
             m_MainCam = Camera.main;
             ConnectCameraStack();
         }
+
+        
     }
 }

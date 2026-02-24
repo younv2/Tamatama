@@ -17,6 +17,7 @@ public class GameSystem : MonoSingleton<GameSystem>
             return UniTask.CompletedTask;
         CDLogger.Log("[GameSystem] 초기화되지 않은 매니저들을 강제 부팅합니다. (Editor Only)", CDLogType.System);
         SoundManager.Instance.InitAsync();
+        CameraManager.Instance.InitAsync();
         SafeAreaManager.Instance.InitAsync();
         UIManager.Instance.InitAsync();
 
