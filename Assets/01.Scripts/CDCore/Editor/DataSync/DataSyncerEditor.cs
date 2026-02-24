@@ -31,7 +31,7 @@ namespace CD.Core
 
         public static DataSyncConfigSO LoadConfig()
         {
-            string[] guids = AssetDatabase.FindAssets("t:CDDataSyncConfigSO");
+            string[] guids = AssetDatabase.FindAssets("t:DataSyncConfigSO");
             if (guids.Length > 0)
                 return AssetDatabase.LoadAssetAtPath<DataSyncConfigSO>(AssetDatabase.GUIDToAssetPath(guids[0]));
             return null;

@@ -13,19 +13,8 @@ MonoBehaviour:
   m_Name: DataSyncConfig
   m_EditorClassIdentifier: 
   ExportFormat: 0
-  SavePath: Assets/AddressableResources/Remote/Data
+  SavePath: Assets/02.Resources/Remote/Data
   SheetList:
-  - FileName: Item
-    SheetId: 1qoDld5j-F5qvgTxgeP1vj_Y9k6jr7uUFKo9dQnPN3u4
-    TabName:
-    - Item
-    - EggItem
-    - EquipmentItem
-    IsSplitFiles: 1
-    GroupByColumn: 
-    KeyColumn: 
-    SplitExportColumns: []
-    SubFolder: 
   - FileName: Language
     SheetId: 1UdxuqrRtrJd9rcSkx7adC9T52P1hmO2pKWMDe6LD9Yk
     TabName:

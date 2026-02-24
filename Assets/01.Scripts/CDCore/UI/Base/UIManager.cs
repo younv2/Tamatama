@@ -47,6 +47,8 @@ namespace CD.Core
             m_ToastHandler.Init();
 
             IsInit = true;
+            CameraManager.Instance.InitAsync();
+            SafeAreaManager.Instance.InitAsync();
 
             return UniTask.CompletedTask;
         }
