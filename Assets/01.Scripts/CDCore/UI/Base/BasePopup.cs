@@ -15,6 +15,7 @@ namespace CD.Core
 {
     public abstract class BasePopup : BaseUI
     {
+        [Header("[Base Property]")]
         [SerializeField] private TextUI m_TitleTxt;
         [SerializeField] private Button m_CloseBtn;
 
@@ -26,7 +27,7 @@ namespace CD.Core
                 m_CloseBtn.onClick.AddListener(OnClose);
             }
             else
-                Debug.LogWarning($"[로그]{gameObject.name} - CloseBtn 할당 필요");
+                CDLogger.LogWarning($"[로그]{gameObject.name} - CloseBtn 할당 필요",CDLogType.UI);
             OnPopupInit();
         }
 
