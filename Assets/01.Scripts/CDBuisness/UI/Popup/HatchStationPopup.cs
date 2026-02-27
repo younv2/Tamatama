@@ -6,11 +6,15 @@ using CD.Core;
 
 public class HatchStationPopup : BasePopup
 {
-    public void OnEnter()
-    {
-    }
+    
+    [SerializeField] private HatchNest m_NestPrefab;
+    [SerializeField] private Transform m_NestContainer;
+
+    private SimpleObjectPool<HatchNest> m_NestPool = new();
+    
 
     public override void OnPopupInit()
     {
+        m_NestPool.Init(m_NestPrefab, m_NestContainer);
     }
 }
