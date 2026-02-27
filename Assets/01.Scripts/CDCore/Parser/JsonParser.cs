@@ -7,10 +7,9 @@ namespace CD.Core
     {
         public static T ParseJsonToObjectByPath<T>(string _path) where T: new()
         {
-            var result = new T();
             string json = ParseToStringByPath(_path);
             if (string.IsNullOrEmpty(json)) 
-                return result;
+                return new T();
 
             try
             {
@@ -18,14 +17,14 @@ namespace CD.Core
 
                 if (raw != null)
                 {
-                    result = raw;
+                    return raw;
                 }
             }
             catch (System.Exception e)
             {
                 CDLogger.LogError($"파싱 실패: {e.Message}");
             }
-            return result;
+            return new T();
         }
         public static string ParseToStringByPath(string _path)
         {
