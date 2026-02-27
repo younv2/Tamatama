@@ -7,8 +7,6 @@
     Todo
         - 구글 스프레드시트 및 JSON 연동 기능 추가.
 */
-using Newtonsoft.Json;
-using System.Collections.Generic;
 using UnityEngine;
 
 namespace CD.Core
@@ -34,25 +32,6 @@ namespace CD.Core
             SystemLanguage deviceLanguage = Application.systemLanguage;
 
             return ResolveLanguage(deviceLanguage);
-        }
-        public static Dictionary<string,Dictionary<string, string>> ParseLanguageJson(string json)
-        {
-            var result = new Dictionary<string, Dictionary<string, string>>();
-
-            if (string.IsNullOrEmpty(json)) return result;
-
-            try
-            {
-                var raw = JsonConvert.DeserializeObject<Dictionary<string, Dictionary<string, string>>>(json);
-
-                result = raw;
-            }
-            catch (System.Exception e)
-            {
-                Debug.LogError($"[LocalizingSystem] 파싱 실패: {e.Message}");
-            }
-
-            return result;
         }
     }
 }

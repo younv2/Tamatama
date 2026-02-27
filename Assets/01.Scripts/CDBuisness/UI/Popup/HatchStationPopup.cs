@@ -1,8 +1,5 @@
-
-using TMPro;
-using UnityEngine;
-using UnityEngine.UI;
 using CD.Core;
+using UnityEngine;
 
 public class HatchStationPopup : BasePopup
 {
