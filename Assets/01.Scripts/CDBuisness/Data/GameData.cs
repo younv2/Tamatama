@@ -23,7 +23,7 @@ public class GameData
     private void InitGlobalConfigData()
     {
         string dataPath = $"{DataPath}/GlobalConfig.json";
-
+        var parsedData = JsonParser.ParseJsonToObjectByPath<Dictionary<string, double>>(dataPath);
 
     }
 
