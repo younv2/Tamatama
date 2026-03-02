@@ -23,7 +23,7 @@ namespace CD.Core
         protected override void Awake()
         {
             base.Awake();
-            m_Localizer.Init(this); // "나(TMP_Text)를 관리해줘"
+            m_Localizer.Init(this); 
         }
 
         protected override void OnEnable()
@@ -41,14 +41,5 @@ namespace CD.Core
         // 밖에서 부를 함수들 래핑(Wrapping)
         public void SetLocalizeKey(string _key) => m_Localizer.SetKey(_key);
         public void SetTextOverride(string _text) => m_Localizer.SetTextOverride(_text);
-
-#if UNITY_EDITOR
-        protected override void OnValidate()
-        {
-            base.OnValidate();
-            m_Localizer.Init(this);
-            m_Localizer.OnValidate();
-        }
-#endif
     }
 }

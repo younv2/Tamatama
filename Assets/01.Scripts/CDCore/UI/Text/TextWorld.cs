@@ -29,13 +29,5 @@ namespace CD.Core
         public void SetLocalizeKey(string _key) => m_Localizer.SetKey(_key);
         public void SetTextOverride(string _text) => m_Localizer.SetTextOverride(_text);
 
-#if UNITY_EDITOR
-        protected override void OnValidate()
-        {
-            base.OnValidate();
-            m_Localizer.Init(this);
-            m_Localizer.OnValidate();
-        }
-#endif
     }
 }

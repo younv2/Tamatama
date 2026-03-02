@@ -69,9 +69,5 @@ namespace CD.Core
         }
 
         private void HandleLanguageChanged(LocalizationLanguage _lang) => Refresh();
-
-#if UNITY_EDITOR
-        public void OnValidate() { if (Application.isPlaying) Refresh(); }
-#endif
     }
 }

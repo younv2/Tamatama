@@ -27,8 +27,9 @@ namespace CD.Core
         private Dictionary<CanvasType, Transform> m_CanvasRoots = new();
         private List<BasePopup> m_PopupList = new();
 
-        private FadeHandler m_FadeHandler;
-        private ToastHandler m_ToastHandler;
+        private FadeHandler m_FadeHandler = new();
+        private ToastHandler m_ToastHandler = new();
+        private TooltipHandler m_TooltipHandler = new();
         private const string prefabPath = "Prefabs/UI";
 
         public bool IsInit { get; private set; }
@@ -36,8 +37,6 @@ namespace CD.Core
         public UniTask InitAsync()
         {
             var canvasTypes = Enum.GetValues(typeof(CanvasType));
-            m_FadeHandler = new();
-            m_ToastHandler = new();
             foreach (CanvasType type in canvasTypes)
             {
                 CreateCanvas(type);
@@ -45,6 +44,7 @@ namespace CD.Core
 
             m_FadeHandler.InitFade();
             m_ToastHandler.Init();
+            m_TooltipHandler.Init();
 
             IsInit = true;
             CameraManager.Instance.InitAsync();
@@ -276,6 +276,8 @@ namespace CD.Core
         }
 
         #endregion
+
+        #region 페이드 관련
         public async UniTask ShowFadeIn(float _duration = 1f,CancellationToken _token = default)
         {
             await m_FadeHandler.ShowFadeIn(_duration,_token);
@@ -289,13 +291,16 @@ namespace CD.Core
         {
             await m_FadeHandler.ShowFadeInOut(_inDuration,_outDuration, _delay, _token);
         }
+        #endregion
 
+        #region 토스트 메시지 관련
         public void ShowToastMessage(string _str, float _duration = 1f, CancellationToken _token = default)
         {
             m_ToastHandler.ShowToastMsg(_str,_duration,_token);
         }
+        #endregion
 
-        
+
     }
 
 }
