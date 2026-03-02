@@ -1,12 +1,13 @@
 using CD.Core;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using UnityEngine;
 
 public class GameData
 {
     private const string DataPath = "Data";
 
-    private Dictionary<string, double> m_GlobalConfigData;
+    public GlobalConfigData GlobalConfigData;
     public void Init()
     {
         InitLanguageData();
@@ -23,8 +24,7 @@ public class GameData
     private void InitGlobalConfigData()
     {
         string dataPath = $"{DataPath}/GlobalConfig.json";
-        var parsedData = JsonParser.ParseJsonToObjectByPath<Dictionary<string, double>>(dataPath);
-
+        GlobalConfigData = JsonParser.ParseJsonToObjectByPath<GlobalConfigData>(dataPath);
     }
 
 }

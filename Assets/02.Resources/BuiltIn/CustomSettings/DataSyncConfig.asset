@@ -22,6 +22,7 @@ MonoBehaviour:
     IsSplitFiles: 0
     GroupByColumn: Category
     KeyColumn: Key
+    IsKeyValueFormat: 0
     SplitExportColumns:
     - KO
     - EN
@@ -33,5 +34,6 @@ MonoBehaviour:
     IsSplitFiles: 1
     GroupByColumn: 
     KeyColumn: 
+    IsKeyValueFormat: 1
     SplitExportColumns: []
     SubFolder: 
