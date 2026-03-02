@@ -1,12 +1,11 @@
 /*
  * DataSyncerEditor v0.1
- * 
- * 기능
- *  - 구글 스프레드 시트 데이터를 API로 가져와 로컬 파일로 동기화
- *  - Localization 데이터 분리 저장 (SplitExportColumns)
- *  - 데이터 구조 그룹핑 (Category -> Key)
- * 
- * Todo
+ * * 기능
+ * - 구글 스프레드 시트 데이터를 API로 가져와 로컬 파일로 동기화
+ * - Localization 데이터 분리 저장 (SplitExportColumns)
+ * - 데이터 구조 그룹핑 (Category -> Key)
+ * - Key-Value 1차원 딕셔너리 포맷 지원 (IsKeyValueFormat)
+ * * Todo
  * 
  */
 using System.Collections.Generic;
@@ -113,8 +112,18 @@ namespace CD.Core
                 }
                 else
                 {
-                    var parsedList = ParseGridToDataList(grid);
-                    object finalData = ApplyGrouping(parsedList, _info);
+                    object finalData;
+
+                    // ⭐ [NEW] SO에서 Key-Value 옵션이 켜져있다면 심플 딕셔너리로 변환
+                    if (_info.IsKeyValueFormat)
+                    {
+                        finalData = ParseGridToKeyValueDictionary(grid);
+                    }
+                    else
+                    {
+                        var parsedList = ParseGridToDataList(grid);
+                        finalData = ApplyGrouping(parsedList, _info);
+                    }
 
                     if (_info.IsSplitFiles)
                     {
@@ -138,7 +147,6 @@ namespace CD.Core
 
         // --- (Helper Methods: GenWindow에서도 사용됨) ---
 
-        // JSON 텍스트 -> 필드/타입 딕셔너리 추출 (코드 생성용)
         public static Dictionary<string, string> ParseJsonToFields(string _json)
         {
             var fields = new Dictionary<string, string>();
@@ -155,7 +163,6 @@ namespace CD.Core
             return fields;
         }
 
-        // CSV 텍스트 -> 필드/타입 딕셔너리 추출
         public static Dictionary<string, string> ParseCsvToFields(string _csv)
         {
             var fields = new Dictionary<string, string>();
@@ -173,7 +180,6 @@ namespace CD.Core
             return fields;
         }
 
-        // .cs 파일 작성
         public static void WriteClassFile(string _name, Dictionary<string, string> _fields, string _path)
         {
             if (_fields.Count == 0) return;
@@ -320,6 +326,37 @@ namespace CD.Core
             if (!Directory.Exists(saveDir)) Directory.CreateDirectory(saveDir);
             File.WriteAllText(Path.Combine(saveDir, _fileName + _ext), _content, Encoding.UTF8);
             Debug.Log($"[Saved] {_fileName}{_ext}");
+        }
+
+        // ⭐ [NEW] Key-Value 시트를 직관적인 Dictionary로 파싱
+        private static Dictionary<string, object> ParseGridToKeyValueDictionary(List<List<string>> _grid)
+        {
+            var dict = new Dictionary<string, object>();
+            if (_grid == null || _grid.Count <= 2) return dict;
+
+            // 데이터는 인덱스 3부터 시작 (기존 구조와 동일)
+            for (int i = 3; i < _grid.Count; i++)
+            {
+                var row = _grid[i];
+                if (row == null || row.Count == 0 || string.IsNullOrEmpty(row[0])) continue;
+
+                string key = row[0];
+                string strVal = (row.Count > 1) ? row[1] : "";
+
+                // Value의 실제 타입(int, bool 등)을 추론하여 Object로 변환
+                dict[key] = GetTypedValue(strVal);
+            }
+            return dict;
+        }
+
+        // ⭐ [NEW] 문자열 Value를 적절한 자료형으로 변환 (숫자, 불리언 타입 유지)
+        private static object GetTypedValue(string _val)
+        {
+            string type = InferType(_val);
+            if (type == "int" && int.TryParse(_val, out int i)) return i;
+            if (type == "float" && float.TryParse(_val.Replace("f", ""), out float f)) return f;
+            if (type == "bool" && bool.TryParse(_val, out bool b)) return b;
+            return _val; // 그 외는 문자열 반환
         }
 
         [System.Serializable] public class BatchResponse { public List<ValueRange> ValueRanges; }

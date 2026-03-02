@@ -30,6 +30,10 @@ namespace CD.Core
         public string KeyColumn;
 
         [Header("Export Settings")]
+
+        [Tooltip("체크 시 시트의 첫 두 컬럼을 1차원 딕셔너리(Key-Value) 형태로 저장합니다.")]
+        public bool IsKeyValueFormat;
+
         [Tooltip("특정 컬럼만 별도 파일로 뽑고 싶을 때 입력 (예: KR, EN)")]
         public List<string> SplitExportColumns;
 
