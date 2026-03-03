@@ -20,7 +20,7 @@ public abstract class BaseSlot : BaseUI, IPointerClickHandler, IPointerDownHandl
         UpdateUI();
     }
 
-    protected abstract void UpdateUI();
+    public override void UpdateUI() { }
 
     private void OnClick()
     { 

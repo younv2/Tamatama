@@ -12,6 +12,8 @@ public class GameData
     {
         InitLanguageData();
         InitGlobalConfigData();
+
+        CDLogger.Log("게임 데이터 초기화 완료", CDLogType.System);
     }
 
     private void InitLanguageData()

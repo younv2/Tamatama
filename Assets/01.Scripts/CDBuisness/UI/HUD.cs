@@ -10,4 +10,8 @@ public class HUD : BaseUI
     {
         m_HatchStationBtn.SetOnClickCallback((_) => UIManager.Instance.ShowPopup<HatchStationPopup>(CanvasType.Overlay));
     }
+
+    public override void UpdateUI()
+    {
+    }
 }

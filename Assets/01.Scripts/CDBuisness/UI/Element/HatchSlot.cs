@@ -1,6 +1,5 @@
 
 using CD.Core;
-using UnityEngine;
 public enum HatchState
 {
     Empty,
@@ -8,21 +7,24 @@ public enum HatchState
     Hatching,
     EndHatch
 }
-public class HatchSlot : BaseSlot
+public class HatchSlot : BaseSlot, IPoolable
 {
-    
-    private HatchState m_State;
-    public HatchState HatchState => m_State;
 
-    public override void Show()
+    private HatchEggData m_EggData;
+
+    public override void OnInit()
     {
-        base.Show();
-        UpdateUI();
+        SetClickEvent();
+    }
+    public void SetData(HatchEggData _data)
+    {
+        m_EggData = _data;
+        Init();
     }
 
-    protected override void UpdateUI()
+    public override void UpdateUI()
     {
-        switch(m_State)
+        switch(m_EggData.State)
         {
             case HatchState.Empty:
                 break;
@@ -37,25 +39,16 @@ public class HatchSlot : BaseSlot
         }
     }
 
-    public override void OnInit()
-    {
-        m_State = HatchState.Empty;
-        SetClickEvent();
-    }
+    
     private void SetClickEvent()
     {
         SetOnClickCallback(OnClick);
         SetOnLongClickCallback(OnLongClick);
     }
 
-    public void SetHatchState(HatchState _state)
-    {
-        m_State = _state;
-    }
-
     private void OnClick(BaseSlot _slot)
     {
-        switch (m_State)
+        switch (m_EggData.State)
         {
             case HatchState.Empty:
                 CDLogger.Log("비어있으므로 알 장착할수 있도록~", CDLogType.UI);
@@ -76,10 +69,16 @@ public class HatchSlot : BaseSlot
 
     private void OnLongClick(BaseSlot _slot)
     {
-        if (m_State != HatchState.Hatching)
+        if (m_EggData.State != HatchState.Hatching)
             return;
 
         CDLogger.Log("해칭중 상세 속성 보여주기", CDLogType.UI);
+    }
+
+    public void OnRelease()
+    {
+        m_EggData = null;
+        ClearSlot();
     }
 }
 

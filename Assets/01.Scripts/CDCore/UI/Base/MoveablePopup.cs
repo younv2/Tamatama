@@ -1,4 +1,4 @@
-﻿using CD.Core;
+using CD.Core;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
@@ -99,5 +99,9 @@ public class MoveablePopup : BasePopup, IPointerDownHandler, IPointerUpHandler, 
     public override void OnPopupInit()
     {
         InitView();
+    }
+
+    public override void UpdateUI()
+    {
     }
 }

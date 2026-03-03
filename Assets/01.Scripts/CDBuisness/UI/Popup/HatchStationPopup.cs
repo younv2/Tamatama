@@ -13,8 +13,12 @@ public class HatchStationPopup : BasePopup
     public override void OnPopupInit()
     {
         m_NestPool.Init(m_NestPrefab, m_NestContainer);
+    }
+
+    public override void UpdateUI()
+    {
         var nest = m_NestPool.Get();
 
-        nest.Init();
+        nest.Show();
     }
 }

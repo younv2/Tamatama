@@ -26,4 +26,8 @@ public class SetNicknamePopup : BasePopup
         m_chatMgr = ChatManager.Instance;
         m_ServerSys = ServerSystem.Instance;
     }
+
+    public override void UpdateUI()
+    {
+    }
 }

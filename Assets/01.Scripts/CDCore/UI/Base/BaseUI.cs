@@ -30,14 +30,15 @@ namespace CD.Core
 
         public virtual void Init()
         {
-            if (isInit)
+            if (!isInit)
             {
-                return;
+                OnInit();
             }
-            OnInit();
+            UpdateUI();
         }
 
         public abstract void OnInit();
+        public abstract void UpdateUI();
     }
 
 }

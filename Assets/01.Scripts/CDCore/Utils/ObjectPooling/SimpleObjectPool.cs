@@ -8,6 +8,7 @@ Todo
     -
  */
 
+using CD.Core;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Pool;
@@ -42,8 +43,12 @@ public class SimpleObjectPool<T> where T : Component
     }
     private void OnReleaseItem(T _item)
     {
-        m_ActiveObjects.Remove(_item);
+        if (_item is IPoolable poolable)
+        {
+            poolable.OnRelease();
+        }
 
+        m_ActiveObjects.Remove(_item);
         _item.gameObject.SetActive(false);
 
         if (_item.transform.parent != m_Parent)
@@ -67,7 +72,9 @@ public class SimpleObjectPool<T> where T : Component
     }
 
     public T Get() => m_Pool.Get();
-    public void Release(T item) => m_Pool.Release(item);
+    public void Release(T item){
+        m_Pool.Release(item);
+    } 
 
     public void ReleaseAll()
     {
