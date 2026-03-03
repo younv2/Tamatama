@@ -13,6 +13,12 @@ public class HatchNest : MonoBehaviour
         {
             var hatchSlot = m_EggPool.Get();
             hatchSlot.Init();
+            if (i == 3)
+                hatchSlot.SetHatchState(HatchSlot.HatchState.Locked);
+            if (i == 4)
+                hatchSlot.SetHatchState(HatchSlot.HatchState.Hatching);
+            if (i == 5)
+                hatchSlot.SetHatchState(HatchSlot.HatchState.EndHatch);
         }
         
     }
