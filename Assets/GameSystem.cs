@@ -22,6 +22,18 @@ public class GameSystem : MonoSingleton<GameSystem>
 
         DataManager.Instance.InitAsync();
 
+        TimeManager.Instance.Init();
+
         return UniTask.CompletedTask;
+    }
+    private void OnApplicationPause(bool _isPaused)
+    {
+        if (!_isPaused)
+        {
+            if (TimeManager.Instance != null)
+            {
+                TimeManager.Instance.SyncTime();
+            }
+        }
     }
 }

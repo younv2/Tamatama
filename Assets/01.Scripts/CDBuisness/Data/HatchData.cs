@@ -39,5 +39,5 @@ public class HatchEggData
     public HatchState State;
 
     public DateTime StartTime;
-    public float DurationSeconds;
+    public DateTime EndTime;
 }
