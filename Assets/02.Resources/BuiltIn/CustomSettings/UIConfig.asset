@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5b5d79b8adc85954496b08a3e91abe34, type: 3}
   m_Name: UIConfig
   m_EditorClassIdentifier: 
-  ReferenceResolution: {x: 1920, y: 1080}
+  ReferenceResolution: {x: 1080, y: 1920}
   MatchWidthOrHeight: 0.5
   SortingLayerName: UI
