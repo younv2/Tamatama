@@ -11,7 +11,7 @@ public class HatchSlot : BaseSlot, IPoolable
 {
 
     private HatchEggData m_EggData;
-
+    
     public override void OnInit()
     {
         SetClickEvent();
