@@ -8,5 +8,9 @@ namespace CD.Core
         [SerializeField] private Image m_Background;
         [SerializeField] private Image m_GaugeBar;
 
+        public void SetGaugeBar(float _value)
+        {
+            m_GaugeBar.fillAmount = _value;
+        }
     }
 }
