@@ -1,5 +1,7 @@
 
 using CD.Core;
+using UnityEngine;
+using UnityEngine.UI;
 public enum HatchState
 {
     Empty,
@@ -11,6 +13,8 @@ public class HatchSlot : BaseSlot, IPoolable
 {
 
     private HatchEggData m_EggData;
+
+    [SerializeField] private Image AddImage;
     
     public override void OnInit()
     {
@@ -24,9 +28,11 @@ public class HatchSlot : BaseSlot, IPoolable
 
     public override void UpdateUI()
     {
-        switch(m_EggData.State)
+        AddImage.gameObject.SetActive(false);
+        switch (m_EggData.State)
         {
             case HatchState.Empty:
+                AddImage.gameObject.SetActive(true);
                 break;
             case HatchState.Locked:
                 break;
@@ -54,7 +60,7 @@ public class HatchSlot : BaseSlot, IPoolable
                 CDLogger.Log("비어있으므로 알 장착할수 있도록~", CDLogType.UI);
                 break;
             case HatchState.Locked:
-                CDLogger.Log("잠겨있으므로 구매 팝업~", CDLogType.UI);
+                UIManager.Instance.ShowToastMessage($"{LocalizingManager.Instance.GetText("HatchStationPopup", "NeedUpgradeHatchStation")}");
                 break;
             case HatchState.Hatching:
                 CDLogger.Log("해칭중~ 뭘띄울까", CDLogType.UI);
