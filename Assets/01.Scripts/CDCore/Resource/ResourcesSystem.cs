@@ -13,7 +13,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
 using UnityEngine.ResourceManagement.AsyncOperations;
-
+using UnityEngine.ResourceManagement.ResourceLocations;
 using Object = UnityEngine.Object;
 namespace CD.Core
 {
@@ -71,8 +71,20 @@ namespace CD.Core
             if (m_Handles.TryGetValue(_path, out var handle))
                 return handle.Result as T;
 
-            var h = Addressables.LoadAssetAsync<T>(_path);
+            bool keyExists = false;
+            foreach (var locator in Addressables.ResourceLocators)
+            {
+                if (locator.Locate(_path, typeof(T), out IList<IResourceLocation> locs))
+                {
+                    keyExists = true;
+                    break;
+                }
+            }
 
+            if (!keyExists)
+                return null;
+
+            var h = Addressables.LoadAssetAsync<T>(_path);
             T resource = h.WaitForCompletion();
 
             m_Handles[_path] = h;

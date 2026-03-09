@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 
 [Serializable]
-public class GlobalConfigData
+public class GlobalConfigSettingData
 {
     public int MaxNestAmount;
     public int BaseHatchEggAmountInNest;

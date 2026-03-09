@@ -1,4 +1,5 @@
 using CD.Core;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using UnityEngine;
@@ -7,11 +8,13 @@ public class GameData
 {
     private const string DataPath = "Data";
 
-    public GlobalConfigData GlobalConfigData;
+    public GlobalConfigSettingData GlobalConfigSettingData = new();
+    public ItemSettingData ItemSettingData = new();
     public void Init()
     {
         InitLanguageData();
-        InitGlobalConfigData();
+        InitGlobalConfigSettingData();
+        InitItemData();
 
         CDLogger.Log("게임 데이터 초기화 완료", CDLogType.System);
     }
@@ -23,10 +26,19 @@ public class GameData
         var parsedData = JsonParser.ParseJsonToObjectByPath<Dictionary<string,Dictionary<string,string>>>(dataPath);
         LocalizingManager.Instance.Initialize(curLang, parsedData);
     }
-    private void InitGlobalConfigData()
+    private void InitGlobalConfigSettingData()
     {
         string dataPath = $"{DataPath}/GlobalConfig.json";
-        GlobalConfigData = JsonParser.ParseJsonToObjectByPath<GlobalConfigData>(dataPath);
+        GlobalConfigSettingData = JsonParser.ParseJsonToObjectByPath<GlobalConfigSettingData>(dataPath);
+    }
+    private void InitItemData()
+    {
+        string dataPath = $"{DataPath}/Item.json";
+        ItemSettingData.ItemDatas = JsonParser.ParseJsonToObjectByPath<List<ItemSettingDataElement>>(dataPath);
+        foreach(var data in ItemSettingData.ItemDatas)
+        {
+            ItemSettingData.ItemDataDic.Add(data.Id, data);
+        }
     }
 
 }

@@ -126,10 +126,10 @@ namespace CD.Core
                     UnityEngine.Debug.Log($"<color={GetColorCode(_logType)}>{logMessage}</color>");
                     break;
                 case LogLevel.Warning:
-                    UnityEngine.Debug.LogWarning(logMessage);
+                    UnityEngine.Debug.LogWarning($"<color=#eeee00>{logMessage}</color>");
                     break;
                 case LogLevel.Error:
-                    UnityEngine.Debug.LogError(logMessage);
+                    UnityEngine.Debug.LogError($"<color=#ff0000>{logMessage}</color>");
                     break;
             }
         }
