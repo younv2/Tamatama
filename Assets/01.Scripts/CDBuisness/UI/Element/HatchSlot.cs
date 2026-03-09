@@ -19,6 +19,8 @@ public class HatchSlot : BaseSlot, IPoolable
     public override void OnInit()
     {
         SetClickEvent();
+        InventoryUtil.AddItemInInventory("Egg_Normal_Human_1", 11);
+        InventoryUtil.AddItemInInventory("Egg_Normal_Devil_1", 11);
     }
     public void SetData(HatchEggData _data)
     {
@@ -57,7 +59,7 @@ public class HatchSlot : BaseSlot, IPoolable
         switch (m_EggData.State)
         {
             case HatchState.Empty:
-                CDLogger.Log("비어있으므로 알 장착할수 있도록~", CDLogType.UI);
+                CDLogger.Log(DataManager.Instance.PlayerData.InventoryData.ItemDatas[ItemType.Egg][0].Id + " " + DataManager.Instance.PlayerData.InventoryData.ItemDatas[ItemType.Egg][0].Count, CDLogType.UI);
                 break;
             case HatchState.Locked:
                 UIManager.Instance.ShowToastMessage($"{LocalizingManager.Instance.GetText("HatchStationPopup", "NeedUpgradeHatchStation")}");
