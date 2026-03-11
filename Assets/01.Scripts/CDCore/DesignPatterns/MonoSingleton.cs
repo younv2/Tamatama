@@ -14,11 +14,11 @@ namespace CD.Core
 {
     public class MonoSingleton<T> : MonoBehaviour where T : MonoSingleton<T>
     {
-        private static T _instance;
+        private static T m_Instance;
 
-        public static bool HasInstance => _instance != null;
-        private static readonly object Lock = new object();
-        private static bool _applicationIsQuitting;
+        public static bool HasInstance => m_Instance != null;
+        private static readonly object m_Lock = new object();
+        private static bool m_ApplicationIsQuitting;
 
         // DontDestroy 여부
         protected virtual bool Persistent => true;
@@ -27,29 +27,29 @@ namespace CD.Core
         {
             get
             {
-                if (_applicationIsQuitting)
+                if (m_ApplicationIsQuitting)
                 {
                     CDLogger.Log($"Instance '{typeof(T)}' already destroyed on application quit.",CDLogType.System);
-                    return _instance;
+                    return m_Instance;
                 }
 
-                lock (Lock)
+                lock (m_Lock)
                 {
-                    if (_instance)
-                        return _instance;
+                    if (m_Instance)
+                        return m_Instance;
 
-                    _instance = (T)FindAnyObjectByType(typeof(T));
+                    m_Instance = (T)FindAnyObjectByType(typeof(T));
 
-                    if (!_instance)
+                    if (!m_Instance)
                     {
-                        _instance = new GameObject(typeof(T).ToString(), typeof(T)).GetComponent<T>();
+                        m_Instance = new GameObject(typeof(T).ToString(), typeof(T)).GetComponent<T>();
 
-                        if (!_instance)
+                        if (!m_Instance)
                         {
                             CDLogger.LogError("Something went really wrong - there should never be more than 1 singleton! Reopening the scene might fix it.");
                         }
 
-                        CDLogger.Log($"An instance of {typeof(T)} is needed in the scene, so '{_instance.name}' was created with DontDestroyOnLoad.",CDLogType.System);
+                        CDLogger.Log($"An instance of {typeof(T)} is needed in the scene, so '{m_Instance.name}' was created with DontDestroyOnLoad.",CDLogType.System);
                     }
 
                     if (FindObjectsByType(typeof(T), FindObjectsSortMode.None).Length > 1)
@@ -57,25 +57,25 @@ namespace CD.Core
                         CDLogger.LogError($"Something went really wrong - there should never be more than 1 singleton! Reopening the scene might fix it.");
                     }
 
-                    if (_instance.Persistent) DontDestroyOnLoad(_instance.gameObject);
-                    return _instance;
+                    if (m_Instance.Persistent) DontDestroyOnLoad(m_Instance.gameObject);
+                    return m_Instance;
                 }
             }
         }
 
         protected virtual void Awake()
         {
-            if (_instance &&
-                _instance != this)
+            if (m_Instance &&
+                m_Instance != this)
             {
                 CDLogger.LogWarning($"{typeof(T)} already exist!");
                 Destroy(gameObject);
                 return;
             }
 
-            if (!_instance)
+            if (!m_Instance)
             {
-                _instance = (T)this;
+                m_Instance = (T)this;
                 if (Persistent)
                     DontDestroyOnLoad(gameObject);
             }
@@ -83,15 +83,15 @@ namespace CD.Core
 
         protected virtual void OnDestroy()
         {
-            if (_instance == this)
+            if (m_Instance == this)
             {
-                _instance = null;
+                m_Instance = null;
             }
         }
 
         protected virtual void OnApplicationQuit()
         {
-            _applicationIsQuitting = true;
+            m_ApplicationIsQuitting = true;
         }
     }
 }

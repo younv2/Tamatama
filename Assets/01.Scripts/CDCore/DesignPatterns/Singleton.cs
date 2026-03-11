@@ -12,14 +12,14 @@ namespace CD.Core
 {
     public abstract class Singleton<T> where T : class, new()
     {
-        private static T _instance;
+        private static T m_Instance;
         public static T Instance
         {
             get
             {
-                if (_instance == null)
-                    _instance = new T();
-                return _instance;
+                if (m_Instance == null)
+                    m_Instance = new T();
+                return m_Instance;
             }
         }
     }

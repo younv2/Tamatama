@@ -1,91 +1,92 @@
 using Cysharp.Threading.Tasks;
 using System;
 
-public static class UniTaskExtensions
+namespace CD.Core
 {
-    public static void ForgetWithFinishCallback(this UniTask task, Action _onComplete = null, bool _forceInvoke = false)
+    public static class UniTaskExtensions
     {
-        async UniTaskVoid InternalRun()
+        public static void ForgetWithFinishCallback(this UniTask task, Action _onComplete = null, bool _forceInvoke = false)
         {
-            try
+            async UniTaskVoid InternalRun()
             {
-                await task;
-                if(!_forceInvoke)
-                    _onComplete?.Invoke();
+                try
+                {
+                    await task;
+                    if (!_forceInvoke)
+                        _onComplete?.Invoke();
+                }
+                catch (OperationCanceledException)
+                {
+                    CDLogger.Log("태스크 취소!", CDLogType.System);
+                }
+                catch (Exception e)
+                {
+                    CDLogger.LogError($"[UniTaskExtensions] 에러 발생: {e.Message}");
+                }
+                finally
+                {
+                    if (_forceInvoke)
+                        _onComplete?.Invoke();
+                }
             }
-            catch (OperationCanceledException)
-            {
-                UnityEngine.Debug.Log("태스크 취소!");
-            }
-            catch (Exception e)
-            {
-                UnityEngine.Debug.LogException(e);
-            }
-            finally
-            {
-                if(_forceInvoke)
-                _onComplete?.Invoke();
-            }
+            InternalRun().Forget();
         }
-        InternalRun().Forget();
-    }
-    public static void ForgetWithFinishCallback<T>(this UniTask<T> task, Action _onComplete = null, bool _forceInvoke = false)
-    {
-        async UniTaskVoid InternalRun()
-        {
-            try
-            {
-                await task;
-                if (!_forceInvoke)
-                    _onComplete?.Invoke();
-            }
-            catch (OperationCanceledException)
-            {
-                UnityEngine.Debug.Log("태스크 취소!");
-            }
-            catch (Exception e)
-            {
-                UnityEngine.Debug.LogException(e);
-            }
-            finally
-            {
-                if (_forceInvoke)
-                    _onComplete?.Invoke();
-            }
-        }
-        InternalRun().Forget();
-    }
-    public static void ForgetWithFinishCallback<T>(this UniTask<T> task, Action<T> _onComplete = null, bool _forceInvoke = false)
-    {
-        async UniTaskVoid InternalRun()
-        {
-            T result = default;
-            bool isSuccess = false;
 
-            try
+        public static void ForgetWithFinishCallback<T>(this UniTask<T> task, Action _onComplete = null, bool _forceInvoke = false)
+        {
+            async UniTaskVoid InternalRun()
             {
-                result = await task;
-                isSuccess = true;
-
-                if (!_forceInvoke)
-                    _onComplete?.Invoke(result);
+                try
+                {
+                    await task;
+                    if (!_forceInvoke)
+                        _onComplete?.Invoke();
+                }
+                catch (OperationCanceledException)
+                {
+                    CDLogger.Log("태스크 취소!", CDLogType.System);
+                }
+                catch (Exception e)
+                {
+                    CDLogger.LogError($"[UniTaskExtensions] 에러 발생: {e.Message}");
+                }
+                finally
+                {
+                    if (_forceInvoke)
+                        _onComplete?.Invoke();
+                }
             }
-            catch (OperationCanceledException)
-            {
-                UnityEngine.Debug.Log($"{typeof(T)} 태스크 취소!");
-            }
-            catch (Exception e)
-            {
-                UnityEngine.Debug.LogException(e);
-            }
-            finally
-            {
-                // 성공했을 때만 값을 전달할지, 
-                // 아니면 실패 시 default(T)라도 전달할지에 따라 분기가 갈립니다.
-                if (_forceInvoke)
-                    _onComplete?.Invoke(result);
-            }
+            InternalRun().Forget();
         }
-        InternalRun().Forget();
+
+        public static void ForgetWithFinishCallback<T>(this UniTask<T> task, Action<T> _onComplete = null, bool _forceInvoke = false)
+        {
+            async UniTaskVoid InternalRun()
+            {
+                T result = default;
+
+                try
+                {
+                    result = await task;
+
+                    if (!_forceInvoke)
+                        _onComplete?.Invoke(result);
+                }
+                catch (OperationCanceledException)
+                {
+                    CDLogger.Log($"{typeof(T)} 태스크 취소!", CDLogType.System);
+                }
+                catch (Exception e)
+                {
+                    CDLogger.LogError($"[UniTaskExtensions] 에러 발생: {e.Message}");
+                }
+                finally
+                {
+                    if (_forceInvoke)
+                        _onComplete?.Invoke(result);
+                }
+            }
+            InternalRun().Forget();
+        }
     }
 }

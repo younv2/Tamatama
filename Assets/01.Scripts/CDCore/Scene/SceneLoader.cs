@@ -1,3 +1,9 @@
+/*
+    SceneLoader v0.1
+    기능: 씬 전환 및 로딩 씬 제어
+    Todo: 
+*/
+
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.SceneManagement;

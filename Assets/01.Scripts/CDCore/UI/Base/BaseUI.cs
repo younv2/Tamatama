@@ -14,7 +14,7 @@ namespace CD.Core
 {
     public abstract class BaseUI : MonoBehaviour
     {
-        private bool isInit = false;
+        private bool m_IsInit = false;
 
         public virtual void Show()
         {
@@ -30,7 +30,7 @@ namespace CD.Core
 
         public virtual void Init()
         {
-            if (!isInit)
+            if (!m_IsInit)
             {
                 OnInit();
             }

@@ -15,7 +15,7 @@ public class GameEntry : MonoBehaviour
 
         await DataManager.Instance.InitAsync();
 
-        TimeManager.Instance.Init();
+        await TimeManager.Instance.InitAsync();
     }
 
 }
