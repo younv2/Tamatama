@@ -44,7 +44,7 @@ namespace CD.Core
                 }
             }
 
-            OnClickToggle(m_ToggleList[0]);
+            OnClickToggle(null);
         }
 
         public void OnClickToggle(CDToggleButton _target)

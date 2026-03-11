@@ -1,7 +1,5 @@
 
 using CD.Core;
-using UnityEngine;
-using UnityEngine.UIElements;
 public enum GNBType { 
     None = -1,
     HatchStation,
