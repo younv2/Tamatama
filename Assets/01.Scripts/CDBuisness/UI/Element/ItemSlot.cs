@@ -1,4 +1,5 @@
 using CD.Core;
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -6,15 +7,24 @@ using UnityEngine.UI;
 public class ItemSlot : BaseSlot
 {
     [Header("[UI Components]")]
+    [SerializeField] private Image m_Background;
     [SerializeField] private Image m_ItemIcon;
-    [SerializeField] private TextMeshProUGUI m_CountText;
-    [SerializeField] private BaseButton m_SlotButton;
+    [SerializeField] private Image m_ItemEdge;
+    [SerializeField] private TextUI m_CountText;
 
     private BaseInventoryItemData m_ItemData;
 
     public override void OnInit()
     {
-        
+        SetClickEvent();
+    }
+    public override void UpdateUI()
+    {
+        if (m_ItemData == null)
+            return;
+
+        m_CountText.text = m_ItemData.Count > 1 ? m_ItemData.Count.ToString() : string.Empty;
+
     }
     private void SetClickEvent()
     {
@@ -24,7 +34,7 @@ public class ItemSlot : BaseSlot
 
     private void OnClick(BaseSlot _slot)
     {
-        
+        CDLogger.Log("아이템 속성 보여주기", CDLogType.UI);
     }
 
     private void OnLongClick(BaseSlot _slot)
@@ -40,5 +50,12 @@ public class ItemSlot : BaseSlot
         m_ItemData = null;
         ClearSlot();
     }
+
+    public void SetItem(BaseInventoryItemData _item)
+    {
+        m_ItemData = _item;
+        UpdateUI();
+    }
+
 }
 

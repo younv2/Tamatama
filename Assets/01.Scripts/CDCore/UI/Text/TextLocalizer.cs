@@ -11,10 +11,10 @@ namespace CD.Core
         [SerializeField] private string m_Category;
         [SerializeField] private string m_Key;
         [SerializeField] private FontPolicy m_FontPolicy = FontPolicy.Auto;
+        [SerializeField] private bool m_IsIgnore = false;
 
         private TMP_Text m_Target; // UI든 3D든 다 받음
         private LocalizingManager m_Mgr;
-        private bool m_IsIgnore = false;
 
         // 초기화 (주인을 받아옴)
         public void Init(TMP_Text _owner)

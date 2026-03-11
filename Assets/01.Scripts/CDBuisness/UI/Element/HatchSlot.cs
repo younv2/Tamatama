@@ -19,8 +19,10 @@ public class HatchSlot : BaseSlot, IPoolable
     public override void OnInit()
     {
         SetClickEvent();
-        InventoryUtil.AddItemInInventory("Egg_Normal_Human_1", 11);
-        InventoryUtil.AddItemInInventory("Egg_Normal_Devil_1", 11);
+        if (InventoryUtil.AddItemInInventory("Egg_Normal_Human_1", 11) > 0)
+            CDLogger.Log("맥스 초과요~");
+        if (InventoryUtil.AddItemInInventory("Egg_Normal_Devil_1", 11) > 0)
+            CDLogger.Log("맥스 초과요~");
     }
     public void SetData(HatchEggData _data)
     {

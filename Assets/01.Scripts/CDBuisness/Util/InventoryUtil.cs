@@ -67,6 +67,15 @@ public static class InventoryUtil
             return overflow;
         }
     }
+    public static List<BaseInventoryItemData> GetItemsByType(ItemType _type)
+    {
+        var playerInventory = DataManager.Instance.PlayerData.InventoryData.ItemDatas;
+        if (playerInventory.TryGetValue(_type, out var itemList))
+        {
+            return itemList;
+        }
+        return new List<BaseInventoryItemData>();
+    }
     private static bool IsValidItemId(string _itemId)
     {
         return DataManager.Instance.GameData.ItemSettingData.ItemDataDic.ContainsKey(_itemId);

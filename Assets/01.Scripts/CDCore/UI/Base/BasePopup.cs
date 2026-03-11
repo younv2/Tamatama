@@ -33,7 +33,7 @@ namespace CD.Core
 
         public abstract void OnPopupInit();
 
-        public void OnClose()
+        public virtual void OnClose()
         {
             UIManager.Instance.ClosePopup(this);
         }
