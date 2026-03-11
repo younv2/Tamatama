@@ -200,6 +200,17 @@ namespace CD.Core
             _popup.Hide();
             _popup.transform.SetParent(null,false);
         }
+
+        public void ClosePopup<T>() where T : BasePopup
+        {
+            if (m_Popups.TryGetValue(typeof(T), out var popup))
+            {
+                if (m_PopupList.Contains(popup))
+                {
+                    ClosePopup(popup);
+                }
+            }
+        }
         #endregion
 
         #region 일반 UI (HUD, 고정 패널) 관련

@@ -1,3 +1,4 @@
+using CD.Core;
 using System;
 
 public static class HatchUtil
