@@ -41,6 +41,8 @@ MonoBehaviour:
     SheetId: 1qoDld5j-F5qvgTxgeP1vj_Y9k6jr7uUFKo9dQnPN3u4
     TabName:
     - Item
+    - Egg
+    - Race
     IsSplitFiles: 1
     GroupByColumn: 
     KeyColumn: 

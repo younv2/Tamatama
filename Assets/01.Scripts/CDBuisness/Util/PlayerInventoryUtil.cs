@@ -113,6 +113,9 @@ public static class PlayerInventoryUtil
             itemList.Remove(existingItem);
         }
 
+        // 아이템 효과 발동
+        ItemEffectHandler.ApplyEffect(_itemId);
+
         EventBus.Publish(new InventoryUpdateEvent { UpdatedItemId = _itemId });
 
         return true;

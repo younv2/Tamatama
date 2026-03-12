@@ -1,8 +1,5 @@
 using CD.Core;
-using System;
 using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using UnityEngine;
 
 public class GameData
 {
@@ -10,15 +7,21 @@ public class GameData
 
     public GlobalConfigSettingData GlobalConfigSettingData = new();
     public ItemSettingData ItemSettingData = new();
+    public EggSettingData EggSettingData = new();
+    public RaceSettingData RaceSettingData = new(); // 종족 데이터 추가
+    
     public void Init()
     {
         InitLanguageData();
         InitGlobalConfigSettingData();
         InitItemData();
+        InitRaceData(); // 종족 데이터 초기화 추가
+        InitEggData();
 
         CDLogger.Log("게임 데이터 초기화 완료", CDLogType.System);
     }
 
+    #region 초기화 메서드
     private void InitLanguageData()
     {
         var curLang = LocalizingSystem.GetDeviceLanguage();
@@ -40,6 +43,43 @@ public class GameData
             ItemSettingData.ItemDataDic.Add(data.Id, data);
         }
     }
+    private void InitRaceData()
+    {
+        string dataPath = $"{DataPath}/Race.json";
+        var raceList = JsonParser.ParseJsonToObjectByPath<List<RaceSettingDataElement>>(dataPath);
+        if (raceList != null)
+        {
+            RaceSettingData.RaceDatas = raceList;
+            foreach (var data in RaceSettingData.RaceDatas)
+            {
+                RaceSettingData.RaceDataDic.TryAdd(data.Id, data);
+            }
+        }
+    }
+    private void InitEggData()
+    {
+        string dataPath = $"{DataPath}/Egg.json";
+        var eggList = JsonParser.ParseJsonToObjectByPath<List<EggSettingDataElement>>(dataPath);
+        if (eggList != null)
+        {
+            EggSettingData.EggDatas = eggList;
+            foreach (var data in EggSettingData.EggDatas)
+            {
+                EggSettingData.EggDataDic.TryAdd(data.Id, data);
+            }
+        }
+    }
+    #endregion
 
+    public EggSettingDataElement GetEggDetail(string _itemId)
+    {
+        if (EggSettingData.EggDataDic.TryGetValue(_itemId, out var data)) return data;
+        return null;
+    }
+
+    public RaceSettingDataElement GetRaceData(string _raceId)
+    {
+        if (RaceSettingData.RaceDataDic.TryGetValue(_raceId, out var data)) return data;
+        return null;
+    }
 }
-
