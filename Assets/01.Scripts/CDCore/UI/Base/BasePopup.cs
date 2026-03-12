@@ -17,7 +17,8 @@ namespace CD.Core
     {
         [Header("[Base Property]")]
         [SerializeField] private TextUI m_TitleTxt;
-        [SerializeField] private Button m_CloseBtn;
+        [SerializeField] private CDButton m_CloseBtn;
+        [SerializeField] private CDButton m_CloseCensor;
 
         public override void OnInit()
         {
@@ -28,6 +29,14 @@ namespace CD.Core
             }
             else
                 CDLogger.LogWarning($"[로그]{gameObject.name} - CloseBtn 할당 필요",CDLogType.UI);
+            if (m_CloseCensor != null)
+            {
+                m_CloseCensor.onClick.RemoveAllListeners();
+                m_CloseCensor.onClick.AddListener(OnClose);
+            }
+            else
+                CDLogger.LogWarning($"[로그]{gameObject.name} - CloseCensor 할당 필요", CDLogType.UI);
+
             OnPopupInit();
         }
 

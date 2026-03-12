@@ -15,10 +15,10 @@ using UnityEngine.EventSystems;
 
 namespace CD.Core 
 { 
-    public class BaseButton : UnityEngine.UI.Button, IPointerDownHandler, IPointerUpHandler
+    public class CDButton : UnityEngine.UI.Button, IPointerDownHandler, IPointerUpHandler
     {
-        private Action<BaseButton> m_OnClick;
-        private Action<BaseButton> m_OnClicking;
+        private Action<CDButton> m_OnClick;
+        private Action<CDButton> m_OnClicking;
 
         public float cooldownTime = 0.2f;
         private float m_LastClickTime = 0f;
@@ -34,32 +34,32 @@ namespace CD.Core
         }
 
         #region Callback Setting
-        public void AddOnClickCallback(Action<BaseButton> _callback)
+        public void AddOnClickCallback(Action<CDButton> _callback)
         {
             m_OnClick += _callback;
         }
 
-        public void RemoveOnClickCallback(Action<BaseButton> _callback)
+        public void RemoveOnClickCallback(Action<CDButton> _callback)
         {
             m_OnClick -= _callback;
         }
 
-        public void SetOnClickCallback(Action<BaseButton> _callback)
+        public void SetOnClickCallback(Action<CDButton> _callback)
         {
             m_OnClick = _callback;
         }
 
-        public void AddOnClickingCallback(Action<BaseButton> _callback)
+        public void AddOnClickingCallback(Action<CDButton> _callback)
         {
             m_OnClicking += _callback;
         }
 
-        public void RemoveOnClickingCallback(Action<BaseButton> _callback)
+        public void RemoveOnClickingCallback(Action<CDButton> _callback)
         {
             m_OnClicking -= _callback;
         }
 
-        public void SetOnClickingCallback(Action<BaseButton> _callback)
+        public void SetOnClickingCallback(Action<CDButton> _callback)
         {
             m_OnClicking = _callback;
         }

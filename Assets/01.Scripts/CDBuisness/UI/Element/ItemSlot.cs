@@ -34,7 +34,7 @@ public class ItemSlot : BaseSlot
 
     private void OnClick(BaseSlot _slot)
     {
-        CDLogger.Log("아이템 속성 보여주기", CDLogType.UI);
+        UIManager.Instance.ShowPopup<ItemDetailPopup>(CanvasType.HUD_Overlay);
     }
 
     private void OnLongClick(BaseSlot _slot)

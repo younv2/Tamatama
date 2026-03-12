@@ -13,7 +13,7 @@ using UnityEngine.UI;
 
 namespace CD.Core
 {
-    public class CDToggleButton : BaseButton
+    public class CDToggleButton : CDButton
     {
         [Header("[Visuals]")]
         [SerializeField] private GameObject m_OnObject;

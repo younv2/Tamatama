@@ -42,8 +42,7 @@ public class GlobalNavigationBar : BaseUI
                 break;
 
             case GNBType.Citizen:
-                CDLogger.Log("주민 팝업 띄우기", CDLogType.UI);
-                // UIManager.Instance.ShowPopup<CitizenPopup>(CanvasType.HUD_Overlay);
+                UIManager.Instance.ShowPopup<TamaPopup>(CanvasType.HUD_Overlay);
                 break;
         }
     }
@@ -56,7 +55,7 @@ public class GlobalNavigationBar : BaseUI
                 UIManager.Instance.ClosePopup<HatchStationPopup>(); 
                 break;
             case GNBType.Citizen:
-                // UIManager.Instance.ClosePopup<CitizenPopup>();
+                UIManager.Instance.ClosePopup<TamaPopup>();
                 break;
         }
     }
