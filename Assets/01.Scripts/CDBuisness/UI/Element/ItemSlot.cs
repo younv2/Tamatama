@@ -34,7 +34,9 @@ public class ItemSlot : BaseSlot
 
     private void OnClick(BaseSlot _slot)
     {
-        UIManager.Instance.ShowPopup<ItemDetailPopup>(CanvasType.HUD_Overlay);
+        var popup = UIManager.Instance.ShowPopup<ItemDetailPopup>(CanvasType.HUD_Overlay);
+
+        popup.SetItemData(m_ItemData);
     }
 
     private void OnLongClick(BaseSlot _slot)

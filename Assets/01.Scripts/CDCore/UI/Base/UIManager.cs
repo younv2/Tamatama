@@ -165,6 +165,17 @@ namespace CD.Core
             popup.Show();
             return popup;
         }
+        public T GetPopup<T>() where T : BasePopup
+        {
+            if (m_Popups.TryGetValue(typeof(T), out var popup))
+            {
+                if (m_PopupList.Contains(popup))
+                {
+                    return popup as T;
+                }
+            }
+            return null;
+        }
         public void CloseAllPopups()
         {
             var popupsToClose = m_PopupList.ToArray();

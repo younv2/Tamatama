@@ -24,6 +24,8 @@ public class GameSystem : MonoSingleton<GameSystem>
         DataManager.Instance.InitAsync().Forget();
         TimeManager.Instance.InitAsync().Forget();
 
+        SaveManager.Instance.InitAsync().Forget();
+
         return UniTask.CompletedTask;
     }
 

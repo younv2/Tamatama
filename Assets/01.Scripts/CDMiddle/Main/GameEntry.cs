@@ -3,6 +3,7 @@
 */
 
 using CD.Core;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 
 public class GameEntry : MonoBehaviour
@@ -16,6 +17,9 @@ public class GameEntry : MonoBehaviour
         await DataManager.Instance.InitAsync();
 
         await TimeManager.Instance.InitAsync();
+
+        await SaveManager.Instance.InitAsync();
+
     }
 
 }

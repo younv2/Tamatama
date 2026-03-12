@@ -1,38 +1,57 @@
 using System;
 using System.Collections.Generic;
 
+[Serializable]
 public class HatchData
 {
     public List<HatchNestData> Nests = new();
 
-    public void InitData(int _maxNestAmount, int _maxEggAmount, int _baseEggAmount)
+    public void SetupData(int _maxNestAmount, int _maxEggAmount, int _baseEggAmount)
     {
-        Nests.Clear();
-        for (int i = 0; i < _maxNestAmount; i++)
+        foreach (var nest in Nests)
+        {
+            nest.SetupNest(_maxEggAmount, _baseEggAmount);
+        }
+        while (Nests.Count < _maxNestAmount)
         {
             var nestData = new HatchNestData();
-            nestData.InitNest(_maxEggAmount, _baseEggAmount);
+
+            nestData.SetupNest(_maxEggAmount, _baseEggAmount, isNewNest: true);
+
             Nests.Add(nestData);
         }
     }
 }
+
+[Serializable]
 public class HatchNestData
 {
     public List<HatchEggData> Eggs = new();
 
-    public void InitNest(int _maxEggAmount, int _baseEggAmount)
+    public void SetupNest(int _maxEggAmount, int _baseEggAmount, bool isNewNest = false)
     {
-        Eggs.Clear();
-        for (int i = 0; i < _maxEggAmount; i++)
+
+        int currentEggCount = Eggs.Count;
+
+        while (Eggs.Count < _maxEggAmount)
         {
             var eggData = new HatchEggData();
 
-            eggData.State = (i < _baseEggAmount) ? HatchState.Empty : HatchState.Locked;
+            if (isNewNest)
+            {
+                eggData.State = (Eggs.Count < _baseEggAmount) ? HatchState.Empty : HatchState.Locked;
+            }
+            else
+            {
+                eggData.State = HatchState.Locked;
+            }
 
             Eggs.Add(eggData);
         }
     }
 }
+
+[Serializable]
 public class HatchEggData
 {
     public int EggId;
