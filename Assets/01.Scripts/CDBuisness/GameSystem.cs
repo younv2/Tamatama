@@ -19,13 +19,14 @@ public class GameSystem : MonoSingleton<GameSystem>
 
         CDLogger.Log("[GameSystem] 초기화되지 않은 매니저들을 강제 부팅합니다. (Editor Only)", CDLogType.System);
 
-        SoundManager.Instance.InitAsync().Forget();
-        UIManager.Instance.InitAsync().Forget();
-        DataManager.Instance.InitAsync().Forget();
-        TimeManager.Instance.InitAsync().Forget();
+        // 상호 의존성이 있는 핵심 매니저들은 순차적으로 초기화
+        await SoundManager.Instance.InitAsync();
+        await UIManager.Instance.InitAsync();
+        await SaveManager.Instance.InitAsync(); // DataManager보다 먼저 초기화되어야 함
+        await DataManager.Instance.InitAsync();
+        await TimeManager.Instance.InitAsync();
 
-        SaveManager.Instance.InitAsync().Forget();
-
+        // HatchSystem은 DataManager가 완료된 후에 안전하게 실행
         await HatchSystem.Instance.InitAsync();
     }
 

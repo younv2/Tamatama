@@ -1,22 +1,33 @@
-using System;
-using System.Collections.Generic;
-using System.Threading;
 using CD.Core;
 using Cysharp.Threading.Tasks;
-using UnityEngine;
+using System;
+using System.Threading;
 
 public class HatchSystem : Singleton<HatchSystem>, IInitializable
 {
     private CancellationTokenSource m_Cts;
 
+    private bool m_IsInit = false;
+
+    public bool IsInit => m_IsInit;
+
     public async UniTask InitAsync()
     {
         m_Cts = new CancellationTokenSource();
         
-        // 초기화 시 진행 중인 모든 부화 타이머 다시 시작
+        // DataManager가 초기화될 때까지 대기
+        await UniTask.WaitUntil(() => DataManager.Instance != null && DataManager.Instance.IsInit);
+        
+        if (DataManager.Instance.PlayerData == null)
+        {
+            CDLogger.LogError("[HatchSystem] PlayerData가 Null입니다. 타이머를 재개할 수 없습니다.");
+            return;
+        }
+
         CheckAndResumeHatchingTimers();
         
-        await UniTask.CompletedTask;
+        m_IsInit = true; // 초기화 완료 표시
+        CDLogger.Log("HatchSystem 초기화 완료", CDLogType.System);
     }
 
     private void CheckAndResumeHatchingTimers()
@@ -45,8 +56,8 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
         }
     }
 
-    // 부화 시작 (인덱스가 -1이면 빈 슬롯을 자동으로 찾음)
-    public void StartHatch(string _itemId, int _nestIdx = -1, int _eggIdx = -1)
+    // 부화 시작 (성공 여부 반환)
+    public bool StartHatch(string _itemId, int _nestIdx = -1, int _eggIdx = -1)
     {
         var playerData = DataManager.Instance.PlayerData;
         var eggDetail = DataManager.Instance.GameData.GetEggDetail(_itemId);
@@ -54,7 +65,7 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
         if (eggDetail == null)
         {
             CDLogger.LogError($"알 상세 정보를 찾을 수 없습니다: {_itemId}");
-            return;
+            return false;
         }
 
         // 슬롯 자동 찾기 로직
@@ -63,7 +74,7 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
             if (!FindFirstEmptySlot(out _nestIdx, out _eggIdx))
             {
                 UIManager.Instance.ShowToastMessage("사용 가능한 빈 둥지가 없습니다!");
-                return;
+                return false; // 실패 반환
             }
         }
 
@@ -80,7 +91,10 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
         // 타이머 시작
         StartHatchTimer(_nestIdx, _eggIdx, slotData.EndTime).Forget();
         
+        // 아이템 소모를 위해 인벤토리 갱신 이벤트 발행
         EventBus.Publish(new InventoryUpdateEvent { UpdatedItemId = _itemId });
+        
+        return true; // 성공 반환
     }
 
     private async UniTaskVoid StartHatchTimer(int _nestIdx, int _eggIdx, DateTime _endTime)
@@ -129,18 +143,22 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
     // 모든 슬롯의 부화 완료 여부 체크 (수동 호출용 유지)
     public void CheckAllHatchingProgress()
     {
+        // 초기화되지 않았거나 데이터가 아직 로드되지 않은 경우 실행 차단
+        if (!m_IsInit || DataManager.Instance?.PlayerData?.HatchData?.Nests == null)
+            return;
+
         var nests = DataManager.Instance.PlayerData.HatchData.Nests;
-        bool isChanged = false;
 
         for (int i = 0; i < nests.Count; i++)
         {
+            if (nests[i].Eggs == null) continue;
+
             for (int j = 0; j < nests[i].Eggs.Count; j++)
             {
                 var egg = nests[i].Eggs[j];
-                if (egg.State == HatchState.Hatching && DateTime.Now >= egg.EndTime)
+                if (egg != null && egg.State == HatchState.Hatching && DateTime.Now >= egg.EndTime)
                 {
                     egg.State = HatchState.EndHatch;
-                    isChanged = true;
                     CDLogger.Log($"알 부화 완료! Nest[{i}], Egg[{j}]", CDLogType.Gameplay);
                     EventBus.Publish(new HatchCompleteEvent { NestIdx = i, EggIdx = j });
                 }

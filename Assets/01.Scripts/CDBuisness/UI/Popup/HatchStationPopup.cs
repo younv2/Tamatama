@@ -30,6 +30,7 @@ public class HatchStationPopup : BasePopup
         base.Show();
 
         EventBus.Subscribe<InventoryUpdateEvent>(OnInventoryUpdated);
+        EventBus.Subscribe<HatchCompleteEvent>(OnHatchUpdated);
     }
 
     public override void UpdateUI()
@@ -37,10 +38,17 @@ public class HatchStationPopup : BasePopup
         m_ItemSlotPool.ReleaseAll();
         m_ActiveSlots.Clear();
 
-        var nest = m_NestPool.Get();
+        // 둥지 데이터 표시
+        m_NestPool.ReleaseAll();
+        var nests = DataManager.Instance.PlayerData.HatchData.Nests;
+        for (int i = 0; i < nests.Count; i++)
+        {
+            var nestUI = m_NestPool.Get();
+            nestUI.SetData(nests[i]);
+            nestUI.Show();
+        }
 
-        nest.Show();
-
+        // 보유 중인 알 아이템 표시
         PlayerInventoryUtil.GetItemsByType(ItemType.Egg).ForEach(item =>
         {
             var slot = m_ItemSlotPool.Get();
@@ -50,15 +58,21 @@ public class HatchStationPopup : BasePopup
             m_ActiveSlots.Add(item.Id, slot);
         });
     }
-    
 
     public override void Hide()
     {
         EventBus.Unsubscribe<InventoryUpdateEvent>(OnInventoryUpdated);
+        EventBus.Unsubscribe<HatchCompleteEvent>(OnHatchUpdated);
         m_ItemSlotPool.ReleaseAll();
         m_NestPool.ReleaseAll();
         m_ActiveSlots.Clear(); 
         base.Hide();
+    }
+
+    private void OnHatchUpdated(HatchCompleteEvent _eventData)
+    {
+        // 부화 데이터가 바뀌었으므로 전체 UI 갱신 (또는 특정 둥지만 갱신 가능)
+        UpdateUI();
     }
     public override void OnClose()
     {

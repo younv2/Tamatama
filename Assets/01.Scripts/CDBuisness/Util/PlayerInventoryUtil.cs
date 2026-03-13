@@ -107,14 +107,19 @@ public static class PlayerInventoryUtil
             return false;
         }
 
+        // 1. 아이템 효과 먼저 발동 (성공 시에만 소모 진행)
+        if (!ItemEffectHandler.ApplyEffect(_itemId))
+        {
+            CDLogger.Log($"아이템 효과 발동 실패: {_itemId}. 아이템을 소모하지 않습니다.", CDLogType.Gameplay);
+            return false;
+        }
+
+        // 2. 효과 발동 성공 시에만 개수 차감
         existingItem.Count -= _count;
         if (existingItem.Count <= 0)
         {
             itemList.Remove(existingItem);
         }
-
-        // 아이템 효과 발동
-        ItemEffectHandler.ApplyEffect(_itemId);
 
         EventBus.Publish(new InventoryUpdateEvent { UpdatedItemId = _itemId });
 
