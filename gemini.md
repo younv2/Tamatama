@@ -5,8 +5,27 @@ Assets/00.Scenes
 Assets/01.Scripts
 Assets/02.Resources
 Assets/Resources
+Docs/Design (Specific design documents)
 
 If you want to check another folder then you need ask to me.
+
+---
+
+### **Core Design Documents**
+- **[Character Generation System](Docs/Design/Character_Generation_System.md)**: 타마 캐릭터 생성, 랜덤 스탯/등급, 적성 및 스킬 부여 로직에 대한 모든 기획 및 설계 내용이 담겨 있습니다. **캐릭터 관련 구현 시 이 문서를 반드시 최우선으로 참조하세요.**
+
+---
+
+### **Important Ignored Data (GitIgnore)**
+- **경로**: `Assets/02.Resources/Remote/Data/`
+- **주요 파일**: `Race.json`, `Egg.json`, `Item.json`, `GlobalConfig.json`
+- **데이터 동기화 (DataSync)**:
+    - **위치**: `CD/DataSync/Sync Data` 메뉴 (Editor)
+    - **로직**: `DataSyncerEditor.cs`가 구글 시트 데이터를 가져와 로컬 JSON으로 변환합니다.
+    - **주의**: JSON을 직접 수정해도 다시 Sync하면 덮어씌워질 수 있으니, 중요한 데이터 구조 변경 시 구글 시트 컬럼명과 연동을 확인하세요.
+- **접근 방법**:
+    1. 검색 툴 사용 시 `no_ignore: true` 파라미터를 반드시 포함하세요.
+    2. 구글 시트 분석이 필요하면 URL(공개된 경우)을 요청하세요. `web_fetch`를 통해 직접 읽을 수 있습니다.
 
 ---
 
