@@ -1,4 +1,3 @@
-
 using CD.Core;
 using Cysharp.Threading.Tasks;
 
@@ -11,6 +10,8 @@ public class DataManager : Singleton<DataManager>, IInitializable
     public PlayerData PlayerData => m_PlayerData;
 
     public bool IsInit { get; private set; }
+    
+    private bool m_IsDirty = false; // 저장이 필요한 상태인지 여부
 
     public UniTask InitAsync()
     {
@@ -18,13 +19,52 @@ public class DataManager : Singleton<DataManager>, IInitializable
 
         m_GameData.Init();
         m_PlayerData.Init();
+        
+        // 주요 데이터 변경 이벤트들을 구독하여 자동 저장 트리거
+        EventBus.Subscribe<InventoryUpdateEvent>(OnDataChanged);
+        EventBus.Subscribe<HatchCompleteEvent>(OnDataChanged);
 
+        IsInit = true;
         return UniTask.CompletedTask;
     }
-    public void SaveData()
+
+    private void OnDataChanged<T>(T _event)
     {
-        SaveManager.Instance.SaveData("PlayerData", m_PlayerData);
+        RequestSave();
     }
 
+    /// <summary>
+    /// 저장 요청을 보냅니다. (프레임 끝에 한 번만 실행되도록 최적화됨)
+    /// </summary>
+    public void RequestSave()
+    {
+        if (m_IsDirty) return;
+
+        m_IsDirty = true;
+        SaveInternalAsync().Forget();
+    }
+
+    private async UniTaskVoid SaveInternalAsync()
+    {
+        // 프레임 끝까지 기다려 중복 저장을 방지
+        await UniTask.Yield(PlayerLoopTiming.LastPostLateUpdate);
+        
+        SaveData();
+        m_IsDirty = false;
+    }
+
+    public void SaveData()
+    {
+        if (m_PlayerData == null) return;
+        
+        SaveManager.Instance.SaveData("PlayerData", m_PlayerData);
+        CDLogger.Log("[DataManager] 데이터 변경 감지: 자동 저장 완료", CDLogType.System);
+    }
+    
+    public void OnDestroy()
+    {
+        EventBus.Unsubscribe<InventoryUpdateEvent>(OnDataChanged);
+        EventBus.Unsubscribe<HatchCompleteEvent>(OnDataChanged);
+    }
 }
 

@@ -12,10 +12,10 @@ public class GameSystem : MonoSingleton<GameSystem>
         UILoader.Load();
     }
 
-    public UniTask CheckInitAsync()
+    public async UniTask CheckInitAsync()
     {
         if (SoundManager.Instance.IsInit)
-            return UniTask.CompletedTask;
+            return;
 
         CDLogger.Log("[GameSystem] 초기화되지 않은 매니저들을 강제 부팅합니다. (Editor Only)", CDLogType.System);
 
@@ -26,7 +26,7 @@ public class GameSystem : MonoSingleton<GameSystem>
 
         SaveManager.Instance.InitAsync().Forget();
 
-        return UniTask.CompletedTask;
+        await HatchSystem.Instance.InitAsync();
     }
 
     private void OnApplicationPause(bool _isPaused)
@@ -36,6 +36,12 @@ public class GameSystem : MonoSingleton<GameSystem>
             if (TimeManager.Instance != null)
             {
                 TimeManager.Instance.SyncTime();
+            }
+
+            // 앱으로 돌아왔을 때 부화 완료된 알이 있는지 즉시 체크
+            if (HatchSystem.Instance != null)
+            {
+                HatchSystem.Instance.CheckAllHatchingProgress();
             }
         }
     }

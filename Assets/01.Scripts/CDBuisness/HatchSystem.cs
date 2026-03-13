@@ -1,10 +1,50 @@
 using System;
 using System.Collections.Generic;
+using System.Threading;
 using CD.Core;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 
-public class HatchSystem : Singleton<HatchSystem>
+public class HatchSystem : Singleton<HatchSystem>, IInitializable
 {
+    private CancellationTokenSource m_Cts;
+
+    public async UniTask InitAsync()
+    {
+        m_Cts = new CancellationTokenSource();
+        
+        // 초기화 시 진행 중인 모든 부화 타이머 다시 시작
+        CheckAndResumeHatchingTimers();
+        
+        await UniTask.CompletedTask;
+    }
+
+    private void CheckAndResumeHatchingTimers()
+    {
+        var nests = DataManager.Instance.PlayerData.HatchData.Nests;
+        for (int i = 0; i < nests.Count; i++)
+        {
+            for (int j = 0; j < nests[i].Eggs.Count; j++)
+            {
+                var egg = nests[i].Eggs[j];
+                if (egg.State == HatchState.Hatching)
+                {
+                    // 이미 완료 시간이 지났다면 즉시 상태 업데이트
+                    if (DateTime.Now >= egg.EndTime)
+                    {
+                        egg.State = HatchState.EndHatch;
+                        EventBus.Publish(new HatchCompleteEvent { NestIdx = i, EggIdx = j });
+                    }
+                    else
+                    {
+                        // 아직 진행 중이면 타이머 다시 태움
+                        StartHatchTimer(i, j, egg.EndTime).Forget();
+                    }
+                }
+            }
+        }
+    }
+
     // 부화 시작 (인덱스가 -1이면 빈 슬롯을 자동으로 찾음)
     public void StartHatch(string _itemId, int _nestIdx = -1, int _eggIdx = -1)
     {
@@ -37,9 +77,32 @@ public class HatchSystem : Singleton<HatchSystem>
 
         CDLogger.Log($"{_itemId} 부화 시작! Nest[{_nestIdx}] Slot[{_eggIdx}], 완료 예정: {slotData.EndTime}", CDLogType.Gameplay);
 
-        DataManager.Instance.SaveData();
+        // 타이머 시작
+        StartHatchTimer(_nestIdx, _eggIdx, slotData.EndTime).Forget();
         
         EventBus.Publish(new InventoryUpdateEvent { UpdatedItemId = _itemId });
+    }
+
+    private async UniTaskVoid StartHatchTimer(int _nestIdx, int _eggIdx, DateTime _endTime)
+    {
+        var remain = _endTime - DateTime.Now;
+        if (remain.TotalMilliseconds > 0)
+        {
+            // 남은 시간만큼 대기 (Update 없이 한 번만!)
+            await UniTask.Delay(remain, cancellationToken: m_Cts.Token);
+        }
+
+        // 상태 변경 및 저장
+        var egg = DataManager.Instance.PlayerData.HatchData.Nests[_nestIdx].Eggs[_eggIdx];
+        if (egg.State == HatchState.Hatching)
+        {
+            egg.State = HatchState.EndHatch;
+            
+            CDLogger.Log($"알 부화 완료! Nest[{_nestIdx}], Egg[{_eggIdx}]", CDLogType.Gameplay);
+            
+            // 완료 이벤트 발행 (DataManager가 감지하여 저장 + UI 갱신)
+            EventBus.Publish(new HatchCompleteEvent { NestIdx = _nestIdx, EggIdx = _eggIdx });
+        }
     }
 
     // 빈 슬롯 찾기 도우미
@@ -63,7 +126,7 @@ public class HatchSystem : Singleton<HatchSystem>
         return false;
     }
 
-    // 모든 슬롯의 부화 완료 여부 체크
+    // 모든 슬롯의 부화 완료 여부 체크 (수동 호출용 유지)
     public void CheckAllHatchingProgress()
     {
         var nests = DataManager.Instance.PlayerData.HatchData.Nests;
@@ -79,13 +142,9 @@ public class HatchSystem : Singleton<HatchSystem>
                     egg.State = HatchState.EndHatch;
                     isChanged = true;
                     CDLogger.Log($"알 부화 완료! Nest[{i}], Egg[{j}]", CDLogType.Gameplay);
+                    EventBus.Publish(new HatchCompleteEvent { NestIdx = i, EggIdx = j });
                 }
             }
-        }
-
-        if (isChanged)
-        {
-            DataManager.Instance.SaveData();
         }
     }
 
@@ -99,7 +158,7 @@ public class HatchSystem : Singleton<HatchSystem>
         // TODO: 캐릭터 생성 및 지급 로직 구현
         
         egg.State = HatchState.Empty;
-        DataManager.Instance.SaveData();
+        EventBus.Publish(new HatchCompleteEvent { NestIdx = _nestIdx, EggIdx = _eggIdx });
     }
 
     public TimeSpan GetRemainingTime(int _nestIdx, int _eggIdx)
@@ -109,5 +168,11 @@ public class HatchSystem : Singleton<HatchSystem>
 
         var remain = egg.EndTime - DateTime.Now;
         return remain.TotalSeconds > 0 ? remain : TimeSpan.Zero;
+    }
+
+    public void OnDestroy()
+    {
+        m_Cts?.Cancel();
+        m_Cts?.Dispose();
     }
 }

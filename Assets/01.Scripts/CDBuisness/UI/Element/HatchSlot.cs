@@ -57,13 +57,12 @@ public class HatchSlot : BaseSlot, IPoolable
         switch (m_EggData.State)
         {
             case HatchState.Empty:
-                CDLogger.Log(DataManager.Instance.PlayerData.InventoryData.ItemDatas[ItemType.Egg][0].Id + " " + DataManager.Instance.PlayerData.InventoryData.ItemDatas[ItemType.Egg][0].Count, CDLogType.UI);
                 break;
             case HatchState.Locked:
                 UIManager.Instance.ShowToastMessage($"{LocalizingManager.Instance.GetText("HatchStationPopup", "NeedUpgradeHatchStation")}");
                 break;
             case HatchState.Hatching:
-                CDLogger.Log("해칭중~ 뭘띄울까", CDLogType.UI);
+                UIManager.Instance.ShowPopup<HatchDetailPopup>(CanvasType.HUD_Overlay);
                 break;
             case HatchState.EndHatch:
                 CDLogger.Log("끝났어요~ 컷씬 보여주고 팝업~", CDLogType.UI);

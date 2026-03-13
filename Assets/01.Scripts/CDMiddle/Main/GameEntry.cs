@@ -20,6 +20,7 @@ public class GameEntry : MonoBehaviour
 
         await SaveManager.Instance.InitAsync();
 
+        await HatchSystem.Instance.InitAsync();
     }
 
 }

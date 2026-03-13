@@ -6,7 +6,6 @@ public class ItemDetailPopup : BasePopup
     [SerializeField] private ItemSlot m_ItemSlot;
 
     [SerializeField] private TextUI m_ItemName;
-    [SerializeField] private TextUI m_ItemCount;
 
     [SerializeField] private CDButton m_UseBtn;
 
@@ -29,8 +28,9 @@ public class ItemDetailPopup : BasePopup
     {
         if (m_ItemData == null)
             return;
+
+        m_ItemSlot.SetItem(m_ItemData);
         m_ItemName.text = LocalizingManager.Instance.GetText("ItemName", m_ItemData.Id);
-        m_ItemCount.text = m_ItemData.Count.ToString();
     }
     public void OnClickUseBtn(CDButton _btn)
     {
