@@ -265,6 +265,7 @@ MonoBehaviour:
     m_Category: HatchStationPopup
     m_Key: Title
     m_FontPolicy: 0
+    m_IsIgnore: 0
 --- !u!1 &1441990415379553487
 GameObject:
   m_ObjectHideFlags: 0
@@ -278,7 +279,7 @@ GameObject:
   - component: {fileID: 8491039929826488}
   - component: {fileID: 2558443351650819718}
   m_Layer: 5
-  m_Name: CitizenInfoBtn
+  m_Name: TamaBtn
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -530,6 +531,7 @@ MonoBehaviour:
     m_Category: HatchStationPopup
     m_Key: Title
     m_FontPolicy: 0
+    m_IsIgnore: 0
 --- !u!1 &2234440979743803020
 GameObject:
   m_ObjectHideFlags: 0
@@ -719,7 +721,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uBD80\uD654\uC18C"
+  m_text: "\uC8FC\uBBFC"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 28c974967ceb38e4aa4affcafc1d4028, type: 2}
   m_sharedMaterial: {fileID: -5876338173598151039, guid: 28c974967ceb38e4aa4affcafc1d4028, type: 2}
@@ -792,9 +794,10 @@ MonoBehaviour:
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
   m_Localizer:
-    m_Category: CitizenInfoPopup
+    m_Category: TamaPopup
     m_Key: Title
     m_FontPolicy: 0
+    m_IsIgnore: 0
 --- !u!1 &2409092626501528710
 GameObject:
   m_ObjectHideFlags: 0
@@ -936,6 +939,7 @@ MonoBehaviour:
     m_Category: HatchStationPopup
     m_Key: Title
     m_FontPolicy: 0
+    m_IsIgnore: 0
 --- !u!1 &3888429674376356172
 GameObject:
   m_ObjectHideFlags: 0
@@ -1510,3 +1514,4 @@ MonoBehaviour:
     m_Category: HatchStationPopup
     m_Key: Title
     m_FontPolicy: 0
+    m_IsIgnore: 0

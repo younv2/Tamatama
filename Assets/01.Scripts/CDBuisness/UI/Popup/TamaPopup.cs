@@ -1,3 +1,4 @@
+// [2026-03-15] AI로 작성됨
 using CD.Core;
 using UnityEngine;
 
@@ -15,10 +16,33 @@ public class TamaPopup : BasePopup
         m_TamaSlotPrefab.gameObject.SetActive(false);
     }
 
+    public override void Show()
+    {
+        base.Show();
+        // 팝업이 열릴 때마다 목록 갱신
+        UpdateUI();
+    }
+
     public override void UpdateUI()
     {
+        m_TamaSlotPool.ReleaseAll();
 
+        var characters = DataManager.Instance.PlayerData.Characters;
+        
+        if (characters == null || characters.Count == 0)
+        {
+            CDLogger.Log("보유한 타마가 없습니다.", CDLogType.UI);
+            return;
+        }
+
+        foreach (var charData in characters)
+        {
+            var slot = m_TamaSlotPool.Get();
+            slot.SetData(charData);
+            slot.Show();
+        }
     }
+    
     public override void OnClose()
     {
         base.OnClose();
@@ -27,7 +51,6 @@ public class TamaPopup : BasePopup
     public override void Hide()
     {
         m_TamaSlotPool.ReleaseAll();
-
         base.Hide();
     }
 }

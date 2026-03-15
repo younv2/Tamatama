@@ -11,6 +11,7 @@ public class GlobalNavigationBar : BaseUI
 {
     private CDToggleButtonGroup m_ToggleButtonGroup;
     private GNBType m_CurrentType = GNBType.None;
+    private bool m_IsInternalChange = false; // 내부 변경 중인지 확인하는 플래그
 
     public override void OnInit()
     {
@@ -28,6 +29,9 @@ public class GlobalNavigationBar : BaseUI
 
     private void OnPopupClosed(BasePopup _popup)
     {
+        // GNB가 직접 팝업을 바꾸는 중이라면 이 로직을 스킵함
+        if (m_IsInternalChange) return;
+
         if (_popup is HatchStationPopup && m_CurrentType == GNBType.HatchStation ||
             _popup is TamaPopup && m_CurrentType == GNBType.Citizen)
         {
@@ -42,8 +46,9 @@ public class GlobalNavigationBar : BaseUI
     }
     public void UpdateUI(GNBType _type)
     {
-        if (m_CurrentType == _type) return;
+        if (_type != GNBType.None && m_CurrentType == _type) return;
 
+        m_IsInternalChange = true; // 내부 교체 시작
         CloseCurrentPopup();
 
         m_CurrentType = _type;
@@ -62,6 +67,7 @@ public class GlobalNavigationBar : BaseUI
                 UIManager.Instance.ShowPopup<TamaPopup>(CanvasType.HUD_Overlay);
                 break;
         }
+        m_IsInternalChange = false; // 내부 교체 종료
     }
 
     private void CloseCurrentPopup()
