@@ -34,6 +34,8 @@ namespace CD.Core
 
         public bool IsInit { get; private set; }
 
+        public Action<BasePopup> OnPopupClosed;
+
         public UniTask InitAsync()
         {
             var canvasTypes = Enum.GetValues(typeof(CanvasType));
@@ -210,6 +212,7 @@ namespace CD.Core
 
             _popup.Hide();
             _popup.transform.SetParent(null,false);
+            OnPopupClosed?.Invoke(_popup);
         }
 
         public void ClosePopup<T>() where T : BasePopup

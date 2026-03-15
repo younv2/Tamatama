@@ -736,7 +736,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5370215775126961858, guid: 4aa119a73ec20334b8726dcaa4648a0c, type: 3}
       propertyPath: m_text
-      value: '[HatchStationPopup::Title]'
+      value: "\uBD80\uD654\uC18C"
       objectReference: {fileID: 0}
     - target: {fileID: 5370215775126961858, guid: 4aa119a73ec20334b8726dcaa4648a0c, type: 3}
       propertyPath: m_Localizer.m_Key
@@ -752,11 +752,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7655118412919977937, guid: 4aa119a73ec20334b8726dcaa4648a0c, type: 3}
       propertyPath: m_MinWidth
-      value: 34
+      value: 54
       objectReference: {fileID: 0}
     - target: {fileID: 7655118412919977937, guid: 4aa119a73ec20334b8726dcaa4648a0c, type: 3}
       propertyPath: m_PreferredWidth
-      value: 50
+      value: 54
       objectReference: {fileID: 0}
     - target: {fileID: 8565289349982404100, guid: 4aa119a73ec20334b8726dcaa4648a0c, type: 3}
       propertyPath: m_AnchorMax.y

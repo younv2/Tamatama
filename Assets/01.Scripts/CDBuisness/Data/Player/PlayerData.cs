@@ -1,9 +1,12 @@
+// [2026-03-15] AI로 작성됨
 using CD.Core;
 using System;
+using System.Collections.Generic;
 
 [Serializable]
 public class PlayerData
 {
+    public List<CharacterData> Characters = new();
     public HatchData HatchData { get; private set; } = new();
     public InventoryData InventoryData { get; private set; } = new();
 

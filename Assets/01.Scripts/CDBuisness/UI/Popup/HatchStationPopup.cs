@@ -1,3 +1,4 @@
+// [2026-03-15] AI로 작성됨
 using CD.Core;
 using System.Collections.Generic;
 using UnityEditor.Overlays;
@@ -44,7 +45,7 @@ public class HatchStationPopup : BasePopup
         for (int i = 0; i < nests.Count; i++)
         {
             var nestUI = m_NestPool.Get();
-            nestUI.SetData(nests[i]);
+            nestUI.SetData(i);
             nestUI.Show();
         }
 
@@ -111,6 +112,9 @@ public class HatchStationPopup : BasePopup
                 m_ActiveSlots.Add(targetId, newSlot);
             }
         }
+        
+        // 데이터가 변경되었으므로 전체 UI(둥지 포함)를 다시 그림
+        UpdateUI();
         DataManager.Instance.SaveData();
     }
 }

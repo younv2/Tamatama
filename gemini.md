@@ -26,6 +26,7 @@ If you want to check another folder then you need ask to me.
 - **접근 방법**:
     1. 검색 툴 사용 시 `no_ignore: true` 파라미터를 반드시 포함하세요.
     2. 구글 시트 분석이 필요하면 URL(공개된 경우)을 요청하세요. `web_fetch`를 통해 직접 읽을 수 있습니다.
+    - **URL**: [Tamatama Data Sheet](https://docs.google.com/spreadsheets/d/1qoDld5j-F5qvgTxgeP1vj_Y9k6jr7uUFKo9dQnPN3u4/edit?gid=0#gid=0)
 
 ---
 

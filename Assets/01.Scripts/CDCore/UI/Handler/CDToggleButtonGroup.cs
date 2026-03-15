@@ -47,6 +47,20 @@ namespace CD.Core
             OnClickToggle(null);
         }
 
+        public void DeselectAll()
+        {
+            if (m_SelectedToggle != null)
+            {
+                m_SelectedToggle.SetIsOn(false);
+                m_SelectedToggle = null;
+            }
+
+            foreach (var toggle in m_ToggleList)
+            {
+                if (toggle != null) toggle.SetIsOn(false);
+            }
+        }
+
         public void OnClickToggle(CDToggleButton _target)
         {
             if (_target == null) return;

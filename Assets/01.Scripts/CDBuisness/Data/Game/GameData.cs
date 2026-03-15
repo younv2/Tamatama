@@ -9,6 +9,7 @@ public class GameData
     public ItemSettingData ItemSettingData = new();
     public EggSettingData EggSettingData = new();
     public RaceSettingData RaceSettingData = new(); // 종족 데이터 추가
+    public StatGradeSettingData StatGradeSettingData = new(); // 스탯 등급 데이터 추가
     
     public void Init()
     {
@@ -17,6 +18,7 @@ public class GameData
         InitItemData();
         InitRaceData(); // 종족 데이터 초기화 추가
         InitEggData();
+        InitStatGradeData(); // 스탯 등급 데이터 초기화 추가
 
         CDLogger.Log("게임 데이터 초기화 완료", CDLogType.System);
     }
@@ -56,6 +58,19 @@ public class GameData
             }
         }
     }
+    private void InitStatGradeData()
+    {
+        string dataPath = $"{DataPath}/StatGrade.json";
+        var gradeList = JsonParser.ParseJsonToObjectByPath<List<StatGradeSettingDataElement>>(dataPath);
+        if (gradeList != null)
+        {
+            StatGradeSettingData.GradeDatas = gradeList;
+            foreach (var data in StatGradeSettingData.GradeDatas)
+            {
+                StatGradeSettingData.GradeDataDic.TryAdd(data.Grade, data);
+            }
+        }
+    }
     private void InitEggData()
     {
         string dataPath = $"{DataPath}/Egg.json";
@@ -79,6 +94,8 @@ public class GameData
 
     public RaceSettingDataElement GetRaceData(string _raceId)
     {
+        if (string.IsNullOrEmpty(_raceId)) return null;
+
         if (RaceSettingData.RaceDataDic.TryGetValue(_raceId, out var data)) return data;
         return null;
     }

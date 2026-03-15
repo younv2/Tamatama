@@ -1,3 +1,4 @@
+// [2026-03-15] AI로 작성됨
 using System;
 using System.Collections.Generic;
 
@@ -54,9 +55,10 @@ public class HatchNestData
 [Serializable]
 public class HatchEggData
 {
-    public int EggId;
+    public string RaceId; // 종족 ID
     public HatchState State;
 
     public DateTime StartTime;
     public DateTime EndTime;
+    public double TotalHatchTime; // 부화에 걸린 총 시간 (초)
 }

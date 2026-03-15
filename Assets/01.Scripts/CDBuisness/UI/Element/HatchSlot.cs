@@ -1,3 +1,4 @@
+// [2026-03-15] AI로 작성됨
 
 using CD.Core;
 using UnityEngine;
@@ -13,32 +14,43 @@ public class HatchSlot : BaseSlot, IPoolable
 {
 
     private HatchEggData m_EggData;
+    private int m_NestIdx;
+    private int m_EggIdx;
 
     [SerializeField] private Image AddImage;
+    [SerializeField] private Image LockedImage;
+    [SerializeField] private Image FinishImage;
     
     public override void OnInit()
     {
         SetClickEvent();
     }
-    public void SetData(HatchEggData _data)
+    public void SetData(HatchEggData _data, int _nestIdx, int _eggIdx)
     {
         m_EggData = _data;
+        m_NestIdx = _nestIdx;
+        m_EggIdx = _eggIdx;
         Init();
     }
 
     public override void UpdateUI()
     {
         AddImage.gameObject.SetActive(false);
+        LockedImage.gameObject.SetActive(false);
+        if (FinishImage != null) FinishImage.gameObject.SetActive(false);
+
         switch (m_EggData.State)
         {
             case HatchState.Empty:
                 AddImage.gameObject.SetActive(true);
                 break;
             case HatchState.Locked:
+                LockedImage.gameObject.SetActive(true);
                 break;
             case HatchState.Hatching:
                 break;
             case HatchState.EndHatch:
+                if (FinishImage != null) FinishImage.gameObject.SetActive(true);
                 break;
             default:
                 break;
@@ -62,10 +74,15 @@ public class HatchSlot : BaseSlot, IPoolable
                 UIManager.Instance.ShowToastMessage($"{LocalizingManager.Instance.GetText("HatchStationPopup", "NeedUpgradeHatchStation")}");
                 break;
             case HatchState.Hatching:
-                UIManager.Instance.ShowPopup<HatchDetailPopup>(CanvasType.HUD_Overlay);
+                var popup = UIManager.Instance.ShowPopup<HatchDetailPopup>(CanvasType.HUD_Overlay);
+                if (popup != null)
+                {
+                    popup.SetHatchData(m_NestIdx, m_EggIdx);
+                }
                 break;
             case HatchState.EndHatch:
-                CDLogger.Log("끝났어요~ 컷씬 보여주고 팝업~", CDLogType.UI);
+                HatchSystem.Instance.ClaimHatchResult(m_NestIdx, m_EggIdx);
+                UIManager.Instance.ShowToastMessage("새로운 타마가 탄생했습니다!");
                 break;
             default:
                 break;

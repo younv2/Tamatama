@@ -1,6 +1,8 @@
+// [2026-03-15] AI로 작성됨
 using CD.Core;
 using Cysharp.Threading.Tasks;
 using System;
+using System.Collections.Generic;
 using System.Threading;
 
 public class HatchSystem : Singleton<HatchSystem>, IInitializable
@@ -82,11 +84,13 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
 
         double duration = UnityEngine.Random.Range((float)eggDetail.MinHatchTime, (float)eggDetail.MaxHatchTime);
         
+        slotData.RaceId = eggDetail.RaceId;
         slotData.State = HatchState.Hatching;
         slotData.StartTime = DateTime.Now;
         slotData.EndTime = DateTime.Now.AddSeconds(duration);
+        slotData.TotalHatchTime = duration;
 
-        CDLogger.Log($"{_itemId} 부화 시작! Nest[{_nestIdx}] Slot[{_eggIdx}], 완료 예정: {slotData.EndTime}", CDLogType.Gameplay);
+        CDLogger.Log($"{_itemId} 부화 시작! 종족: {slotData.RaceId}, Nest[{_nestIdx}] Slot[{_eggIdx}], 완료 예정: {slotData.EndTime}", CDLogType.Gameplay);
 
         // 타이머 시작
         StartHatchTimer(_nestIdx, _eggIdx, slotData.EndTime).Forget();
@@ -173,10 +177,89 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
 
         if (egg.State != HatchState.EndHatch) return;
 
-        // TODO: 캐릭터 생성 및 지급 로직 구현
-        
+        // 기존 세이브 데이터 호환성을 위해 RaceId가 비어있을 경우 기본값 할당
+        if (string.IsNullOrEmpty(egg.RaceId))
+        {
+            CDLogger.LogWarning($"[HatchSystem] Nest[{_nestIdx}] Slot[{_eggIdx}]의 RaceId가 비어있습니다. 기본값 'Race_Human'으로 대체합니다.");
+            egg.RaceId = "Race_Human";
+        }
+
+        // 1. 데이터 가져오기
+        var raceData = DataManager.Instance.GameData.GetRaceData(egg.RaceId);
+        var statGrades = DataManager.Instance.GameData.StatGradeSettingData.GradeDatas;
+
+        if (raceData == null)
+        {
+            CDLogger.LogError($"종족 정보를 찾을 수 없습니다: {egg.RaceId}");
+            return;
+        }
+
+        // 2. 캐릭터 기본 생성
+        CharacterData newChar = new CharacterData();
+        newChar.RaceId = egg.RaceId;
+        newChar.Name = $"{raceData.Id}_{UnityEngine.Random.Range(100, 999)}"; // 임시 이름
+        newChar.BaseBodyId = raceData.BaseBodyId;
+
+        // 3. 스탯 등급 및 수치 결정
+        // 6대 스탯 각각 독립적으로 등급 추첨
+        newChar.Stats.STR = GenerateIndividualStat(raceData.BaseSTR, egg.TotalHatchTime, statGrades);
+        newChar.Stats.AGI = GenerateIndividualStat(raceData.BaseAGI, egg.TotalHatchTime, statGrades);
+        newChar.Stats.INT = GenerateIndividualStat(raceData.BaseINT, egg.TotalHatchTime, statGrades);
+        newChar.Stats.LUK = GenerateIndividualStat(raceData.BaseLUK, egg.TotalHatchTime, statGrades);
+        newChar.Stats.STA = GenerateIndividualStat(raceData.BaseSTA, egg.TotalHatchTime, statGrades);
+        newChar.Stats.END = GenerateIndividualStat(raceData.BaseEND, egg.TotalHatchTime, statGrades);
+
+        // 4. 적성 무작위 결정
+        newChar.Aptitude = (AptitudeType)UnityEngine.Random.Range(0, 3);
+
+        // 5. 스킬 할당
+        if (!string.IsNullOrEmpty(raceData.FixedSkill1)) newChar.FixedSkills.Add(raceData.FixedSkill1);
+        // TODO: 전역 스킬 풀에서 랜덤 스킬 2개 추첨 로직 추가 필요
+
+        // 6. 플레이어 데이터에 추가
+        DataManager.Instance.PlayerData.Characters.Add(newChar);
+        CDLogger.Log($"새로운 타마 탄생! 종족: {newChar.RaceId}, 적성: {newChar.Aptitude}", CDLogType.Gameplay);
+
+        // 7. 슬롯 초기화
         egg.State = HatchState.Empty;
+        egg.RaceId = string.Empty;
+        egg.TotalHatchTime = 0;
+
         EventBus.Publish(new HatchCompleteEvent { NestIdx = _nestIdx, EggIdx = _eggIdx });
+        
+        // 데이터 저장 트리거 (DataManager 등에서 처리한다고 가정)
+    }
+
+    private IndividualStat GenerateIndividualStat(float _baseValue, double _hatchTime, List<StatGradeSettingDataElement> _grades)
+    {
+        // 1. 등급 결정 (상위 등급부터 판정)
+        string finalGrade = "F";
+        
+        // SSS부터 역순으로 정렬되어 있다고 가정 (또는 직접 정렬)
+        var sortedGrades = new List<StatGradeSettingDataElement>(_grades);
+        sortedGrades.Sort((a, b) => {
+            // SSS가 가장 먼저 오도록
+            List<string> order = new List<string> { "SSS", "SS", "S", "A", "B", "C", "D", "E", "F" };
+            return order.IndexOf(a.Grade).CompareTo(order.IndexOf(b.Grade));
+        });
+
+        foreach (var gradeInfo in sortedGrades)
+        {
+            if (gradeInfo.Grade == "F") continue;
+
+            float prob = (float)(_hatchTime * gradeInfo.GradeFactor);
+            if (UnityEngine.Random.value < prob)
+            {
+                finalGrade = gradeInfo.Grade;
+                break;
+            }
+        }
+
+        // 2. 최종 수치 계산 (공식: 종족 베이스 * 초기 보정치)
+        var selectedGradeInfo = DataManager.Instance.GameData.StatGradeSettingData.GradeDataDic[finalGrade];
+        float finalValue = _baseValue * selectedGradeInfo.InitialMultiplier;
+
+        return new IndividualStat { Grade = finalGrade, Value = finalValue };
     }
 
     public TimeSpan GetRemainingTime(int _nestIdx, int _eggIdx)

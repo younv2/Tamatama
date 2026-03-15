@@ -1,3 +1,4 @@
+// [2026-03-15] AI로 작성됨
 using CD.Core;
 using UnityEngine;
 
@@ -12,17 +13,44 @@ public class HatchDetailPopup : BasePopup
     [SerializeField] private CDButton m_AdBtn;
 
     private BaseInventoryItemData m_ItemData;
+    private int m_NestIdx;
+    private int m_EggIdx;
 
     public override void OnPopupInit()
     {
-        m_ItemSlot.SetOnClickCallback(null);
-        m_ItemSlot.SetOnLongClickCallback(null);
-        m_HatchingBtn.SetOnClickCallback(OnClickHatchingBtn);
+        if (m_ItemSlot != null)
+        {
+            m_ItemSlot.SetOnClickCallback(null);
+            m_ItemSlot.SetOnLongClickCallback(null);
+        }
+
+        if (m_HatchingBtn != null) m_HatchingBtn.SetOnClickCallback(OnClickHatchingBtn);
+        if (m_InstantBtn != null) m_InstantBtn.SetOnClickCallback(OnClickInstantBtn);
+        if (m_AdBtn != null) m_AdBtn.SetOnClickCallback(OnClickAdBtn);
     }
 
     public void SetItemData(BaseInventoryItemData _itemData)
     {
         m_ItemData = _itemData;
+        UpdateUI();
+    }
+
+    public void SetHatchData(int _nestIdx, int _eggIdx)
+    {
+        m_NestIdx = _nestIdx;
+        m_EggIdx = _eggIdx;
+
+        var egg = DataManager.Instance.PlayerData.HatchData.Nests[_nestIdx].Eggs[_eggIdx];
+        
+        // 종족 ID가 아닌, 알 아이템 정보를 찾기 위한 안전한 접근
+        m_ItemData = null;
+        if (!string.IsNullOrEmpty(egg.RaceId))
+        {
+            // 종족에 맞는 알 아이템 ID를 추정하거나 검색 (데이터 구조에 따라 보완 필요)
+            string estimatedEggId = egg.RaceId.Replace("Race_", "Egg_Normal_") + "_1"; 
+            m_ItemData = PlayerInventoryUtil.GetItemDataById(estimatedEggId);
+        }
+        
         UpdateUI();
     }
 

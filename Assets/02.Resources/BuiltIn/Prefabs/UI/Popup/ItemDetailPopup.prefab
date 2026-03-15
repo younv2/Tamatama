@@ -1504,11 +1504,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7655118412919977937, guid: 4aa119a73ec20334b8726dcaa4648a0c, type: 3}
       propertyPath: m_MinWidth
-      value: 34
+      value: 54
       objectReference: {fileID: 0}
     - target: {fileID: 7655118412919977937, guid: 4aa119a73ec20334b8726dcaa4648a0c, type: 3}
       propertyPath: m_PreferredWidth
-      value: 50
+      value: 54
       objectReference: {fileID: 0}
     - target: {fileID: 8565289349982404100, guid: 4aa119a73ec20334b8726dcaa4648a0c, type: 3}
       propertyPath: m_AnchorMax.y
@@ -1711,5 +1711,4 @@ MonoBehaviour:
   m_CloseCensor: {fileID: 5798523417062877543}
   m_ItemSlot: {fileID: 8375017796870984757}
   m_ItemName: {fileID: 7038771026461250280}
-  m_ItemCount: {fileID: 8420356887936332727}
   m_UseBtn: {fileID: 5929453639824784074}

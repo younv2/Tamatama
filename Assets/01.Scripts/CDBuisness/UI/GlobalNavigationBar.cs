@@ -1,4 +1,4 @@
-
+// [2026-03-15] AI로 작성됨
 using CD.Core;
 public enum GNBType { 
     None = -1,
@@ -17,6 +17,23 @@ public class GlobalNavigationBar : BaseUI
         m_ToggleButtonGroup = GetComponent<CDToggleButtonGroup>();
 
         m_ToggleButtonGroup.OnToggleChanged += OnToggleChanged;
+        UIManager.Instance.OnPopupClosed += OnPopupClosed;
+    }
+
+    private void OnDestroy()
+    {
+        if (UIManager.Instance != null)
+            UIManager.Instance.OnPopupClosed -= OnPopupClosed;
+    }
+
+    private void OnPopupClosed(BasePopup _popup)
+    {
+        if (_popup is HatchStationPopup && m_CurrentType == GNBType.HatchStation ||
+            _popup is TamaPopup && m_CurrentType == GNBType.Citizen)
+        {
+            m_CurrentType = GNBType.None;
+            m_ToggleButtonGroup.DeselectAll();
+        }
     }
 
     public override void UpdateUI()
