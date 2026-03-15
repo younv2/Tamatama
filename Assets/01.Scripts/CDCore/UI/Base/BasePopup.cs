@@ -8,6 +8,7 @@
     -
  
  */
+using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -37,7 +38,20 @@ namespace CD.Core
             else
                 CDLogger.LogWarning($"[로그]{gameObject.name} - CloseCensor 할당 필요", CDLogType.UI);
 
+            if (m_TitleTxt != null)
+            {
+                string category = GetType().Name;
+                m_TitleTxt.SetCategoryAndKey(category, "Title");
+                CDLogger.Log($"[BasePopup] {category} 타이틀 설정 시도 (TextLocalizer 사용)", CDLogType.UI);
+            }
+            
             OnPopupInit();
+        }
+
+        public void SetTitle(string _title)
+        {
+            if (m_TitleTxt != null)
+                m_TitleTxt.text = _title;
         }
 
         public abstract void OnPopupInit();

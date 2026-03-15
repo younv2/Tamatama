@@ -40,6 +40,7 @@ namespace CD.Core
 
         // 밖에서 부를 함수들 래핑(Wrapping)
         public void SetLocalizeKey(string _key) => m_Localizer.SetKey(_key);
+        public void SetCategoryAndKey(string _category, string _key) => m_Localizer.SetCategoryAndKey(_category, _key);
         public void SetTextOverride(string _text) => m_Localizer.SetTextOverride(_text);
     }
 }

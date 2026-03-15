@@ -47,6 +47,14 @@ namespace CD.Core
             Refresh();
         }
 
+        public void SetCategoryAndKey(string _category, string _key)
+        {
+            m_Category = _category;
+            m_Key = _key;
+            m_IsIgnore = false;
+            Refresh();
+        }
+
         public void SetTextOverride(string _text)
         {
             m_IsIgnore = true;
