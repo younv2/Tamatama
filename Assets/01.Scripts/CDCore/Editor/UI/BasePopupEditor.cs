@@ -1,3 +1,4 @@
+// [2026-03-15] AI로 작성됨
 using CD.Core;
 using System;
 using System.Reflection;
@@ -43,20 +44,62 @@ public class BasePopupEditor : Editor
             EditorGUILayout.PropertyField(iterator, true);
         }
 
+        EditorGUILayout.Space(15);
+        if (GUILayout.Button("Base팝업 컴포넌트 세팅", GUILayout.Height(30)))
+        {
+            AssignBaseProperties();
+        }
+
         serializedObject.ApplyModifiedProperties();
     }
 
-    // 변수의 '진짜 소속(선언된 클래스)'을 찾아내는 특수 함수
+    private void AssignBaseProperties()
+    {
+        BasePopup popup = (BasePopup)target;
+        Undo.RecordObject(popup, "Base팝업 컴포넌트 세팅");
+
+        AssignField(serializedObject, "m_TitleTxt", typeof(TextUI));
+        AssignField(serializedObject, "m_CloseBtn", typeof(CDButton));
+        AssignField(serializedObject, "m_CloseCensor", typeof(CDButton));
+
+        serializedObject.ApplyModifiedProperties();
+        Debug.Log($"[BasePopupEditor] {popup.name}의 기본 속성 자동 할당 완료.");
+    }
+
+    private void AssignField(SerializedObject so, string fieldName, Type type)
+    {
+        SerializedProperty property = so.FindProperty(fieldName);
+        if (property == null || property.objectReferenceValue != null) return;
+
+        BasePopup popup = (BasePopup)target;
+        string targetName = fieldName.Replace("m_", "");
+        
+        if (fieldName == "m_TitleTxt") targetName = "Title";
+        
+        Transform[] children = popup.GetComponentsInChildren<Transform>(true);
+        foreach (var child in children)
+        {
+            if (child.name.Equals(targetName, StringComparison.OrdinalIgnoreCase))
+            {
+                Component comp = child.GetComponent(type);
+                if (comp != null)
+                {
+                    property.objectReferenceValue = comp;
+                    return;
+                }
+            }
+        }
+    }
+
     private Type GetFieldDeclaringType(Type type, string fieldName)
     {
         while (type != null && type != typeof(MonoBehaviour))
         {
-            // 현재 타입에 해당 변수가 있는지 검사 (부모/자식 상관없이 직접 쓴 것만)
             FieldInfo field = type.GetField(fieldName, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
 
-            if (field != null) return type; // 찾았다면 그 클래스 타입을 반환
+            if (field != null) return type; 
 
-            type = type.BaseType; // 못 찾았다면 부모 클래스로 한 단계 올라가서 다시 탐색
+            type = type.BaseType; 
         }
         return null;
     }
