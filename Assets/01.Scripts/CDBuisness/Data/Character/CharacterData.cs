@@ -10,23 +10,64 @@ public enum AptitudeType
     Crafting
 }
 
+// 16가지 성격 조합을 Enum으로 정의
+public enum PersonalityType
+{
+    BSHO, BSHP, BSGO, BSGP,
+    BTHO, BTHP, BTGO, BTGP,
+    CSHO, CSHP, CSGO, CSGP,
+    CTHO, CTHP, CTGO, CTGP
+}
+
+[Serializable]
+public class TendencyData
+{
+    public float Boldness = 50f;    // B <-> C
+    public float Efficiency = 50f;  // S <-> T
+    public float Aggression = 50f;  // H <-> G
+    public float Mindset = 80f;     // O <-> P
+
+    public void UpdateValue(string _axis, float _amount)
+    {
+        switch (_axis)
+        {
+            case "Boldness": Boldness = Mathf.Clamp(Boldness + _amount, 0, 100); break;
+            case "Efficiency": Efficiency = Mathf.Clamp(Efficiency + _amount, 0, 100); break;
+            case "Aggression": Aggression = Mathf.Clamp(Aggression + _amount, 0, 100); break;
+            case "Mindset": Mindset = Mathf.Clamp(Mindset + _amount, 0, 100); break;
+        }
+    }
+
+    public PersonalityType GetPersonalityType()
+    {
+        string code = "";
+        code += (Boldness >= 50) ? "B" : "C";
+        code += (Efficiency >= 50) ? "S" : "T";
+        code += (Aggression >= 50) ? "H" : "G";
+        code += (Mindset >= 50) ? "O" : "P";
+
+        return (PersonalityType)Enum.Parse(typeof(PersonalityType), code);
+    }
+}
+
 [Serializable]
 public class CharacterData
 {
-    public string CharacterId;     // GUID
+    public string CharacterId;
     public string Name;
     public string RaceId;
 
     public StatData Stats = new();
+    public TendencyData Tendency = new();
     public AptitudeType Aptitude;
-    
+
     public List<string> FixedSkills = new();
     public List<string> RandomSkills = new();
-    public List<string> ElectiveSkills = new(); // 후천적 획득 공간
+    public List<string> ElectiveSkills = new(); 
 
     public string BaseBodyId;
-    
-    public float Stress; // 0 ~ 100
+
+    public float Stress; 
     public int Level = 1;
     public float Exp;
 
@@ -50,6 +91,6 @@ public class StatData
 [Serializable]
 public class IndividualStat
 {
-    public string Grade; // F ~ SSS
-    public float Value;  // 최종 수치
+    public string Grade; 
+    public float Value; 
 }

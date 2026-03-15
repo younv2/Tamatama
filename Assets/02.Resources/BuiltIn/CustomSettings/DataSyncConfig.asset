@@ -45,6 +45,7 @@ MonoBehaviour:
     - Race
     - StatGrade
     - Skill
+    - Personality
     IsSplitFiles: 1
     GroupByColumn: 
     KeyColumn: 

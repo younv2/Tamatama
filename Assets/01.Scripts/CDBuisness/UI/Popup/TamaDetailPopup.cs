@@ -8,12 +8,12 @@ public class TamaDetailPopup : BasePopup
 {
     [Header("[Character Info]")]
     [SerializeField] private TextUI m_NameText;
+    [SerializeField] private TextUI m_TCodeText; // T-Code 표시용 (BSHO 등)
     [SerializeField] private TextUI m_LevelText;
     [SerializeField] private TextUI m_RaceText;
     [SerializeField] private TextUI m_AptitudeText;
 
     [Header("[Stats]")]
-    // 6대 스탯 표시 (각 스탯별로 등급과 수치를 보여주는 UI 세트가 있다고 가정)
     [SerializeField] private TextUI m_StrGrade;
     [SerializeField] private TextUI m_StrValue;
     [SerializeField] private TextUI m_AgiGrade;
@@ -29,13 +29,11 @@ public class TamaDetailPopup : BasePopup
 
     [Header("[Skills]")]
     [SerializeField] private Transform m_SkillContainer;
-    // 스킬 아이콘 등을 표시할 때 사용할 프리팹 (추후 구현)
     
     private CharacterData m_Data;
 
     public override void OnPopupInit()
     {
-        // 초기화 로직
     }
 
     public void SetData(CharacterData _data)
@@ -51,8 +49,14 @@ public class TamaDetailPopup : BasePopup
         // 기본 정보
         m_NameText.text = m_Data.Name;
         m_LevelText.text = $"Lv.{m_Data.Level}";
-        m_RaceText.text = m_Data.RaceId; // 로컬라이징 필요 시 나중에 처리
+        m_RaceText.text = m_Data.RaceId;
         m_AptitudeText.text = $"적성: {m_Data.Aptitude.ToString()}";
+
+        // 성격 코드(T-Code) 표시
+        if (m_TCodeText != null)
+        {
+            m_TCodeText.text = $"[ {m_Data.Tendency.GetPersonalityType().ToString()} ]";
+        }
 
         // 스탯 정보 업데이트
         UpdateStatUI(m_Data.Stats.STR, m_StrGrade, m_StrValue);
@@ -68,9 +72,7 @@ public class TamaDetailPopup : BasePopup
         if (_stat == null || _gradeTxt == null || _valueTxt == null) return;
 
         _gradeTxt.text = _stat.Grade;
-        _valueTxt.text = _stat.Value.ToString("F1"); // 소수점 한자리까지
-
-        // 등급에 따라 색상을 입히는 로직을 나중에 추가하면 더 좋습니다. (예: SSS는 빨강 등)
+        _valueTxt.text = _stat.Value.ToString("F1");
     }
 
     public override void OnClose()

@@ -200,6 +200,13 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
         newChar.Name = $"{raceData.Id}_{UnityEngine.Random.Range(100, 999)}"; // 임시 이름
         newChar.BaseBodyId = raceData.BaseBodyId;
 
+        // 2.5 성향 초기화 (JSON 데이터 기반 랜덤 부여)
+        var pData = DataManager.Instance.GameData.PersonalitySettingData.PersonalityDataDic;
+        newChar.Tendency.Boldness = GetRandomPersonality(pData, "Boldness");
+        newChar.Tendency.Efficiency = GetRandomPersonality(pData, "Efficiency");
+        newChar.Tendency.Aggression = GetRandomPersonality(pData, "Aggression");
+        newChar.Tendency.Mindset = GetRandomPersonality(pData, "Mindset");
+
         // 3. 스탯 등급 및 수치 결정
         // 6대 스탯 각각 독립적으로 등급 추첨
         newChar.Stats.STR = GenerateIndividualStat(raceData.BaseSTR, egg.TotalHatchTime, statGrades);
@@ -260,6 +267,18 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
         float finalValue = _baseValue * selectedGradeInfo.InitialMultiplier;
 
         return new IndividualStat { Grade = finalGrade, Value = finalValue };
+    }
+
+    private float GetRandomPersonality(Dictionary<string, PersonalitySettingDataElement> _dic, string _id)
+    {
+        if (_dic.TryGetValue(_id, out var data))
+        {
+            return UnityEngine.Random.Range(data.MinValue, data.MaxValue);
+        }
+        
+        // 데이터가 아예 없을 경우에만 최후의 수단으로 중립 범위 반환
+        CDLogger.LogWarning($"[HatchSystem] 성향 데이터({_id})를 찾을 수 없습니다. 기본 범위를 사용합니다.");
+        return UnityEngine.Random.Range(40f, 60f); 
     }
 
     public TimeSpan GetRemainingTime(int _nestIdx, int _eggIdx)
