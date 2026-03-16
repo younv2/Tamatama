@@ -63,6 +63,7 @@ public enum VisualPartType
     Mouth,
     Horns,
     Wings,
+    Clothes,
     Accessory,
     Aura
 }

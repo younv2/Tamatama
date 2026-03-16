@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using Newtonsoft.Json;
+using CD.Core;
 
 [Serializable]
 public class VisualPartsSettingData
@@ -12,13 +14,15 @@ public class VisualPartsSettingData
 public class VisualPartsSettingDataElement
 {
     public string Id;
-    public VisualPartType Category; // Enum으로 자동 매핑
+    public VisualPartType Category;
     public StatGrade MinGrade;
     public StatGrade MaxGrade;
-    public List<RaceType> RaceLimit = new();
+
+    [JsonConverter(typeof(SingleOrArrayConverter<RaceType>))]
+    public List<RaceType> RaceLimit = new(); // 단일 "ALL" 문자열도 [RaceType.ALL] 리스트로 자동 변환됨
+    
     public int Weight;
 
-    // 종족 제한 체크 도우미
     public bool IsRaceAllowed(RaceType _raceType)
     {
         if (RaceLimit == null || RaceLimit.Count == 0) return true;

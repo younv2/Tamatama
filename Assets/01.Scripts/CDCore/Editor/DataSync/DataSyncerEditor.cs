@@ -241,11 +241,47 @@ namespace CD.Core
                 for (int j = 0; j < headers.Count; j++)
                 {
                     if (string.IsNullOrEmpty(headers[j])) continue;
-                    dict[headers[j]] = (j < row.Count) ? GetTypedValue(row[j]) : "";
+                    object val = (j < row.Count) ? GetTypedValue(row[j]) : "";
+                    SetNestedValue(dict, headers[j], val);
                 }
                 list.Add(dict);
             }
             return list;
+        }
+
+        private static void SetNestedValue(Dictionary<string, object> _dict, string _path, object _value)
+        {
+            if (!_path.Contains("."))
+            {
+                _dict[_path] = _value;
+                return;
+            }
+
+            string[] keys = _path.Split('.');
+            Dictionary<string, object> current = _dict;
+
+            for (int i = 0; i < keys.Length - 1; i++)
+            {
+                string key = keys[i];
+                if (!current.ContainsKey(key))
+                {
+                    current[key] = new Dictionary<string, object>();
+                }
+                
+                // 이미 존재한다면 해당 객체로 타고 들어감
+                if (current[key] is Dictionary<string, object> nextDict)
+                {
+                    current = nextDict;
+                }
+                else
+                {
+                    // 만약 타입이 꼬인 경우(드문 케이스)를 대비해 덮어씌움
+                    current[key] = new Dictionary<string, object>();
+                    current = (Dictionary<string, object>)current[key];
+                }
+            }
+
+            current[keys[keys.Length - 1]] = _value;
         }
 
         private static object ApplyGrouping(List<Dictionary<string, object>> _list, SheetInfo _info)
