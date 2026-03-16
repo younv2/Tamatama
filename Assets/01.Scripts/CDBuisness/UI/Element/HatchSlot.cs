@@ -21,16 +21,18 @@ public class HatchSlot : BaseSlot, IPoolable
     [SerializeField] private Image LockedImage;
     [SerializeField] private Image FinishImage;
     
-    public override void OnInit()
-    {
-        SetClickEvent();
-    }
     public void SetData(HatchEggData _data, int _nestIdx, int _eggIdx)
     {
         m_EggData = _data;
         m_NestIdx = _nestIdx;
         m_EggIdx = _eggIdx;
+        
+        SetClickEvent(); 
         Init();
+    }
+
+    public override void OnInit()
+    {
     }
 
     public override void UpdateUI()

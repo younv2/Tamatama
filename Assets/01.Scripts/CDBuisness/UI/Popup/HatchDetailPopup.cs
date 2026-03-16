@@ -7,12 +7,14 @@ public class HatchDetailPopup : BasePopup
     [SerializeField] private ItemSlot m_ItemSlot;
 
     [SerializeField] private TextUI m_ItemName;
+    [SerializeField] private GaugeBar m_TimeBar;
 
     [SerializeField] private CDButton m_HatchingBtn;
     [SerializeField] private CDButton m_InstantBtn;
     [SerializeField] private CDButton m_AdBtn;
 
     private BaseInventoryItemData m_ItemData;
+    private HatchData m_HatchData;
     private int m_NestIdx;
     private int m_EggIdx;
 

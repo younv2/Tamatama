@@ -14,9 +14,15 @@ public class ItemSlot : BaseSlot
 
     private BaseInventoryItemData m_ItemData;
 
+    public void SetItem(BaseInventoryItemData _item)
+    {
+        m_ItemData = _item;
+        SetClickEvent();
+        Init();
+    }
+
     public override void OnInit()
     {
-        SetClickEvent();
     }
     public override void UpdateUI()
     {
@@ -52,12 +58,5 @@ public class ItemSlot : BaseSlot
         m_ItemData = null;
         ClearSlot();
     }
-
-    public void SetItem(BaseInventoryItemData _item)
-    {
-        m_ItemData = _item;
-        UpdateUI();
-    }
-
 }
 

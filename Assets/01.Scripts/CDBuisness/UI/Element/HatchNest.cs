@@ -27,6 +27,7 @@ public class HatchNest : BaseUI
         for (int i = 0; i < nestData.Eggs.Count; i++)
         {
             var hatchSlot = m_EggPool.Get();
+            hatchSlot.transform.SetAsLastSibling(); // 시각적 순서를 데이터 순서와 일치시킴
             hatchSlot.SetData(nestData.Eggs[i], m_NestIdx, i);
         }
     }

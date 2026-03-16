@@ -15,9 +15,15 @@ public class TamaSlot : BaseSlot
 
     private CharacterData m_CharacterData;
 
+    public void SetData(CharacterData _data)
+    {
+        m_CharacterData = _data;
+        SetClickEvent();
+        Init();
+    }
+
     public override void OnInit()
     {
-        SetClickEvent();
     }
     public override void UpdateUI()
     {
@@ -80,12 +86,6 @@ public class TamaSlot : BaseSlot
     {
         m_CharacterData = null;
         ClearSlot();
-    }
-
-    public void SetData(CharacterData _data)
-    {
-        m_CharacterData = _data;
-        Init();
     }
 }
 
