@@ -55,7 +55,7 @@ public class HatchNestData
 [Serializable]
 public class HatchEggData
 {
-    public string RaceId; // 종족 ID
+    public RaceType RaceType; // 종족
     public HatchState State;
 
     public DateTime StartTime;

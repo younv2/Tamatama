@@ -5,13 +5,13 @@ using System.Collections.Generic;
 public class RaceSettingData
 {
     public List<RaceSettingDataElement> RaceDatas = new();
-    public Dictionary<string, RaceSettingDataElement> RaceDataDic = new();
+    public Dictionary<RaceType, RaceSettingDataElement> RaceDataDic = new();
 }
 
 [Serializable]
 public class RaceSettingDataElement
 {
-    public string Id;           // 예: Race_Human, Race_Demon
+    public RaceType Id;           // Enum으로 자동 매핑
     public string NameKey;      // 종족 이름 로컬라이징 키
 
     public float BaseSTR;
@@ -23,4 +23,5 @@ public class RaceSettingDataElement
 
     public string FixedSkill1;
     public string BaseBodyId;
+    public List<VisualPartType> ReqParts = new(); // Enum 리스트로 자동 매핑
 }

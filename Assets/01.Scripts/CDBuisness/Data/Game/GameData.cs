@@ -11,6 +11,8 @@ public class GameData
     public RaceSettingData RaceSettingData = new(); // 종족 데이터 추가
     public StatGradeSettingData StatGradeSettingData = new(); // 스탯 등급 데이터 추가
     public PersonalitySettingData PersonalitySettingData = new(); // 성향 설정 데이터 추가
+    public SkillSettingData SkillSettingData = new(); // 스킬 데이터 추가
+    public VisualPartsSettingData VisualPartsSettingData = new(); // 외형 파츠 데이터 추가
     
     public void Init()
     {
@@ -21,6 +23,8 @@ public class GameData
         InitEggData();
         InitStatGradeData(); // 스탯 등급 데이터 초기화 추가
         InitPersonalityData(); // 성향 설정 데이터 초기화 추가
+        InitSkillData(); // 스킬 데이터 초기화 추가
+        InitVisualPartsData(); // 외형 파츠 데이터 초기화 추가
 
         CDLogger.Log("게임 데이터 초기화 완료", CDLogType.System);
     }
@@ -99,6 +103,36 @@ public class GameData
             }
         }
     }
+    private void InitSkillData()
+    {
+        string dataPath = $"{DataPath}/Skill.json";
+        var skillList = JsonParser.ParseJsonToObjectByPath<List<SkillSettingDataElement>>(dataPath);
+        if (skillList != null)
+        {
+            SkillSettingData.SkillDatas = skillList;
+            foreach (var data in SkillSettingData.SkillDatas)
+            {
+                SkillSettingData.SkillDataDic.TryAdd(data.Id, data);
+            }
+        }
+    }
+    private void InitVisualPartsData()
+    {
+        string dataPath = $"{DataPath}/VisualParts.json";
+        var partsList = JsonParser.ParseJsonToObjectByPath<List<VisualPartsSettingDataElement>>(dataPath);
+        if (partsList != null)
+        {
+            VisualPartsSettingData.PartsDatas = partsList;
+            foreach (var data in VisualPartsSettingData.PartsDatas)
+            {
+                if (!VisualPartsSettingData.PartsByCategoryDic.ContainsKey(data.Category))
+                {
+                    VisualPartsSettingData.PartsByCategoryDic.Add(data.Category, new List<VisualPartsSettingDataElement>());
+                }
+                VisualPartsSettingData.PartsByCategoryDic[data.Category].Add(data);
+            }
+        }
+    }
     #endregion
 
     public EggSettingDataElement GetEggDetail(string _itemId)
@@ -107,11 +141,11 @@ public class GameData
         return null;
     }
 
-    public RaceSettingDataElement GetRaceData(string _raceId)
+    public RaceSettingDataElement GetRaceData(RaceType _raceType)
     {
-        if (string.IsNullOrEmpty(_raceId)) return null;
+        if (_raceType == RaceType.None) return null;
 
-        if (RaceSettingData.RaceDataDic.TryGetValue(_raceId, out var data)) return data;
+        if (RaceSettingData.RaceDataDic.TryGetValue(_raceType, out var data)) return data;
         return null;
     }
 }

@@ -42,12 +42,12 @@ public class HatchDetailPopup : BasePopup
 
         var egg = DataManager.Instance.PlayerData.HatchData.Nests[_nestIdx].Eggs[_eggIdx];
         
-        // 종족 ID가 아닌, 알 아이템 정보를 찾기 위한 안전한 접근
+        // 종족 ID가 아닌, 알 아이템 정보를 찾을 수 위한 안전한 접근
         m_ItemData = null;
-        if (!string.IsNullOrEmpty(egg.RaceId))
+        if (egg.RaceType != RaceType.None)
         {
             // 종족에 맞는 알 아이템 ID를 추정하거나 검색 (데이터 구조에 따라 보완 필요)
-            string estimatedEggId = egg.RaceId.Replace("Race_", "Egg_Normal_") + "_1"; 
+            string estimatedEggId = egg.RaceType.ToString().Replace("Race_", "Egg_Normal_") + "_1"; 
             m_ItemData = PlayerInventoryUtil.GetItemDataById(estimatedEggId);
         }
         

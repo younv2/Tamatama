@@ -33,6 +33,7 @@ namespace CD.Core
             if (!m_IsInit)
             {
                 OnInit();
+                m_IsInit = true;
             }
             UpdateUI();
         }

@@ -10,6 +10,44 @@ public enum AptitudeType
     Crafting
 }
 
+[Serializable]
+public enum StatGrade
+{
+    F = 0,
+    E,
+    D,
+    C,
+    B,
+    A,
+    S,
+    SS,
+    SSS
+}
+
+[Serializable]
+public enum RaceType
+{
+    None = 0,
+    Race_Human,
+    Race_Devil,
+    Race_Golem,
+    ALL = 99
+}
+
+[Serializable]
+public enum VisualPartType
+{
+    None = 0,
+    BaseBody,
+    Eyes,
+    Hair,
+    Mouth,
+    Horns,
+    Wings,
+    Accessory,
+    Aura
+}
+
 // 16가지 성격 조합을 Enum으로 정의
 public enum PersonalityType
 {
@@ -55,17 +93,19 @@ public class CharacterData
 {
     public string CharacterId;
     public string Name;
-    public string RaceId;
+    public RaceType RaceType;
 
     public StatData Stats = new();
     public TendencyData Tendency = new();
     public AptitudeType Aptitude;
+    public StatGrade OverallGrade;
 
     public List<string> FixedSkills = new();
     public List<string> RandomSkills = new();
     public List<string> ElectiveSkills = new(); 
 
     public string BaseBodyId;
+    public Dictionary<VisualPartType, string> VisualDNA = new(); // Category Enum, PartId
 
     public float Stress; 
     public int Level = 1;
@@ -91,6 +131,6 @@ public class StatData
 [Serializable]
 public class IndividualStat
 {
-    public string Grade; 
+    public StatGrade Grade; 
     public float Value; 
 }

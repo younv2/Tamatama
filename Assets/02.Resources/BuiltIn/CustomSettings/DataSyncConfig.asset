@@ -46,6 +46,7 @@ MonoBehaviour:
     - StatGrade
     - Skill
     - Personality
+    - VisualParts
     IsSplitFiles: 1
     GroupByColumn: 
     KeyColumn: 

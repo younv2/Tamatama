@@ -8,6 +8,7 @@ public class TamaDetailPopup : BasePopup
 {
     [Header("[Character Info]")]
     [SerializeField] private TextUI m_NameText;
+    [SerializeField] private TextUI m_OverallGradeText; // 종합 등급 표시용
     [SerializeField] private TextUI m_TCodeText; // T-Code 표시용 (BSHO 등)
     [SerializeField] private TextUI m_LevelText;
     [SerializeField] private TextUI m_RaceText;
@@ -28,9 +29,11 @@ public class TamaDetailPopup : BasePopup
     [SerializeField] private TextUI m_EndValue;
 
     [Header("[Skills]")]
+    [SerializeField] private SkillSlot m_SkillSlotPrefab;
     [SerializeField] private Transform m_SkillContainer;
     
     private CharacterData m_Data;
+    private List<SkillSlot> m_SkillSlots = new();
 
     public override void OnPopupInit()
     {
@@ -49,8 +52,13 @@ public class TamaDetailPopup : BasePopup
         // 기본 정보
         m_NameText.text = m_Data.Name;
         m_LevelText.text = $"Lv.{m_Data.Level}";
-        m_RaceText.text = m_Data.RaceId;
+        m_RaceText.text = m_Data.RaceType.ToString();
         m_AptitudeText.text = $"적성: {m_Data.Aptitude.ToString()}";
+
+        if (m_OverallGradeText != null)
+        {
+            m_OverallGradeText.text = m_Data.OverallGrade.ToString();
+        }
 
         // 성격 코드(T-Code) 표시
         if (m_TCodeText != null)
@@ -65,13 +73,45 @@ public class TamaDetailPopup : BasePopup
         UpdateStatUI(m_Data.Stats.LUK, m_LukGrade, m_LukValue);
         UpdateStatUI(m_Data.Stats.STA, m_StaGrade, m_StaValue);
         UpdateStatUI(m_Data.Stats.END, m_EndGrade, m_EndValue);
+
+        // 스킬 정보 업데이트
+        UpdateSkillUI();
+    }
+
+    private void UpdateSkillUI()
+    {
+        if (m_SkillSlotPrefab == null || m_SkillContainer == null) return;
+
+        // 기존 슬롯 숨기기
+        foreach (var slot in m_SkillSlots)
+        {
+            slot.gameObject.SetActive(false);
+        }
+
+        // 스킬 리스트 합치기
+        List<string> allSkills = new();
+        allSkills.AddRange(m_Data.FixedSkills);
+        allSkills.AddRange(m_Data.RandomSkills);
+        allSkills.AddRange(m_Data.ElectiveSkills);
+
+        for (int i = 0; i < allSkills.Count; i++)
+        {
+            if (i >= m_SkillSlots.Count)
+            {
+                var newSlot = Instantiate(m_SkillSlotPrefab, m_SkillContainer);
+                m_SkillSlots.Add(newSlot);
+            }
+
+            m_SkillSlots[i].gameObject.SetActive(true);
+            m_SkillSlots[i].SetData(allSkills[i]);
+        }
     }
 
     private void UpdateStatUI(IndividualStat _stat, TextUI _gradeTxt, TextUI _valueTxt)
     {
         if (_stat == null || _gradeTxt == null || _valueTxt == null) return;
 
-        _gradeTxt.text = _stat.Grade;
+        _gradeTxt.text = _stat.Grade.ToString();
         _valueTxt.text = _stat.Value.ToString("F1");
     }
 

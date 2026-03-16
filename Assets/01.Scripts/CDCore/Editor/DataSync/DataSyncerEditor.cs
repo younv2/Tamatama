@@ -241,7 +241,7 @@ namespace CD.Core
                 for (int j = 0; j < headers.Count; j++)
                 {
                     if (string.IsNullOrEmpty(headers[j])) continue;
-                    dict[headers[j]] = (j < row.Count) ? row[j] : "";
+                    dict[headers[j]] = (j < row.Count) ? GetTypedValue(row[j]) : "";
                 }
                 list.Add(dict);
             }
@@ -352,6 +352,20 @@ namespace CD.Core
         // ⭐ [NEW] 문자열 Value를 적절한 자료형으로 변환 (숫자, 불리언 타입 유지)
         private static object GetTypedValue(string _val)
         {
+            if (string.IsNullOrEmpty(_val)) return "";
+
+            // ⭐ [NEW] "&&" 구분자가 있다면 배열로 처리
+            if (_val.Contains("&&"))
+            {
+                string[] parts = _val.Split(new string[] { "&&" }, System.StringSplitOptions.RemoveEmptyEntries);
+                var list = new List<object>();
+                foreach (var p in parts)
+                {
+                    list.Add(GetTypedValue(p.Trim())); // 재귀적으로 타입 추론
+                }
+                return list;
+            }
+
             string type = InferType(_val);
             if (type == "int" && int.TryParse(_val, out int i)) return i;
             if (type == "float" && float.TryParse(_val.Replace("f", ""), out float f)) return f;
