@@ -11,6 +11,25 @@ public enum AptitudeType
 }
 
 [Serializable]
+public enum SkillType
+{
+    None = 0,
+    Passive,
+    Active
+}
+
+[Serializable]
+public enum StatType
+{
+    STR,
+    AGI,
+    INT,
+    LUK,
+    STA,
+    END
+}
+
+[Serializable]
 public enum StatGrade
 {
     F = 0,
@@ -120,16 +139,24 @@ public class CharacterData
 [Serializable]
 public class StatData
 {
-    public IndividualStat STR = new();
-    public IndividualStat AGI = new();
-    public IndividualStat INT = new();
-    public IndividualStat LUK = new();
-    public IndividualStat STA = new();
-    public IndividualStat END = new();
+    // JSON 직렬화를 위해 Dictionary 대신 리스트나 명시적 필드를 고려할 수 있으나,
+    // 여기서는 로직 편의를 위해 AllStats 딕셔너리를 사용합니다.
+    // 실무에서는 [SerializeField]가 가능한 구조로 보완이 필요할 수 있습니다.
+    public Dictionary<StatType, Stat> AllStats = new();
+
+    public Stat this[StatType type]
+    {
+        get
+        {
+            if (!AllStats.ContainsKey(type)) AllStats[type] = new Stat();
+            return AllStats[type];
+        }
+        set => AllStats[type] = value;
+    }
 }
 
 [Serializable]
-public class IndividualStat
+public class Stat
 {
     public StatGrade Grade; 
     public float Value; 

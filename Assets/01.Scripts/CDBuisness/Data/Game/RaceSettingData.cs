@@ -24,4 +24,18 @@ public class RaceSettingDataElement
     public string FixedSkill1;
     public string BaseBodyId;
     public List<VisualPartType> ReqParts = new(); // Enum 리스트로 자동 매핑
+
+    public float GetBaseStat(StatType _type)
+    {
+        return _type switch
+        {
+            StatType.STR => BaseSTR,
+            StatType.AGI => BaseAGI,
+            StatType.INT => BaseINT,
+            StatType.LUK => BaseLUK,
+            StatType.STA => BaseSTA,
+            StatType.END => BaseEND,
+            _ => 0f
+        };
+    }
 }

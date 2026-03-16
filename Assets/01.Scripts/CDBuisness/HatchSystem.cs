@@ -207,13 +207,12 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
         newChar.Tendency.Mindset = GetRandomPersonality(pData, "Mindset");
 
         // 3. 스탯 등급 및 수치 결정
-        // 6대 스탯 각각 독립적으로 등급 추첨
-        newChar.Stats.STR = GenerateIndividualStat(raceData.BaseSTR, egg.TotalHatchTime, statGrades);
-        newChar.Stats.AGI = GenerateIndividualStat(raceData.BaseAGI, egg.TotalHatchTime, statGrades);
-        newChar.Stats.INT = GenerateIndividualStat(raceData.BaseINT, egg.TotalHatchTime, statGrades);
-        newChar.Stats.LUK = GenerateIndividualStat(raceData.BaseLUK, egg.TotalHatchTime, statGrades);
-        newChar.Stats.STA = GenerateIndividualStat(raceData.BaseSTA, egg.TotalHatchTime, statGrades);
-        newChar.Stats.END = GenerateIndividualStat(raceData.BaseEND, egg.TotalHatchTime, statGrades);
+        // 모든 스탯(STR~END)을 루프로 처리
+        foreach (StatType statType in Enum.GetValues(typeof(StatType)))
+        {
+            float baseValue = raceData.GetBaseStat(statType);
+            newChar.Stats[statType] = GenerateStat(baseValue, egg.TotalHatchTime, statGrades);
+        }
 
         // 3.5 종합 등급 계산
         newChar.OverallGrade = CalculateOverallGrade(newChar.Stats);
@@ -227,7 +226,7 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
         
         // 전역 스킬 풀에서 랜덤 스킬 2개 추첨
         var allSkills = DataManager.Instance.GameData.SkillSettingData.SkillDatas;
-        var randomSkillPool = allSkills.FindAll(x => x.IsRandomGet);
+        var randomSkillPool = allSkills.FindAll(x => x.IsRandomGetWhenHatch);
         
         if (randomSkillPool.Count > 0)
         {
@@ -261,15 +260,16 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
     {
         // SSS=8 ~ F=0 점수 합산
         int totalScore = 0;
-        totalScore += (int)_stats.STR.Grade;
-        totalScore += (int)_stats.AGI.Grade;
-        totalScore += (int)_stats.INT.Grade;
-        totalScore += (int)_stats.LUK.Grade;
-        totalScore += (int)_stats.STA.Grade;
-        totalScore += (int)_stats.END.Grade;
+        int statCount = 0;
 
-        // 평균 계산 (관대한 반올림을 위해 0.5f 더함)
-        float avg = totalScore / 6f;
+        foreach (StatType type in Enum.GetValues(typeof(StatType)))
+        {
+            totalScore += (int)_stats[type].Grade;
+            statCount++;
+        }
+
+        // 평균 계산 (관대한 반올림을 위해 RoundToInt 사용)
+        float avg = totalScore / (float)statCount;
         int finalScore = Mathf.Clamp(Mathf.RoundToInt(avg), 0, 8);
 
         return (StatGrade)finalScore;
@@ -314,7 +314,7 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
         }
     }
 
-    private IndividualStat GenerateIndividualStat(float _baseValue, double _hatchTime, List<StatGradeSettingDataElement> _grades)
+    private Stat GenerateStat(float _baseValue, double _hatchTime, List<StatGradeSettingDataElement> _grades)
     {
         // 1. 등급 결정 (상위 등급부터 판정)
         StatGrade finalGrade = StatGrade.F;
@@ -343,7 +343,7 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
         var selectedGradeInfo = DataManager.Instance.GameData.StatGradeSettingData.GradeDataDic[finalGrade.ToString()];
         float finalValue = _baseValue * selectedGradeInfo.InitialMultiplier;
 
-        return new IndividualStat { Grade = finalGrade, Value = finalValue };
+        return new Stat { Grade = finalGrade, Value = finalValue };
     }
 
     private float GetRandomPersonality(Dictionary<string, PersonalitySettingDataElement> _dic, string _id)

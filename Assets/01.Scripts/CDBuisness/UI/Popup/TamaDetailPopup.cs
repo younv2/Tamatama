@@ -67,12 +67,12 @@ public class TamaDetailPopup : BasePopup
         }
 
         // 스탯 정보 업데이트
-        UpdateStatUI(m_Data.Stats.STR, m_StrGrade, m_StrValue);
-        UpdateStatUI(m_Data.Stats.AGI, m_AgiGrade, m_AgiValue);
-        UpdateStatUI(m_Data.Stats.INT, m_IntGrade, m_IntValue);
-        UpdateStatUI(m_Data.Stats.LUK, m_LukGrade, m_LukValue);
-        UpdateStatUI(m_Data.Stats.STA, m_StaGrade, m_StaValue);
-        UpdateStatUI(m_Data.Stats.END, m_EndGrade, m_EndValue);
+        UpdateStatUI(m_Data.Stats[StatType.STR], m_StrGrade, m_StrValue);
+        UpdateStatUI(m_Data.Stats[StatType.AGI], m_AgiGrade, m_AgiValue);
+        UpdateStatUI(m_Data.Stats[StatType.INT], m_IntGrade, m_IntValue);
+        UpdateStatUI(m_Data.Stats[StatType.LUK], m_LukGrade, m_LukValue);
+        UpdateStatUI(m_Data.Stats[StatType.STA], m_StaGrade, m_StaValue);
+        UpdateStatUI(m_Data.Stats[StatType.END], m_EndGrade, m_EndValue);
 
         // 스킬 정보 업데이트
         UpdateSkillUI();
@@ -107,7 +107,7 @@ public class TamaDetailPopup : BasePopup
         }
     }
 
-    private void UpdateStatUI(IndividualStat _stat, TextUI _gradeTxt, TextUI _valueTxt)
+    private void UpdateStatUI(Stat _stat, TextUI _gradeTxt, TextUI _valueTxt)
     {
         if (_stat == null || _gradeTxt == null || _valueTxt == null) return;
 

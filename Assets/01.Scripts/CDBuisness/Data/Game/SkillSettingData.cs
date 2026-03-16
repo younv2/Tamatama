@@ -12,8 +12,6 @@ public class SkillSettingData
 public class SkillSettingDataElement
 {
     public string Id;
-    public string Type;
-    public string IsRandomGetWhenHatch; // JSON에서 "TRUE"/"FALSE"로 들어옴
-
-    public bool IsRandomGet => IsRandomGetWhenHatch.ToUpper() == "TRUE";
+    public SkillType Type;
+    public bool IsRandomGetWhenHatch; // 파싱 툴에서 자동 변환됨
 }

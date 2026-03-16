@@ -28,7 +28,7 @@ public class SkillSlot : BaseUI
         if (skillDataDic.TryGetValue(m_SkillId, out var skillData))
         {
             if (m_NameText != null) m_NameText.text = skillData.Id; // TODO: 로컬라이징 적용
-            if (m_TypeText != null) m_TypeText.text = skillData.Type;
+            if (m_TypeText != null) m_TypeText.text = skillData.Type.ToString();
             
             // TODO: 아이콘 로드 로직 (Addressables 등)
         }
