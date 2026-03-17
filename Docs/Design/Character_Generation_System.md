@@ -21,7 +21,8 @@
 
 ### 2.3. 성향 코드 (T-Code)
 4개 축의 수치(0~100)를 조합하여 16가지 성격 유형 중 하나를 결정한다.
-- **Axes**: Boldness(B/C), Efficiency(S/T), Aggression(H/G), Mindset(O/P)
+- **Axes**: Boldness(B/C), Efficiency(S/T), Sociability(L/I), Mindset(O/P)
+- **Codes**: L (Social), I (Independent)
 - **Trauma**: 특정 이벤트(방출 취소 등) 발생 시 성향 수치가 동적으로 변화하며 이스터에그 성격 유형으로 변할 수 있음.
 
 ---

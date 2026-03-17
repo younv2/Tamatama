@@ -204,7 +204,7 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
         var pData = DataManager.Instance.GameData.PersonalitySettingData.PersonalityDataDic;
         newChar.Tendency.Boldness = GetRandomPersonality(pData, "Boldness");
         newChar.Tendency.Efficiency = GetRandomPersonality(pData, "Efficiency");
-        newChar.Tendency.Aggression = GetRandomPersonality(pData, "Aggression");
+        newChar.Tendency.Sociability = GetRandomPersonality(pData, "Sociability");
         newChar.Tendency.Mindset = GetRandomPersonality(pData, "Mindset");
 
         // 3. 스탯 등급 및 수치 결정

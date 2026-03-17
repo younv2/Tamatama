@@ -68,22 +68,49 @@ public enum VisualPartType
     Aura
 }
 
-// 16가지 성격 조합을 Enum으로 정의
+// 16가지 성격 조합을 Enum으로 정의 (B/C, S/T, L/I, O/P)
 public enum PersonalityType
 {
-    BSHO, BSHP, BSGO, BSGP,
-    BTHO, BTHP, BTGO, BTGP,
-    CSHO, CSHP, CSGO, CSGP,
-    CTHO, CTHP, CTGO, CTGP
+    BSLO, BSLP, BSIO, BSIP,
+    BTLO, BTLP, BTIO, BTIP,
+    CSLO, CSLP, CSIO, CSIP,
+    CTLO, CTLP, CTIO, CTIP
+}
+
+public static class PersonalityExtensions
+{
+    public static string GetKoreanName(this PersonalityType type)
+    {
+        return type switch
+        {
+            PersonalityType.BSLO => "당당한 리더",
+            PersonalityType.BSLP => "냉철한 전략가",
+            PersonalityType.BSIO => "거침없는 개척자",
+            PersonalityType.BSIP => "고독한 완벽주의자",
+            PersonalityType.BTLO => "열정적인 활동가",
+            PersonalityType.BTLP => "신중한 중재자",
+            PersonalityType.BTIO => "묵직한 장인",
+            PersonalityType.BTIP => "날카로운 분석가",
+            PersonalityType.CSLO => "다정한 사교가",
+            PersonalityType.CSLP => "사려 깊은 조언자",
+            PersonalityType.CSIO => "호기심 많은 탐구가",
+            PersonalityType.CSIP => "조용한 사색가",
+            PersonalityType.CTLO => "온화한 평화주의자",
+            PersonalityType.CTLP => "듬직한 동반자",
+            PersonalityType.CTIO => "차분한 관찰자",
+            PersonalityType.CTIP => "신비로운 은둔자",
+            _ => "알 수 없음"
+        };
+    }
 }
 
 [Serializable]
 public class TendencyData
 {
-    public float Boldness = 50f;    // B <-> C
-    public float Efficiency = 50f;  // S <-> T
-    public float Aggression = 50f;  // H <-> G
-    public float Mindset = 80f;     // O <-> P
+    public float Boldness = 50f;    // B (Bold) <-> C (Cautious)
+    public float Efficiency = 50f;  // S (Smart/Strategic) <-> T (Tough/Technical)
+    public float Sociability = 50f; // L (Social) <-> I (Independent)
+    public float Mindset = 50f;     // O (Optimistic) <-> P (Pessimistic)
 
     public void UpdateValue(string _axis, float _amount)
     {
@@ -91,7 +118,7 @@ public class TendencyData
         {
             case "Boldness": Boldness = Mathf.Clamp(Boldness + _amount, 0, 100); break;
             case "Efficiency": Efficiency = Mathf.Clamp(Efficiency + _amount, 0, 100); break;
-            case "Aggression": Aggression = Mathf.Clamp(Aggression + _amount, 0, 100); break;
+            case "Sociability": Sociability = Mathf.Clamp(Sociability + _amount, 0, 100); break;
             case "Mindset": Mindset = Mathf.Clamp(Mindset + _amount, 0, 100); break;
         }
     }
@@ -101,10 +128,14 @@ public class TendencyData
         string code = "";
         code += (Boldness >= 50) ? "B" : "C";
         code += (Efficiency >= 50) ? "S" : "T";
-        code += (Aggression >= 50) ? "H" : "G";
+        code += (Sociability >= 50) ? "L" : "I";
         code += (Mindset >= 50) ? "O" : "P";
 
-        return (PersonalityType)Enum.Parse(typeof(PersonalityType), code);
+        if (Enum.TryParse(code, out PersonalityType type))
+        {
+            return type;
+        }
+        return PersonalityType.BSLO;
     }
 }
 
