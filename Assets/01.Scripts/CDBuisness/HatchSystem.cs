@@ -44,7 +44,7 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
                 if (egg.State == HatchState.Hatching)
                 {
                     // 이미 완료 시간이 지났다면 즉시 상태 업데이트
-                    if (DateTime.Now >= egg.EndTime)
+                    if (TimeManager.Instance.GetRealTime() >= egg.EndTime)
                     {
                         egg.State = HatchState.EndHatch;
                         EventBus.Publish(new HatchCompleteEvent { NestIdx = i, EggIdx = j });
@@ -91,9 +91,10 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
             slotData.RaceType = RaceType.Race_Human;
         }
 
+        slotData.ItemId = _itemId; // 아이템 ID 저장
         slotData.State = HatchState.Hatching;
-        slotData.StartTime = DateTime.Now;
-        slotData.EndTime = DateTime.Now.AddSeconds(duration);
+        slotData.StartTime = TimeManager.Instance.GetRealTime();
+        slotData.EndTime = slotData.StartTime.AddSeconds(duration);
         slotData.TotalHatchTime = duration;
 
         CDLogger.Log($"{_itemId} 부화 시작! 종족: {slotData.RaceType}, Nest[{_nestIdx}] Slot[{_eggIdx}], 완료 예정: {slotData.EndTime}", CDLogType.Gameplay);
@@ -109,7 +110,7 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
 
     private async UniTaskVoid StartHatchTimer(int _nestIdx, int _eggIdx, DateTime _endTime)
     {
-        var remain = _endTime - DateTime.Now;
+        var remain = _endTime - TimeManager.Instance.GetRealTime();
         if (remain.TotalMilliseconds > 0)
         {
             // 남은 시간만큼 대기 (Update 없이 한 번만!)
@@ -166,7 +167,7 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
             for (int j = 0; j < nests[i].Eggs.Count; j++)
             {
                 var egg = nests[i].Eggs[j];
-                if (egg != null && egg.State == HatchState.Hatching && DateTime.Now >= egg.EndTime)
+                if (egg != null && egg.State == HatchState.Hatching && TimeManager.Instance.GetRealTime() >= egg.EndTime)
                 {
                     egg.State = HatchState.EndHatch;
                     CDLogger.Log($"알 부화 완료! Nest[{i}], Egg[{j}]", CDLogType.Gameplay);
@@ -249,6 +250,7 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
         // 7. 슬롯 초기화
         egg.State = HatchState.Empty;
         egg.RaceType = RaceType.None;
+        egg.ItemId = string.Empty;
         egg.TotalHatchTime = 0;
 
         EventBus.Publish(new HatchCompleteEvent { NestIdx = _nestIdx, EggIdx = _eggIdx });
@@ -363,7 +365,7 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
         var egg = DataManager.Instance.PlayerData.HatchData.Nests[_nestIdx].Eggs[_eggIdx];
         if (egg.State != HatchState.Hatching) return TimeSpan.Zero;
 
-        var remain = egg.EndTime - DateTime.Now;
+        var remain = egg.EndTime - TimeManager.Instance.GetRealTime();
         return remain.TotalSeconds > 0 ? remain : TimeSpan.Zero;
     }
 

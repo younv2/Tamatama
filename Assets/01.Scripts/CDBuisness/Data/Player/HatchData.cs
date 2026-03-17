@@ -55,6 +55,7 @@ public class HatchNestData
 [Serializable]
 public class HatchEggData
 {
+    public string ItemId; // 원본 아이템 ID
     public RaceType RaceType; // 종족
     public HatchState State;
 

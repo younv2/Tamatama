@@ -1,5 +1,7 @@
-// [2026-03-15] AI로 작성됨
 using CD.Core;
+using Cysharp.Threading.Tasks;
+using System;
+using System.Threading;
 using UnityEngine;
 
 public class HatchDetailPopup : BasePopup
@@ -7,6 +9,7 @@ public class HatchDetailPopup : BasePopup
     [SerializeField] private ItemSlot m_ItemSlot;
 
     [SerializeField] private TextUI m_ItemName;
+    [SerializeField] private TextUI m_TimeText; // 추가된 시간 텍스트
     [SerializeField] private GaugeBar m_TimeBar;
 
     [SerializeField] private CDButton m_HatchingBtn;
@@ -14,9 +17,10 @@ public class HatchDetailPopup : BasePopup
     [SerializeField] private CDButton m_AdBtn;
 
     private BaseInventoryItemData m_ItemData;
-    private HatchData m_HatchData;
-    private int m_NestIdx;
-    private int m_EggIdx;
+    private HatchEggData m_HatchEggData;
+
+    private CancellationTokenSource m_LoopCts;
+    private int m_LastSecond = -1;
 
     public override void OnPopupInit()
     {
@@ -31,37 +35,102 @@ public class HatchDetailPopup : BasePopup
         if (m_AdBtn != null) m_AdBtn.SetOnClickCallback(OnClickAdBtn);
     }
 
-    public void SetItemData(BaseInventoryItemData _itemData)
-    {
-        m_ItemData = _itemData;
-        UpdateUI();
-    }
-
     public void SetHatchData(int _nestIdx, int _eggIdx)
     {
-        m_NestIdx = _nestIdx;
-        m_EggIdx = _eggIdx;
-
-        var egg = DataManager.Instance.PlayerData.HatchData.Nests[_nestIdx].Eggs[_eggIdx];
+        m_HatchEggData = DataManager.Instance.PlayerData.HatchData.Nests[_nestIdx].Eggs[_eggIdx];
         
-        // 종족 ID가 아닌, 알 아이템 정보를 찾을 수 위한 안전한 접근
         m_ItemData = null;
-        if (egg.RaceType != RaceType.None)
+        if (!string.IsNullOrEmpty(m_HatchEggData.ItemId))
         {
-            // 종족에 맞는 알 아이템 ID를 추정하거나 검색 (데이터 구조에 따라 보완 필요)
-            string estimatedEggId = egg.RaceType.ToString().Replace("Race_", "Egg_Normal_") + "_1"; 
-            m_ItemData = PlayerInventoryUtil.GetItemDataById(estimatedEggId);
+            m_ItemData = PlayerInventoryUtil.GetItemDataById(m_HatchEggData.ItemId);
         }
         
         UpdateUI();
+
+        // 부화 중일 때만 루프 시작
+        if (m_HatchEggData.State == HatchState.Hatching)
+        {
+            StartUpdateLoop().Forget();
+        }
     }
 
     public override void UpdateUI()
     {
         if (m_ItemData == null)
             return;
+
         m_ItemSlot.SetItem(m_ItemData);
         m_ItemName.text = LocalizingManager.Instance.GetText("ItemName", m_ItemData.Id);
+        
+        RefreshTimeUI();
+    }
+
+    private async UniTaskVoid StartUpdateLoop()
+    {
+        m_LoopCts?.Cancel();
+        m_LoopCts?.Dispose();
+        m_LoopCts = new CancellationTokenSource();
+
+        while (m_HatchEggData != null && m_HatchEggData.State == HatchState.Hatching)
+        {
+            RefreshTimeUI();
+                
+            // 0.1초 대기 (게이지는 부드럽게, 연산은 적게)
+            await UniTask.Delay(100, cancellationToken: m_LoopCts.Token);
+        }
+    }
+
+    private void RefreshTimeUI()
+    {
+        if (m_HatchEggData == null) return;
+
+        double total = GetTotalTime();
+        double left = GetLeftTime();
+        int currentSecond = (int)left;
+
+        // 게이지 업데이트 (0~1)
+        float ratio = total > 0 ? (float)Mathf.Clamp01(1f - (float)(left / total)) : 1f;
+        m_TimeBar.SetGaugeBar(ratio);
+
+        // 텍스트 업데이트 (1초 단위로 바뀔 때만 갱신하여 GC 최적화)
+        if (m_TimeText != null && m_LastSecond != currentSecond)
+        {
+            m_LastSecond = currentSecond;
+            m_TimeText.text = left > 0 ? GetTimeText(left) : "00:00:00";
+        }
+
+        // 부화 완료 시 처리
+        if (left <= 0 && m_HatchEggData.State == HatchState.Hatching)
+        {
+            m_HatchEggData.State = HatchState.EndHatch;
+            OnClose(); 
+        }
+    }
+
+    public override void Hide()
+    {
+        m_LoopCts?.Cancel();
+        m_LoopCts?.Dispose();
+        m_LoopCts = null;
+        base.Hide();
+    }
+
+    private string GetTimeText(double _seconds)
+    {
+        TimeSpan span = TimeSpan.FromSeconds(_seconds);
+        return string.Format("{0:D2}:{1:D2}:{2:D2}", span.Hours, span.Minutes, span.Seconds);
+    }
+
+    private double GetTotalTime()
+    {
+        if (m_HatchEggData == null) return 0;
+        return (m_HatchEggData.EndTime - m_HatchEggData.StartTime).TotalSeconds;
+    }
+
+    private double GetLeftTime()
+    {
+        if (m_HatchEggData == null) return 0;
+        return (m_HatchEggData.EndTime - TimeManager.Instance.GetRealTime()).TotalSeconds;
     }
     public void OnClickHatchingBtn(CDButton _btn)
     {
