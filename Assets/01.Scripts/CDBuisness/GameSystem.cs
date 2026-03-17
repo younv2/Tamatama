@@ -28,6 +28,9 @@ public class GameSystem : MonoSingleton<GameSystem>
 
         // HatchSystem은 DataManager가 완료된 후에 안전하게 실행
         await HatchSystem.Instance.InitAsync();
+        
+        // Tama들을 맵에 소환
+        await TamaManager.Instance.InitAsync();
     }
 
     private void OnApplicationPause(bool _isPaused)

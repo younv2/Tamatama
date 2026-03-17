@@ -247,6 +247,9 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
         DataManager.Instance.PlayerData.Characters.Add(newChar);
         CDLogger.Log($"새로운 타마 탄생! 이름: {newChar.Name}, 종합 등급: {newChar.OverallGrade}", CDLogType.Gameplay);
 
+        // 맵에 즉시 소환
+        TamaManager.Instance.SpawnTama(newChar);
+
         // 7. 슬롯 초기화
         egg.State = HatchState.Empty;
         egg.RaceType = RaceType.None;
