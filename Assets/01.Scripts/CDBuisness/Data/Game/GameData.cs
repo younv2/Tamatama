@@ -13,6 +13,7 @@ public class GameData
     public PersonalitySettingData PersonalitySettingData = new(); // 성향 설정 데이터 추가
     public SkillSettingData SkillSettingData = new(); // 스킬 데이터 추가
     public VisualPartsSettingData VisualPartsSettingData = new(); // 외형 파츠 데이터 추가
+    public BuildingSettingData BuildingSettingData = new(); // 건물 데이터 추가
     
     public void Init()
     {
@@ -25,6 +26,7 @@ public class GameData
         InitPersonalityData(); // 성향 설정 데이터 초기화 추가
         InitSkillData(); // 스킬 데이터 초기화 추가
         InitVisualPartsData(); // 외형 파츠 데이터 초기화 추가
+        InitBuildingData(); // 건물 데이터 초기화 추가
 
         CDLogger.Log("게임 데이터 초기화 완료", CDLogType.System);
     }
@@ -130,6 +132,19 @@ public class GameData
                     VisualPartsSettingData.PartsByCategoryDic.Add(data.Category, new List<VisualPartsSettingDataElement>());
                 }
                 VisualPartsSettingData.PartsByCategoryDic[data.Category].Add(data);
+            }
+        }
+    }
+    private void InitBuildingData()
+    {
+        string dataPath = $"{DataPath}/Building.json";
+        var buildingList = JsonParser.ParseJsonToObjectByPath<List<BuildingSettingDataElement>>(dataPath);
+        if (buildingList != null)
+        {
+            BuildingSettingData.BuildingDatas = buildingList;
+            foreach (var data in BuildingSettingData.BuildingDatas)
+            {
+                BuildingSettingData.BuildingDataDic.TryAdd(data.Id, data);
             }
         }
     }

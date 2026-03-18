@@ -29,6 +29,9 @@ public class GameSystem : MonoSingleton<GameSystem>
         // HatchSystem은 DataManager가 완료된 후에 안전하게 실행
         await HatchSystem.Instance.InitAsync();
         
+        // 맵 및 그리드 시스템 초기화
+        await GridManager.Instance.InitAsync();
+        
         // Tama들을 맵에 소환
         await TamaManager.Instance.InitAsync();
     }

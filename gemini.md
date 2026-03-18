@@ -53,7 +53,7 @@ Search and read only within these folders:
   - **Individual Stat Rolling**: STR, AGI, INT, LUK, STA, END rolled independently.
   - **Data-Driven**: Probabilities and multipliers loaded from `StatGrade.json`.
 - Implemented **Personality System (T-Code)**:
-  - 4 Axes: Boldness (B/C), Efficiency (S/T), Aggression (H/G), Mindset (O/P).
+  - 4 Axes: Boldness (B/C), Efficiency (S/T), Sociability (L/I), Mindset (O/P).
   - 16 Personality types mapped via `PersonalityType` Enum.
   - Initial ranges loaded from `Personality.json`.
 

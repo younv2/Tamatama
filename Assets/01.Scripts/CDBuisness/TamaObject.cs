@@ -52,17 +52,38 @@ public class TamaObject : MonoBehaviour
         {
             while (!_token.IsCancellationRequested)
             {
-                // 1. 랜덤 목표 위치 결정 (맵 범위 내)
-                m_TargetPos = new Vector2(Random.Range(-5f, 5f), Random.Range(-5f, 5f));
+                // 1. 랜덤 목표 위치 결정 (그리드 좌표 기준)
+                Vector2Int targetCell = new Vector2Int(Random.Range(-10, 10), Random.Range(-10, 10));
 
-                // 2. 이동
+                // 2. 갈 수 있는 곳인지 체크
+                if (!GridManager.Instance.IsWalkable(targetCell))
+                {
+                    await UniTask.Yield(_token);
+                    continue; // 다시 위치 잡기
+                }
+
+                m_TargetPos = GridManager.Instance.CellToWorld(targetCell);
+
+                // 3. 이동 (간단하게 매 프레임 이동하며, 다음 칸이 막혔는지 체크)
                 while (Vector2.Distance(transform.position, m_TargetPos) > 0.1f)
                 {
+                    // 현재 위치에서 다음 칸이 유효한지 체크 (매우 간단한 장애물 회피 개념)
+                    Vector2Int nextCell = GridManager.Instance.WorldToCell(transform.position + (Vector3)(m_TargetPos - (Vector2)transform.position).normalized * 0.5f);
+                    
+                    if (!GridManager.Instance.IsWalkable(nextCell))
+                    {
+                        break; // 앞에 막혔으면 포기하고 다시 목적지 잡기
+                    }
+
                     transform.position = Vector2.MoveTowards(transform.position, m_TargetPos, m_MoveSpeed * Time.deltaTime);
+                    
+                    // 정렬 순서 실시간 갱신 (Y축 기준)
+                    m_Renderer.sortingOrder = -Mathf.RoundToInt(transform.position.y * 10);
+
                     await UniTask.Yield(PlayerLoopTiming.Update, _token);
                 }
 
-                // 3. 목적지 도착 후 대기
+                // 4. 목적지 도착 후 대기
                 await UniTask.Delay(System.TimeSpan.FromSeconds(Random.Range(1f, 3f)), cancellationToken: _token);
             }
         }
