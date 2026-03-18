@@ -2,6 +2,21 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+public enum BuildingType
+{
+    None,
+    Building,
+    Decoration
+}
+
+public enum BuildingInteractionType
+{
+    None,
+    Rest,
+    Work,
+    Play
+}
+
 [Serializable]
 public class BuildingSettingData
 {
@@ -15,16 +30,15 @@ public class BuildingSettingDataElement
     public string Id;
     public string Name;
     public string Desc;
-    public string Type;             // Building, Decoration
-    public string Size;             // "2,2" 형태의 문자열
+    public BuildingType Type;             // Building, Decoration
+    public string Size;                  // "2,2" 형태
     public bool IsWalkable;
     
-    // 리스트 필드 (시트에서 &&를 사용하면 배열로 자동 변환됨)
     public List<string> CostTypes = new();
     public List<int> Costs = new();
 
-    public string PrefabId;         // Addressables ID
-    public string InteractionType;  // None, Rest, Work, Play 등
+    public string PrefabId;
+    public BuildingInteractionType InteractionType; // None, Rest, Work, Play
 
     public Vector2Int GetSize()
     {
