@@ -189,7 +189,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uBD80\uD654\uC18C"
+  m_text: "\uC778\uBCA4\uD1A0\uB9AC"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 28c974967ceb38e4aa4affcafc1d4028, type: 2}
   m_sharedMaterial: {fileID: -5876338173598151039, guid: 28c974967ceb38e4aa4affcafc1d4028, type: 2}
@@ -455,7 +455,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uBD80\uD654\uC18C"
+  m_text: "\uC0C1\uC810"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 28c974967ceb38e4aa4affcafc1d4028, type: 2}
   m_sharedMaterial: {fileID: -5876338173598151039, guid: 28c974967ceb38e4aa4affcafc1d4028, type: 2}
@@ -863,7 +863,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uBD80\uD654\uC18C"
+  m_text: "\uAC74\uCD95"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 28c974967ceb38e4aa4affcafc1d4028, type: 2}
   m_sharedMaterial: {fileID: -5876338173598151039, guid: 28c974967ceb38e4aa4affcafc1d4028, type: 2}
@@ -1050,8 +1050,8 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 4089157291001603265}
-  - {fileID: 1198294554227903974}
   - {fileID: 1798518377746604285}
+  - {fileID: 1198294554227903974}
   - {fileID: 4878427751809020912}
   - {fileID: 429510820557833889}
   m_Father: {fileID: 8858336004563556638}

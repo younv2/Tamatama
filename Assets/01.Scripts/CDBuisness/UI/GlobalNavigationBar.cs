@@ -6,8 +6,8 @@ using System.Collections.Generic;
 public enum GNBType { 
     None = -1,
     Building,
-    HatchStation,
     Tama,
+    HatchStation,
     Shop,
     Inventory
 }
@@ -37,8 +37,8 @@ public class GlobalNavigationBar : BaseUI
         m_GnbToPopupMap = new Dictionary<GNBType, Type>
         {
             { GNBType.Building, typeof(BuildingPopup) },
-            { GNBType.HatchStation, typeof(HatchStationPopup) },
             { GNBType.Tama, typeof(TamaPopup) },
+            { GNBType.HatchStation, typeof(HatchStationPopup) },
             { GNBType.Shop, typeof(ShopPopup) },
             { GNBType.Inventory, typeof(InventoryPopup) }
         };
