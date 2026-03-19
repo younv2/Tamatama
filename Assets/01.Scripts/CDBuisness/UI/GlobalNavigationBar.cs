@@ -1,24 +1,53 @@
 // [2026-03-15] AI로 작성됨
 using CD.Core;
+using System;
+using System.Collections.Generic;
+
 public enum GNBType { 
     None = -1,
+    Building,
     HatchStation,
-    Citizen,
-
+    Tama,
+    Shop,
+    Inventory
 }
 
 public class GlobalNavigationBar : BaseUI
 {
     private CDToggleButtonGroup m_ToggleButtonGroup;
     private GNBType m_CurrentType = GNBType.None;
-    private bool m_IsInternalChange = false; // 내부 변경 중인지 확인하는 플래그
+    private bool m_IsInternalChange = false;
+
+    // GNB 타입별 연결될 팝업 타입 맵
+    private Dictionary<GNBType, Type> m_GnbToPopupMap;
+    private Dictionary<Type, GNBType> m_PopupToGnbMap;
 
     public override void OnInit()
     {
         m_ToggleButtonGroup = GetComponent<CDToggleButtonGroup>();
 
+        InitMaps();
+
         m_ToggleButtonGroup.OnToggleChanged += OnToggleChanged;
         UIManager.Instance.OnPopupClosed += OnPopupClosed;
+    }
+
+    private void InitMaps()
+    {
+        m_GnbToPopupMap = new Dictionary<GNBType, Type>
+        {
+            { GNBType.Building, typeof(BuildingPopup) },
+            { GNBType.HatchStation, typeof(HatchStationPopup) },
+            { GNBType.Tama, typeof(TamaPopup) },
+            { GNBType.Shop, typeof(ShopPopup) },
+            { GNBType.Inventory, typeof(InventoryPopup) }
+        };
+
+        m_PopupToGnbMap = new Dictionary<Type, GNBType>();
+        foreach (var pair in m_GnbToPopupMap)
+        {
+            m_PopupToGnbMap.Add(pair.Value, pair.Key);
+        }
     }
 
     private void OnDestroy()
@@ -29,14 +58,16 @@ public class GlobalNavigationBar : BaseUI
 
     private void OnPopupClosed(BasePopup _popup)
     {
-        // GNB가 직접 팝업을 바꾸는 중이라면 이 로직을 스킵함
         if (m_IsInternalChange) return;
 
-        if (_popup is HatchStationPopup && m_CurrentType == GNBType.HatchStation ||
-            _popup is TamaPopup && m_CurrentType == GNBType.Citizen)
+        Type popupType = _popup.GetType();
+        if (m_PopupToGnbMap.TryGetValue(popupType, out var gnbType))
         {
-            m_CurrentType = GNBType.None;
-            m_ToggleButtonGroup.DeselectAll();
+            if (m_CurrentType == gnbType)
+            {
+                m_CurrentType = GNBType.None;
+                m_ToggleButtonGroup.DeselectAll();
+            }
         }
     }
 
@@ -44,43 +75,28 @@ public class GlobalNavigationBar : BaseUI
     {
         UpdateUI(GNBType.None);
     }
+
     public void UpdateUI(GNBType _type)
     {
         if (_type != GNBType.None && m_CurrentType == _type) return;
 
-        m_IsInternalChange = true; // 내부 교체 시작
-        CloseCurrentPopup();
+        m_IsInternalChange = true;
+        
+        // 현재 열린 팝업 닫기
+        if (m_CurrentType != GNBType.None && m_GnbToPopupMap.TryGetValue(m_CurrentType, out var prevPopupType))
+        {
+            UIManager.Instance.ClosePopup(prevPopupType);
+        }
 
         m_CurrentType = _type;
 
-        switch (_type)
+        // 새 팝업 열기
+        if (_type != GNBType.None && m_GnbToPopupMap.TryGetValue(_type, out var nextPopupType))
         {
-            case GNBType.None:
-                CDLogger.Log("GNB 팝업 모두 닫힘", CDLogType.UI);
-                break;
-
-            case GNBType.HatchStation:
-                UIManager.Instance.ShowPopup<HatchStationPopup>(CanvasType.HUD_Overlay);
-                break;
-
-            case GNBType.Citizen:
-                UIManager.Instance.ShowPopup<TamaPopup>(CanvasType.HUD_Overlay);
-                break;
+            UIManager.Instance.ShowPopup(nextPopupType, CanvasType.HUD_Overlay);
         }
-        m_IsInternalChange = false; // 내부 교체 종료
-    }
 
-    private void CloseCurrentPopup()
-    {
-        switch (m_CurrentType)
-        {
-            case GNBType.HatchStation:
-                UIManager.Instance.ClosePopup<HatchStationPopup>(); 
-                break;
-            case GNBType.Citizen:
-                UIManager.Instance.ClosePopup<TamaPopup>();
-                break;
-        }
+        m_IsInternalChange = false;
     }
 
     public void OnToggleChanged(CDToggleButton _prev, CDToggleButton _cur)

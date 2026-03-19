@@ -146,27 +146,49 @@ namespace CD.Core
         }
         public T ShowPopup<T>(CanvasType _canvasType) where T : BasePopup
         {
+            return ShowPopup(typeof(T), _canvasType) as T;
+        }
+
+        public BasePopup ShowPopup(Type _popupType, CanvasType _canvasType)
+        {
             if (!m_CanvasRoots.TryGetValue(_canvasType, out var container))
                 return null;
 
-            if (!m_Popups.TryGetValue(typeof(T), out var basePopup))
-                basePopup = RegisterPopup<T>($"{prefabPath}/Popup/{typeof(T).Name}.prefab");
+            if (!m_Popups.TryGetValue(_popupType, out var basePopup))
+                basePopup = RegisterPopup(_popupType, $"{prefabPath}/Popup/{_popupType.Name}.prefab");
 
-            T popup = basePopup as T;
-            if (popup == null) return null;
+            if (basePopup == null) return null;
 
-            popup.transform.SetParent(container, false);
-            popup.transform.SetAsLastSibling();
+            basePopup.transform.SetParent(container, false);
+            basePopup.transform.SetAsLastSibling();
 
-            if (m_PopupList.Contains(popup))
+            if (m_PopupList.Contains(basePopup))
             {
-                m_PopupList.Remove(popup);
+                m_PopupList.Remove(basePopup);
             }
-            m_PopupList.Add(popup);
+            m_PopupList.Add(basePopup);
 
-            popup.Show();
+            basePopup.Show();
+            return basePopup;
+        }
+
+        public BasePopup RegisterPopup(Type _type, string _path)
+        {
+            var prefab = ResourcesSystem.Instance.LoadResource<GameObject>(_path);
+            if (prefab == null) return null;
+
+            GameObject instance = GameObject.Instantiate(prefab);
+            BasePopup popup = instance.GetComponent(_type) as BasePopup;
+
+            if (popup != null && !m_Popups.ContainsKey(_type))
+            {
+                m_Popups.Add(_type, popup);
+                popup.gameObject.SetActive(false);
+            }
+
             return popup;
         }
+
         public T GetPopup<T>() where T : BasePopup
         {
             if (m_Popups.TryGetValue(typeof(T), out var popup))
@@ -218,6 +240,17 @@ namespace CD.Core
         public void ClosePopup<T>() where T : BasePopup
         {
             if (m_Popups.TryGetValue(typeof(T), out var popup))
+            {
+                if (m_PopupList.Contains(popup))
+                {
+                    ClosePopup(popup);
+                }
+            }
+        }
+
+        public void ClosePopup(Type _type)
+        {
+            if (m_Popups.TryGetValue(_type, out var popup))
             {
                 if (m_PopupList.Contains(popup))
                 {
