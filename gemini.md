@@ -51,15 +51,31 @@ Search and read only within these folders:
 - Implemented `HatchSystem.ClaimHatchResult`:
   - **Time-based Grade**: `HatchTime * GradeFactor` (SSS ~ F).
   - **Individual Stat Rolling**: STR, AGI, INT, LUK, STA, END rolled independently.
-  - **Data-Driven**: Probabilities and multipliers loaded from `StatGrade.json`.
-- Implemented **Personality System (T-Code)**:
+- **Refined Personality System (T-Code)**:
   - 4 Axes: Boldness (B/C), Efficiency (S/T), Sociability (L/I), Mindset (O/P).
-  - 16 Personality types mapped via `PersonalityType` Enum.
-  - Initial ranges loaded from `Personality.json`.
+  - 16 Personality types with Korean localized names via `PersonalityExtensions`.
+  - Data-driven initial ranges from `Personality.json`.
+
+### Map & Building System (New)
+- **Grid-based Placement**:
+  - Centralized `GridManager` (Singleton) for occupancy and coordinate conversion.
+  - `PlacementManager` (Singleton) for building ghost previews and placement logic.
+  - No rotation support for stability.
+- **Centralized Input**:
+  - `TouchManager` (MonoSingleton) manages all mouse/touch inputs.
+  - `GameInputMode` (Normal, Placement) prevents input overlap with UI.
+- **Tama Navigation**:
+  - Grid-aware wandering logic: Tamas detect non-walkable cells and obstacles.
+  - Real-time Y-sorting for natural visual layering.
+
+### UI Architecture Improvements
+- **GNB Refactoring**: Dictionary-based mapping for `GNBType` to `BasePopup` Types.
+- **UIManager Enhancement**: Added non-generic `ShowPopup(Type)` and `ClosePopup(Type)` for cleaner management of dynamic UI.
 
 ### Save & Tools
-- Added "Open Save Folder" button to `GameSystem` inspector.
-- Updated `CharacterData` to store T-Code, stats, and base body information.
+- Added `BuildingSettingData` for data-driven building attributes (Size, Costs, InteractionType).
+- Supported multi-currency costs via array fields in JSON (`CostTypes`, `Costs`).
+
 
 ---
 
