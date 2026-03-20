@@ -75,7 +75,7 @@ public class SimpleObjectPool<T> where T : Component
     public void Release(T item){
         m_Pool.Release(item);
     } 
-
+    public int ActiveObjectCount => m_ActiveObjects.Count;
     public void ReleaseAll()
     {
         var activeList = new List<T>(m_ActiveObjects);

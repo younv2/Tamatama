@@ -17,17 +17,11 @@ public class TamaDetailPopup : BasePopup
 
     [Header("[Stats]")]
     [SerializeField] private RadarChart m_StatChart;
-    [SerializeField] private TextUI m_StrGrade;
     [SerializeField] private TextUI m_StrValue;
-    [SerializeField] private TextUI m_AgiGrade;
     [SerializeField] private TextUI m_AgiValue;
-    [SerializeField] private TextUI m_IntGrade;
     [SerializeField] private TextUI m_IntValue;
-    [SerializeField] private TextUI m_LukGrade;
     [SerializeField] private TextUI m_LukValue;
-    [SerializeField] private TextUI m_StaGrade;
     [SerializeField] private TextUI m_StaValue;
-    [SerializeField] private TextUI m_EndGrade;
     [SerializeField] private TextUI m_EndValue;
 
     [Header("[Skills]")]
@@ -83,13 +77,16 @@ public class TamaDetailPopup : BasePopup
     {
         m_StatChart.UpdateGridLevels((int)StatGrade.MaxGrade);
 
-        float[] stats = new float[Enum.GetValues(typeof(StatType)).Length];
+        Array statType = Enum.GetValues(typeof(StatType));
+        float[] stats = new float[statType.Length];
+        string[] statsName = new string[statType.Length];
         int i = 0;
-        foreach(StatType type in Enum.GetValues(typeof(StatType)))
+        foreach(StatType type in statType)
         {
+            statsName[i] = type.ToString();
             stats[i++] = (int)(m_Data.Stats[type].Grade+1)/ (float)StatGrade.MaxGrade;
         }
-        m_StatChart.UpdateElements(stats);
+        m_StatChart.UpdateElements(stats, statsName);
     }
     private void UpdateSkillUI()
     {
