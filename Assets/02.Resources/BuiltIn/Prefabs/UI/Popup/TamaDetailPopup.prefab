@@ -2223,6 +2223,7 @@ MonoBehaviour:
   m_LevelText: {fileID: 6231857701165120000}
   m_RaceText: {fileID: 6851180273911284220}
   m_AptitudeText: {fileID: 2637346348721030858}
+  m_StatChart: {fileID: 5326675916040799828}
   m_StrGrade: {fileID: 0}
   m_StrValue: {fileID: 0}
   m_AgiGrade: {fileID: 0}

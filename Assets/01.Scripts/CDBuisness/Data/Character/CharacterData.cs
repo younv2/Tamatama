@@ -40,7 +40,8 @@ public enum StatGrade
     A,
     S,
     SS,
-    SSS
+    SSS,
+    MaxGrade
 }
 
 [Serializable]

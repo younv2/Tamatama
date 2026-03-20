@@ -114,7 +114,11 @@ public class RadarChart : MaskableGraphic // 클래스 이름도 Stat에서 Elem
         Elements = _newElements;
         SetVerticesDirty();
     }
-
+    public void UpdateGridLevels(int _level)
+    {
+        GridLevels = _level;
+        SetVerticesDirty();
+    }
     public void UpdateChartSize(float _newSize)
     {
         ChartSize = _newSize;

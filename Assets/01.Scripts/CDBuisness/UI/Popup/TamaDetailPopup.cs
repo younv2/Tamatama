@@ -15,6 +15,7 @@ public class TamaDetailPopup : BasePopup
     [SerializeField] private TextUI m_AptitudeText;
 
     [Header("[Stats]")]
+    [SerializeField] private RadarChart m_StatChart;
     [SerializeField] private TextUI m_StrGrade;
     [SerializeField] private TextUI m_StrValue;
     [SerializeField] private TextUI m_AgiGrade;
@@ -65,8 +66,10 @@ public class TamaDetailPopup : BasePopup
         {
             m_TCodeText.text = $"[ {m_Data.Tendency.GetPersonalityType().ToString()} ]";
         }
-
-        // 스탯 정보 업데이트
+        m_StatChart.UpdateGridLevels((int)StatGrade.MaxGrade);
+        m_StatChart.UpdateElements(new float[6] { ((int)m_Data.Stats[StatType.STR].Grade+1)/(float)StatGrade.MaxGrade, ((int)m_Data.Stats[StatType.AGI].Grade+1)/(float)StatGrade.MaxGrade, ((int)m_Data.Stats[StatType.INT].Grade+1)/(float)StatGrade.MaxGrade,
+            ((int)m_Data.Stats[StatType.LUK].Grade+1)/(float)StatGrade.MaxGrade,((int)m_Data.Stats[StatType.STA].Grade+1)/(float)StatGrade.MaxGrade,((int)m_Data.Stats[StatType.END].Grade+1)/(float)StatGrade.MaxGrade });
+       /* // 스탯 정보 업데이트
         UpdateStatUI(m_Data.Stats[StatType.STR], m_StrGrade, m_StrValue);
         UpdateStatUI(m_Data.Stats[StatType.AGI], m_AgiGrade, m_AgiValue);
         UpdateStatUI(m_Data.Stats[StatType.INT], m_IntGrade, m_IntValue);
@@ -75,7 +78,7 @@ public class TamaDetailPopup : BasePopup
         UpdateStatUI(m_Data.Stats[StatType.END], m_EndGrade, m_EndValue);
 
         // 스킬 정보 업데이트
-        UpdateSkillUI();
+        UpdateSkillUI();*/
     }
 
     private void UpdateSkillUI()
