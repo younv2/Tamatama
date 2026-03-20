@@ -1,5 +1,6 @@
 // [2026-03-15] AI로 작성됨
 using CD.Core;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -66,9 +67,7 @@ public class TamaDetailPopup : BasePopup
         {
             m_TCodeText.text = $"[ {m_Data.Tendency.GetPersonalityType().ToString()} ]";
         }
-        m_StatChart.UpdateGridLevels((int)StatGrade.MaxGrade);
-        m_StatChart.UpdateElements(new float[6] { ((int)m_Data.Stats[StatType.STR].Grade+1)/(float)StatGrade.MaxGrade, ((int)m_Data.Stats[StatType.AGI].Grade+1)/(float)StatGrade.MaxGrade, ((int)m_Data.Stats[StatType.INT].Grade+1)/(float)StatGrade.MaxGrade,
-            ((int)m_Data.Stats[StatType.LUK].Grade+1)/(float)StatGrade.MaxGrade,((int)m_Data.Stats[StatType.STA].Grade+1)/(float)StatGrade.MaxGrade,((int)m_Data.Stats[StatType.END].Grade+1)/(float)StatGrade.MaxGrade });
+        UpdateStatChart();
        /* // 스탯 정보 업데이트
         UpdateStatUI(m_Data.Stats[StatType.STR], m_StrGrade, m_StrValue);
         UpdateStatUI(m_Data.Stats[StatType.AGI], m_AgiGrade, m_AgiValue);
@@ -80,7 +79,18 @@ public class TamaDetailPopup : BasePopup
         // 스킬 정보 업데이트
         UpdateSkillUI();*/
     }
+    private void UpdateStatChart()
+    {
+        m_StatChart.UpdateGridLevels((int)StatGrade.MaxGrade);
 
+        float[] stats = new float[Enum.GetValues(typeof(StatType)).Length];
+        int i = 0;
+        foreach(StatType type in Enum.GetValues(typeof(StatType)))
+        {
+            stats[i++] = (int)(m_Data.Stats[type].Grade+1)/ (float)StatGrade.MaxGrade;
+        }
+        m_StatChart.UpdateElements(stats);
+    }
     private void UpdateSkillUI()
     {
         if (m_SkillSlotPrefab == null || m_SkillContainer == null) return;
