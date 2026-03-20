@@ -3,10 +3,10 @@ using UnityEngine.UI;
 
 [ExecuteInEditMode]
 [RequireComponent(typeof(CanvasRenderer))]
-public class StatRadarChart : MaskableGraphic
+public class RadarChart : MaskableGraphic
 {
-    public float[] stats = new float[] { 0f, 0f, 0f, 0f, 0f, 0f };
-    public float chartSize = 100f;
+    public float[] Element = new float[] { 0f, 0f, 0f, 0f, 0f, 0f };
+    public float ChartSize = 100f;
 
     protected override void OnPopulateMesh(VertexHelper vh)
     {
@@ -21,12 +21,11 @@ public class StatRadarChart : MaskableGraphic
         center.position = Vector3.zero;
         vh.AddVert(center);
 
-        // 2. 6개의 꼭짓점 생성 (Index 1~6)
-        for (int i = 0; i < 6; i++)
+        for (int i = 0; i < Element.Length; i++)
         {
             // 90도를 더해줘야 12시 방향부터 시작합니다.
-            float angle = (i * 60f + 90f) * Mathf.Deg2Rad;
-            float r = (stats != null && i < stats.Length) ? stats[i] * chartSize : 0f;
+            float angle = (i * 360f/Element.Length + 90f) * Mathf.Deg2Rad;
+            float r = (Element != null && i < Element.Length) ? Element[i] * ChartSize : 0f;
 
             UIVertex vert = UIVertex.simpleVert;
             vert.color = DrawColor;
@@ -37,10 +36,10 @@ public class StatRadarChart : MaskableGraphic
 
         // 3. 삼각형 면 채우기 (중요: 순서 0 -> i+1 -> i)
         // 이 순서가 틀리면 뒷면으로 인식되어 안 보일 수 있습니다.
-        for (int i = 1; i <= 6; i++)
+        for (int i = 1; i <= Element.Length; i++)
         {
             int current = i;
-            int next = (i % 6) + 1;
+            int next = (i % Element.Length) + 1;
             // 시계 방향: 중심 -> 현재 -> 다음
             vh.AddTriangle(0, next, current);
         }
@@ -50,6 +49,18 @@ public class StatRadarChart : MaskableGraphic
     protected override void OnValidate()
     {
         base.OnValidate();
+        SetVerticesDirty();
+    }
+    public void UpdateElement(float[] _element)
+    {
+        Element = _element;
+
+        SetVerticesDirty();
+    }
+
+    public void UpdateChartSize(float _size)
+    {
+        ChartSize = _size;
         SetVerticesDirty();
     }
 }
