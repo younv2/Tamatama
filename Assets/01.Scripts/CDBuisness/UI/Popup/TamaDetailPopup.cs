@@ -1,4 +1,3 @@
-// [2026-03-15] AI로 작성됨
 using CD.Core;
 using System;
 using System.Collections.Generic;
@@ -17,12 +16,6 @@ public class TamaDetailPopup : BasePopup
 
     [Header("[Stats]")]
     [SerializeField] private RadarChart m_StatChart;
-    [SerializeField] private TextUI m_StrValue;
-    [SerializeField] private TextUI m_AgiValue;
-    [SerializeField] private TextUI m_IntValue;
-    [SerializeField] private TextUI m_LukValue;
-    [SerializeField] private TextUI m_StaValue;
-    [SerializeField] private TextUI m_EndValue;
 
     [Header("[Skills]")]
     [SerializeField] private SkillSlot m_SkillSlotPrefab;
@@ -62,16 +55,9 @@ public class TamaDetailPopup : BasePopup
             m_TCodeText.text = $"[ {m_Data.Tendency.GetPersonalityType().ToString()} ]";
         }
         UpdateStatChart();
-       /* // 스탯 정보 업데이트
-        UpdateStatUI(m_Data.Stats[StatType.STR], m_StrGrade, m_StrValue);
-        UpdateStatUI(m_Data.Stats[StatType.AGI], m_AgiGrade, m_AgiValue);
-        UpdateStatUI(m_Data.Stats[StatType.INT], m_IntGrade, m_IntValue);
-        UpdateStatUI(m_Data.Stats[StatType.LUK], m_LukGrade, m_LukValue);
-        UpdateStatUI(m_Data.Stats[StatType.STA], m_StaGrade, m_StaValue);
-        UpdateStatUI(m_Data.Stats[StatType.END], m_EndGrade, m_EndValue);
 
         // 스킬 정보 업데이트
-        UpdateSkillUI();*/
+        //UpdateSkillUI();
     }
     private void UpdateStatChart()
     {
