@@ -12,7 +12,7 @@ public enum ItemGrade { Normal, Rare, Epic, Legend }
 public class BaseInventoryItemData
 {
     public string Id;
-    public int Count;
+    public long Count; // long으로 변경
 }
 //알 아이템 데이터
 [Serializable]

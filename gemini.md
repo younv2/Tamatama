@@ -81,6 +81,8 @@ Search and read only within these folders:
   - Use `ItemMetaDataUtil` to access these attributes (Data-Driven approach).
 - **Extensibility**:
   - Use `TargetId` to link items with other systems (e.g., Building ID, Skill ID).
+- **Currency & Quantity Management**:
+  - Use `long` type for item counts (`Count`) and maximum stacks (`MaxStack`) to ensure precision and support high currency values.
 - **Save & Tools**:
   - Added `BuildingSettingData` for data-driven building attributes (Size, Costs, InteractionType).
   - Supported multi-currency costs via array fields in JSON (`CostTypes`, `Costs`).

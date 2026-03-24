@@ -13,10 +13,10 @@ public class ItemSettingDataElement
 {
     public string Id;
     public string SpriteName;
-    public int MaxStack;
+    public long MaxStack;   // long으로 변경
     
-    // 명시적 속성 필드 추가
+    // 명시적 속성 필드
     public ItemType Type;
     public ItemGrade Grade;
-    public string TargetId; // 건물 ID 등 연관 데이터 연결용
+    public string TargetId; // 추가 (건물 ID 등 연관 데이터 연결용)
 }
