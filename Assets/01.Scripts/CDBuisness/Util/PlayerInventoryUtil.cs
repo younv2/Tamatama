@@ -7,13 +7,13 @@ public static class PlayerInventoryUtil
 {
     #region AddItem (아이템 획득)
 
-    public static int AddItem(BaseInventoryItemData _item, int _count)
+    public static long AddItem(BaseInventoryItemData _item, long _count)
     {
         if (_item == null) return 0;
         return AddItem(_item.Id, _count);
     }
 
-    public static int AddItem(string _itemId, int _count)
+    public static long AddItem(string _itemId, long _count)
     {
         if (!ItemMetaDataUtil.IsValidItemId(_itemId))
         {
@@ -30,17 +30,17 @@ public static class PlayerInventoryUtil
             playerInventory[type] = itemList;
         }
 
-        int maxStack = ItemMetaDataUtil.GetItemMaxStack(_itemId);
+        long maxStack = ItemMetaDataUtil.GetItemMaxStack(_itemId);
         var existingItem = itemList.Find(x => x.Id == _itemId);
 
         // 이미 같은 아이템이 있는 경우 (스택 추가)
         if (existingItem != null)
         {
-            int total = existingItem.Count + _count;
+            long total = existingItem.Count + _count;
 
             if (total > maxStack)
             {
-                int overflow = total - maxStack;
+                long overflow = total - maxStack;
                 existingItem.Count = maxStack;
                 EventBus.Publish(new InventoryUpdateEvent { UpdatedItemId = _itemId });
                 return overflow; // TODO: 오버플로우된 만큼 AddItem을 한 번 더 호출해서 새 슬롯을 만들지 결정 필요
@@ -55,8 +55,8 @@ public static class PlayerInventoryUtil
         // 처음 들어오는 아이템인 경우 (새 슬롯 생성)
         else
         {
-            int addAmount = Math.Min(_count, maxStack);
-            int overflow = _count - addAmount;
+            long addAmount = Math.Min(_count, maxStack);
+            long overflow = _count - addAmount;
 
             BaseInventoryItemData itemToAdd = CreateNewItem(_itemId, type);
             itemToAdd.Count = addAmount;

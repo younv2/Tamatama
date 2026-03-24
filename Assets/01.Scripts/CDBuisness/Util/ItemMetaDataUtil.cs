@@ -19,7 +19,7 @@ public static class ItemMetaDataUtil
     }
 
     // 최대 스택 수 반환
-    public static int GetItemMaxStack(string _itemId)
+    public static long GetItemMaxStack(string _itemId)
     {
         var data = GetItemMetaData(_itemId);
         return data != null ? data.MaxStack : 99; // 기본값 99

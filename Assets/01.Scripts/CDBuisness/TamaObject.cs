@@ -39,9 +39,9 @@ public class TamaObject : MonoBehaviour
     {
         return _race switch
         {
-            RaceType.Race_Human => Color.white,
-            RaceType.Race_Devil => Color.red,
-            RaceType.Race_Golem => Color.gray,
+            RaceType.Human => Color.white,
+            RaceType.Devil => Color.red,
+            RaceType.Golem => Color.gray,
             _ => Color.green
         };
     }

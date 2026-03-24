@@ -88,7 +88,7 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
         if (!Enum.TryParse(eggDetail.RaceId, out slotData.RaceType))
         {
             CDLogger.LogError($"[HatchSystem] EggDetail의 RaceId를 파싱할 수 없습니다: {eggDetail.RaceId}");
-            slotData.RaceType = RaceType.Race_Human;
+            slotData.RaceType = RaceType.Human;
         }
 
         slotData.ItemId = _itemId; // 아이템 ID 저장
