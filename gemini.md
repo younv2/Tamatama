@@ -72,9 +72,18 @@ Search and read only within these folders:
 - **GNB Refactoring**: Dictionary-based mapping for `GNBType` to `BasePopup` Types.
 - **UIManager Enhancement**: Added non-generic `ShowPopup(Type)` and `ClosePopup(Type)` for cleaner management of dynamic UI.
 
-### Save & Tools
-- Added `BuildingSettingData` for data-driven building attributes (Size, Costs, InteractionType).
-- Supported multi-currency costs via array fields in JSON (`CostTypes`, `Costs`).
+### Data & Item Management Rules (Refined)
+- **ID Convention (Unique Slug)**:
+  - ID serves only as a unique identifier (e.g., `human_egg_01`, `gold_coin`, `bench_wood_01`).
+  - No logic should depend on the internal structure of the ID string.
+- **Explicit Attribute Fields**:
+  - All attributes (Type, Grade, TargetId) are explicitly defined in `ItemSettingData`.
+  - Use `ItemMetaDataUtil` to access these attributes (Data-Driven approach).
+- **Extensibility**:
+  - Use `TargetId` to link items with other systems (e.g., Building ID, Skill ID).
+- **Save & Tools**:
+  - Added `BuildingSettingData` for data-driven building attributes (Size, Costs, InteractionType).
+  - Supported multi-currency costs via array fields in JSON (`CostTypes`, `Costs`).
 
 
 ---

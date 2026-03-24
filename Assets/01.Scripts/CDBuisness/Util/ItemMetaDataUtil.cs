@@ -25,17 +25,27 @@ public static class ItemMetaDataUtil
         return data != null ? data.MaxStack : 99; // 기본값 99
     }
 
-    // ID에서 타입 추출
+    // ID에서 타입 추출 (데이터 필드 기반으로 변경)
     public static ItemType GetItemTypeInId(string _itemId)
     {
-        if (string.IsNullOrEmpty(_itemId)) return ItemType.None;
-        return (ItemType)Enum.Parse(typeof(ItemType), _itemId.Split('_')[0]);
+        var data = GetItemMetaData(_itemId);
+        if (data == null)
+        {
+            CDLogger.LogError($"[ItemMetaDataUtil] 아이템 데이터를 찾을 수 없어 타입을 알 수 없습니다: {_itemId}");
+            return ItemType.None;
+        }
+        return data.Type;
     }
 
-    // ID에서 등급 추출
+    // ID에서 등급 추출 (데이터 필드 기반으로 변경)
     public static ItemGrade GetItemGradeInId(string _itemId)
     {
-        if (string.IsNullOrEmpty(_itemId)) return ItemGrade.Normal;
-        return (ItemGrade)Enum.Parse(typeof(ItemGrade), _itemId.Split('_')[1]);
+        var data = GetItemMetaData(_itemId);
+        if (data == null)
+        {
+            CDLogger.LogError($"[ItemMetaDataUtil] 아이템 데이터를 찾을 수 없어 등급을 알 수 없습니다: {_itemId}");
+            return ItemGrade.Normal;
+        }
+        return data.Grade;
     }
-}
+    }

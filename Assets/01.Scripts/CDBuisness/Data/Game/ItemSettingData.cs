@@ -14,4 +14,9 @@ public class ItemSettingDataElement
     public string Id;
     public string SpriteName;
     public int MaxStack;
+    
+    // 명시적 속성 필드 추가
+    public ItemType Type;
+    public ItemGrade Grade;
+    public string TargetId; // 건물 ID 등 연관 데이터 연결용
 }

@@ -48,9 +48,9 @@ public enum StatGrade
 public enum RaceType
 {
     None = 0,
-    Race_Human,
-    Race_Devil,
-    Race_Golem,
+    Human,
+    Devil,
+    Golem,
     ALL = 99
 }
 

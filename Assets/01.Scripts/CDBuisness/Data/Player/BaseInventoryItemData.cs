@@ -4,7 +4,8 @@ public enum ItemType
 {
     None,
     Goods,
-    Egg
+    Egg,
+    Build
 }
 public enum ItemGrade { Normal, Rare, Epic, Legend }
 [Serializable]
