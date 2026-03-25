@@ -1,12 +1,17 @@
-﻿using TMPro;
+using TMPro;
 using UnityEngine;
+using CD.Core;
 
-public class ToastMessage :MonoBehaviour
+namespace CD.Core.UGUI
 {
-    [SerializeField] private TextMeshProUGUI m_Text;
-
-    public void SetText(string _str)
+    public class ToastMessage : MonoBehaviour
     {
-        m_Text.text = _str;
+        [SerializeField] private TextMeshProUGUI m_Text;
+
+        public void SetText(string _str)
+        {
+            m_Text.text = _str;
+        }
     }
+
 }

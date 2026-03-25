@@ -1,0 +1,10 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" xsi="http://www.w3.org/2001/XMLSchema-instance" engine="UnityEngine.UIElements" editor="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <Style src="project://database/Assets/02.Resources/Remote/UIToolkit/TestPopup.uss?fileID=7433441132597879392&amp;guid=7e1e1e1e1e1e1e1e1e1e1e1e1e1e1e1e&amp;type=3#TestPopup" />
+    <ui:VisualElement name="bg" class="popup-bg">
+        <ui:VisualElement name="container" class="popup-container">
+            <ui:Label text="Test Title" name="label-title" class="label-title" />
+            <ui:Button text="Click Me!" name="btn-action" class="btn-primary" />
+            <ui:Button text="Close" name="btn-close" class="btn-close" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

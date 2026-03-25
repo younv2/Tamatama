@@ -1,0 +1,74 @@
+.building-popup-bg {
+    flex-grow: 1;
+    background-color: rgba(0, 0, 0, 0.6);
+    align-items: center;
+    justify-content: center;
+}
+
+.building-container {
+    width: 600px;
+    height: 800px;
+    background-color: rgb(35, 35, 35);
+    border-radius: 15px;
+    padding: 20px;
+}
+
+.header {
+    flex-direction: row;
+    justify-content: space-between;
+    margin-bottom: 20px;
+}
+
+.title {
+    font-size: 32px;
+    color: white;
+    -unity-font-style: bold;
+}
+
+.scroll-view {
+    flex-grow: 1;
+}
+
+/* 개별 아이템 스타일 */
+.building-item {
+    flex-direction: row;
+    background-color: rgb(50, 50, 50);
+    margin-bottom: 10px;
+    padding: 15px;
+    border-radius: 10px;
+    align-items: center;
+}
+
+.building-item:hover {
+    background-color: rgb(70, 70, 70);
+}
+
+.icon-placeholder {
+    width: 80px;
+    height: 80px;
+    background-color: rgb(80, 80, 80);
+    margin-right: 20px;
+    border-radius: 5px;
+}
+
+.info-container {
+    flex-grow: 1;
+}
+
+.item-name {
+    font-size: 24px;
+    color: white;
+}
+
+.item-desc {
+    font-size: 16px;
+    color: rgb(180, 180, 180);
+}
+
+.build-btn {
+    width: 100px;
+    height: 50px;
+    background-color: rgb(46, 204, 113);
+    color: white;
+    border-radius: 5px;
+}

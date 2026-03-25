@@ -1,8 +1,9 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using CD.Core;
 
-namespace CD.Core
+namespace CD.Core.UGUI
 {
     /// <summary>
     /// 탭 페이지 컨트롤러

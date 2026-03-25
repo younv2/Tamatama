@@ -1,0 +1,47 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Assets/02.Resources/Remote/UIToolkit/ItemDetailPopup.uss" />
+    <Style src="project://database/Assets/02.Resources/Remote/UIToolkit/TamaDetailPopup.uss" />
+    <ui:VisualElement name="bg" class="inventory-popup-bg">
+        <ui:VisualElement name="container" class="item-detail-container" style="height: 850px;">
+            <ui:Button text="X" name="btn-close" style="position: absolute; top: 20px; right: 20px; width: 40px; height: 40px;" />
+            <ui:VisualElement class="detail-icon-bg" style="width: 150px; height: 150px;">
+                <ui:VisualElement name="img-tama" style="width: 120px; height: 120px;" />
+            </ui:VisualElement>
+            <ui:Label text="Lv.10 Tama Name" name="label-name" class="detail-name" />
+            <ui:Label text="당당한 리더" name="label-personality" class="personality-tag" />
+            
+            <ui:VisualElement name="stats-container" style="width: 100%; padding: 10px;">
+                <ui:VisualElement class="stat-row" name="stat-str">
+                    <ui:Label text="STR" class="stat-label" />
+                    <ui:VisualElement class="stat-bar-bg"><ui:VisualElement class="stat-bar-fill" /></ui:VisualElement>
+                    <ui:Label text="100" class="stat-value" />
+                </ui:VisualElement>
+                <ui:VisualElement class="stat-row" name="stat-agi">
+                    <ui:Label text="AGI" class="stat-label" />
+                    <ui:VisualElement class="stat-bar-bg"><ui:VisualElement class="stat-bar-fill" /></ui:VisualElement>
+                    <ui:Label text="100" class="stat-value" />
+                </ui:VisualElement>
+                <ui:VisualElement class="stat-row" name="stat-int">
+                    <ui:Label text="INT" class="stat-label" />
+                    <ui:VisualElement class="stat-bar-bg"><ui:VisualElement class="stat-bar-fill" /></ui:VisualElement>
+                    <ui:Label text="100" class="stat-value" />
+                </ui:VisualElement>
+                <ui:VisualElement class="stat-row" name="stat-luk">
+                    <ui:Label text="LUK" class="stat-label" />
+                    <ui:VisualElement class="stat-bar-bg"><ui:VisualElement class="stat-bar-fill" /></ui:VisualElement>
+                    <ui:Label text="100" class="stat-value" />
+                </ui:VisualElement>
+                <ui:VisualElement class="stat-row" name="stat-sta">
+                    <ui:Label text="STA" class="stat-label" />
+                    <ui:VisualElement class="stat-bar-bg"><ui:VisualElement class="stat-bar-fill" /></ui:VisualElement>
+                    <ui:Label text="100" class="stat-value" />
+                </ui:VisualElement>
+                <ui:VisualElement class="stat-row" name="stat-end">
+                    <ui:Label text="END" class="stat-label" />
+                    <ui:VisualElement class="stat-bar-bg"><ui:VisualElement class="stat-bar-fill" /></ui:VisualElement>
+                    <ui:Label text="100" class="stat-value" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

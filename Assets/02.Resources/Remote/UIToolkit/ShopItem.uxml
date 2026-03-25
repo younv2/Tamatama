@@ -1,0 +1,13 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <ui:VisualElement class="shop-item">
+        <ui:VisualElement name="img-icon" class="icon-placeholder" />
+        <ui:VisualElement class="shop-info">
+            <ui:Label text="Item Name" name="label-name" class="item-name" />
+            <ui:Label text="Item Desc..." name="label-desc" class="item-desc" />
+        </ui:VisualElement>
+        <ui:VisualElement class="shop-price">
+            <ui:Label text="1,000" name="label-price" class="price-text" />
+        </ui:VisualElement>
+        <ui:Button text="구매" name="btn-buy" class="build-btn" />
+    </ui:VisualElement>
+</ui:UXML>

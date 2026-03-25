@@ -1,5 +1,6 @@
 using UnityEngine;
 using CD.Core;
+using CD.Core.UGUI;
 
 /// <summary>
 /// 건물을 그리드에 배치하는 논리 로직을 담당하는 순수 클래스 싱글톤
@@ -31,6 +32,10 @@ public class PlacementManager : Singleton<PlacementManager>
         
         // 터치 매니저 모드 변경
         TouchManager.Instance.SetInputMode(GameInputMode.Placement);
+
+        // UI 처리: GNB 숨기고 PlacementUI 표시
+        UIManager.Instance.HideUI<GlobalNavigationBar>();
+        UIManager.Instance.ShowUI<PlacementUI>(CanvasType.HUD);
         
         CDLogger.Log($"배치 모드 시작: {_buildingId}", CDLogType.Gameplay);
     }
@@ -50,10 +55,17 @@ public class PlacementManager : Singleton<PlacementManager>
         // 설치 가능 여부 체크
         bool canPlace = GridManager.Instance.CanPlace(cellPos, m_CurrentPreview.Size);
         m_CurrentPreview.SetPreviewMode(!canPlace);
+
+        // PlacementUI의 확인 버튼 활성화 여부 갱신
+        var ui = UIManager.Instance.GetUI<PlacementUI>();
+        if (ui != null)
+        {
+            ui.SetConfirmButtonInteractable(canPlace);
+        }
     }
 
     /// <summary>
-    /// TouchManager에 의해 터치 시 호출됨
+    /// TouchManager 또는 PlacementUI에 의해 호출됨
     /// </summary>
     public void OnConfirmPlacement()
     {
@@ -66,11 +78,7 @@ public class PlacementManager : Singleton<PlacementManager>
             if (GridManager.Instance.PlaceEntity(m_CurrentPreview, cellPos))
             {
                 CDLogger.Log($"건물 배치 성공: {cellPos}", CDLogType.Gameplay);
-                m_CurrentPreview = null;
-                m_IsPlacementMode = false;
-                
-                // 터치 매니저 모드 원복
-                TouchManager.Instance.SetInputMode(GameInputMode.Normal);
+                EndPlacement();
             }
         }
         else
@@ -82,9 +90,21 @@ public class PlacementManager : Singleton<PlacementManager>
     public void CancelPlacement()
     {
         if (m_CurrentPreview != null) Object.Destroy(m_CurrentPreview.gameObject);
-        m_IsPlacementMode = false;
-        TouchManager.Instance.SetInputMode(GameInputMode.Normal);
+        EndPlacement();
         CDLogger.Log("배치 모드 취소", CDLogType.Gameplay);
+    }
+
+    private void EndPlacement()
+    {
+        m_IsPlacementMode = false;
+        m_CurrentPreview = null;
+
+        // 터치 매니저 모드 원복
+        TouchManager.Instance.SetInputMode(GameInputMode.Normal);
+
+        // UI 처리: PlacementUI 숨기고 GNB 다시 표시
+        UIManager.Instance.HideUI<PlacementUI>();
+        UIManager.Instance.ShowUI<GlobalNavigationBar>(CanvasType.HUD);
     }
 
     private Sprite CreatePlaceholderSprite()

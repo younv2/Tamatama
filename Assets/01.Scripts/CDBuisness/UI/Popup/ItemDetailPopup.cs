@@ -1,4 +1,5 @@
 using CD.Core;
+using CD.Core.UGUI;
 using UnityEngine;
 
 public class ItemDetailPopup : BasePopup

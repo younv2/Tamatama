@@ -1,0 +1,12 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Assets/02.Resources/Remote/UIToolkit/BuildingPopup.uss" />
+    <ui:VisualElement name="bg" class="building-popup-bg">
+        <ui:VisualElement name="container" class="building-container">
+            <ui:VisualElement class="header">
+                <ui:Label text="건설 목록" class="title" />
+                <ui:Button text="X" name="btn-close" class="btn-close" style="width: 40px; height: 40px;" />
+            </ui:VisualElement>
+            <ui:ScrollView name="scroll-view" class="scroll-view" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

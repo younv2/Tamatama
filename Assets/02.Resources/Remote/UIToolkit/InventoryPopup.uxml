@@ -1,0 +1,12 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Assets/02.Resources/Remote/UIToolkit/InventoryPopup.uss" />
+    <ui:VisualElement name="bg" class="inventory-popup-bg">
+        <ui:VisualElement name="container" class="inventory-container">
+            <ui:VisualElement class="header" style="flex-direction: row; justify-content: space-between; margin-bottom: 15px;">
+                <ui:Label text="가방" class="title" style="font-size: 32px; color: white; -unity-font-style: bold;" />
+                <ui:Button text="X" name="btn-close" style="width: 40px; height: 40px;" />
+            </ui:VisualElement>
+            <ui:ScrollView name="inventory-scroll" class="inventory-scroll" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

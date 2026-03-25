@@ -1,0 +1,10 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Assets/02.Resources/Remote/UIToolkit/SetNicknamePopup.uss" />
+    <ui:VisualElement name="bg" class="inventory-popup-bg">
+        <ui:VisualElement name="container" class="nickname-container">
+            <ui:Label text="닉네임 설정" class="title" style="font-size: 28px; color: white;" />
+            <ui:TextField name="input-nickname" class="input-field" placeholder-text="이름을 입력하세요..." />
+            <ui:Button text="확인" name="btn-confirm" class="btn-confirm" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

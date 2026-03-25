@@ -1,9 +1,10 @@
 ﻿using UnityEngine;
 
-
-[RequireComponent(typeof(RectTransform))]
-public class UISafeArea : MonoBehaviour
+namespace CD.Core.UGUI
 {
+    [RequireComponent(typeof(RectTransform))]
+    public class UISafeArea : MonoBehaviour
+    {
     private RectTransform m_RectTransform;
 
     private void Awake()
@@ -23,4 +24,5 @@ public class UISafeArea : MonoBehaviour
         m_RectTransform.anchorMin = _minAnchor;
         m_RectTransform.anchorMax = _maxAnchor;
     }
+}
 }

@@ -3,7 +3,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-namespace CD.Core
+namespace CD.Core.UGUI
 {
     public abstract class BaseSlot : BaseUI, IPointerClickHandler, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
     {

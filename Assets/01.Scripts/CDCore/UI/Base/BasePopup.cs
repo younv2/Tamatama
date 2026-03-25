@@ -11,8 +11,9 @@
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
+using CD.Core;
 
-namespace CD.Core
+namespace CD.Core.UGUI
 {
     public abstract class BasePopup : BaseUI
     {

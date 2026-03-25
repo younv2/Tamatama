@@ -1,7 +1,7 @@
 using TMPro;
 using UnityEngine;
 
-namespace CD.Core
+namespace CD.Core.UGUI
 {
     // 3D 월드 상에 띄울 때는 이거 붙이면 됨
     public class TextWorld : TextMeshPro

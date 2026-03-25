@@ -1,7 +1,8 @@
 using TMPro;
 using UnityEngine;
+using CD.Core;
 
-namespace CD.Core
+namespace CD.Core.UGUI
 {
     [System.Serializable] // 인스펙터에서 보일 수 있게
     public class TextLocalizer

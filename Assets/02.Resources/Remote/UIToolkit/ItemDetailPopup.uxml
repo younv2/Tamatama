@@ -1,0 +1,15 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Assets/02.Resources/Remote/UIToolkit/ItemDetailPopup.uss" />
+    <ui:VisualElement name="bg" class="inventory-popup-bg" style="background-color: rgba(0,0,0,0.4);">
+        <ui:VisualElement name="container" class="item-detail-container">
+            <ui:Button text="X" name="btn-close" style="position: absolute; top: 20px; right: 20px; width: 40px; height: 40px;" />
+            <ui:VisualElement class="detail-icon-bg">
+                <ui:VisualElement name="img-icon" style="width: 150px; height: 150px;" />
+            </ui:VisualElement>
+            <ui:Label text="Item Name" name="label-name" class="detail-name" />
+            <ui:Label text="Normal" name="label-grade" class="detail-grade-tag" />
+            <ui:Label text="Item description goes here..." name="label-desc" class="detail-desc" />
+            <ui:Button text="사용하기" name="btn-use" class="btn-use" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

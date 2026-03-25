@@ -1,0 +1,6 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <ui:VisualElement class="item-slot">
+        <ui:VisualElement name="img-icon" class="item-icon" />
+        <ui:Label text="1" name="label-count" class="item-count" />
+    </ui:VisualElement>
+</ui:UXML>

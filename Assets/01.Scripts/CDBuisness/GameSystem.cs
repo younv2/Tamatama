@@ -1,5 +1,7 @@
 using UnityEngine;
 using CD.Core;
+using CD.Core.UGUI;
+using CD.Core.UIToolkit;
 using Cysharp.Threading.Tasks;
 
 public class GameSystem : MonoSingleton<GameSystem>
@@ -9,7 +11,7 @@ public class GameSystem : MonoSingleton<GameSystem>
 #if UNITY_EDITOR
         await CheckInitAsync();
 #endif
-        UILoader.Load();
+        await UILoader.LoadAsync();
     }
 
     public async UniTask CheckInitAsync()
@@ -22,7 +24,9 @@ public class GameSystem : MonoSingleton<GameSystem>
         // 상호 의존성이 있는 핵심 매니저들은 순차적으로 초기화
         await SoundManager.Instance.InitAsync();
         await UIManager.Instance.InitAsync();
-        await SaveManager.Instance.InitAsync(); // DataManager보다 먼저 초기화되어야 함
+        await UIManager_UIT.Instance.InitAsync(); // UI Toolkit 매니저 초기화 추가
+        await SaveManager.Instance.InitAsync();
+ // DataManager보다 먼저 초기화되어야 함
         await DataManager.Instance.InitAsync();
         await TimeManager.Instance.InitAsync();
 

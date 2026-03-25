@@ -10,8 +10,9 @@
 using System;
 using UnityEngine;
 using UnityEngine.UI;
+using CD.Core;
 
-namespace CD.Core
+namespace CD.Core.UGUI
 {
     public class CDToggleButton : CDButton
     {
