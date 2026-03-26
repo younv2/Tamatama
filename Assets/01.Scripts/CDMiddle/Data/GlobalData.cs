@@ -4,6 +4,22 @@ public static class SceneName
 {
     public const string LoadingScene = "LoadingScene";
 }
+public enum HatchState
+{
+    Empty,
+    Locked,
+    Hatching,
+    EndHatch
+}
+public enum GNBType
+{
+    None = -1,
+    Building,
+    Tama,
+    HatchStation,
+    Shop,
+    Inventory
+}
 public enum CanvasType
 {
     HUD = 1000,

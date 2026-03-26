@@ -1,120 +1,171 @@
-using CD.Core;
-using CD.Core.UGUI;
-using System.Collections.Generic;
-using UnityEditor.Overlays;
 using UnityEngine;
+using UnityEngine.UIElements;
+using System.Collections.Generic;
+using CD.Core;
+using CD.Core.UIToolkit;
+using Cysharp.Threading.Tasks;
 
 public class HatchStationPopup : BasePopup
 {
-    
-    [SerializeField] private HatchNest m_NestPrefab;
-    [SerializeField] private Transform m_NestContainer;
+    [SerializeField] private VisualTreeAsset m_SlotTemplate;
 
-    private SimpleObjectPool<HatchNest> m_NestPool = new();
+    private VisualElement m_NestContainer;
+    private List<VisualElement> m_ActiveSlots = new();
+    private bool m_IsLayoutCalculated = false;
 
-    [SerializeField] private ItemSlot m_ItemSlotPrefab;
-    [SerializeField] private Transform m_ItemSlotContainer;
-
-    private SimpleObjectPool<ItemSlot> m_ItemSlotPool = new();
-
-    private Dictionary<string, ItemSlot> m_ActiveSlots = new();
-
-    public override void OnPopupInit()
+    protected override void Awake()
     {
-        m_NestPool.Init(m_NestPrefab, m_NestContainer);
-        m_ItemSlotPool.Init(m_ItemSlotPrefab, m_ItemSlotContainer);
-
-        m_ItemSlotPrefab.gameObject.SetActive(false);
-    }
-    public override void Show()
-    {
-        base.Show();
-
-        EventBus.Subscribe<InventoryUpdateEvent>(OnInventoryUpdated);
-        EventBus.Subscribe<HatchCompleteEvent>(OnHatchUpdated);
+        base.Awake();
+        m_NestContainer = m_Root.Q<VisualElement>("nest-container");
+        
+        // 레이아웃 크기가 결정될 때 배치를 수행하도록 이벤트 연결
+        m_NestContainer.RegisterCallback<GeometryChangedEvent>(OnGeometryChanged);
     }
 
-    public override void UpdateUI()
+    private void OnGeometryChanged(GeometryChangedEvent _evt)
     {
-        m_ItemSlotPool.ReleaseAll();
+        // 컨테이너 크기가 유효하게 잡혔을 때만 배치 수행
+        if (_evt.newRect.width > 50 && _evt.newRect.height > 50)
+        {
+            m_IsLayoutCalculated = true;
+            RefreshNests();
+        }
+    }
+
+    protected override void OnShow()
+    {
+        if (m_IsLayoutCalculated)
+        {
+            RefreshNests();
+        }
+        
+        // 갱신 타이머
+        m_Root.schedule.Execute(UpdateTimers).Every(1000);
+    }
+
+    private void RefreshNests()
+    {
+        if (DataManager.Instance == null || !DataManager.Instance.IsInit) return;
+
+        m_NestContainer.Clear();
         m_ActiveSlots.Clear();
 
-        // 둥지 데이터 표시
-        m_NestPool.ReleaseAll();
+        // 모든 Nest의 모든 Egg들을 하나의 리스트로 모음 (n각형 배치를 위해)
         var nests = DataManager.Instance.PlayerData.HatchData.Nests;
+        List<(HatchEggData data, int nestIdx, int eggIdx)> allEggs = new();
+
         for (int i = 0; i < nests.Count; i++)
         {
-            var nestUI = m_NestPool.Get();
-            nestUI.SetData(i);
-            nestUI.Show();
+            for (int j = 0; j < nests[i].Eggs.Count; j++)
+            {
+                allEggs.Add((nests[i].Eggs[j], i, j));
+            }
         }
 
-        // 보유 중인 알 아이템 표시
-        PlayerInventoryUtil.GetItemsByType(ItemType.Egg).ForEach(item =>
+        int totalCount = allEggs.Count;
+        if (totalCount == 0) return;
+
+        // 컨테이너 정중앙 좌표 및 반지름 계산
+        float width = m_NestContainer.layout.width;
+        float height = m_NestContainer.layout.height;
+        Vector2 center = new Vector2(width / 2f, height / 2f);
+        
+        // 슬롯이 1개면 중앙, 여러 개면 n각형 배치
+        float radius = totalCount > 1 ? Mathf.Min(width, height) * 0.35f : 0f;
+
+        for (int i = 0; i < totalCount; i++)
         {
-            var slot = m_ItemSlotPool.Get();
-            slot.SetItem(item);
-            slot.Show();
+            // 각도 계산: 상단(12시 방향)부터 시계 방향 배치
+            float angle = (i * 2 * Mathf.PI / totalCount) - (Mathf.PI / 2);
+            float posX = center.x + Mathf.Cos(angle) * radius;
+            float posY = center.y + Mathf.Sin(angle) * radius;
 
-            m_ActiveSlots.Add(item.Id, slot);
-        });
+            var itemAsset = m_SlotTemplate.Instantiate();
+            // TemplateContainer 내부의 실제 슬롯 루트 추출
+            var slot = itemAsset.Q<VisualElement>(null, "hatch-slot");
+            if (slot == null) slot = itemAsset.ElementAt(0);
+
+            // 스타일 강제 적용 (USS 간섭 방지)
+            slot.style.position = Position.Absolute;
+            slot.style.left = posX;
+            slot.style.top = posY;
+            slot.style.width = 150; // 크기 명시적 고정
+            slot.style.height = 150;
+            // 중심점 보정 (슬롯의 정중앙이 posX, posY에 오도록)
+            slot.style.translate = new StyleTranslate(new Translate(Length.Percent(-50), Length.Percent(-50), 0));
+            
+            // 데이터 바인딩
+            var eggInfo = allEggs[i];
+            int nestIdx = eggInfo.nestIdx;
+            int eggIdx = eggInfo.eggIdx;
+            
+            slot.RegisterCallback<ClickEvent>((evt) => OnClickSlot(nestIdx, eggIdx));
+            UpdateSlotUI(slot, eggInfo.data);
+
+            m_NestContainer.Add(slot);
+            m_ActiveSlots.Add(slot);
+        }
+        
+        CDLogger.Log($"부화장 배치 완료: 총 {totalCount}개 슬롯", CDLogType.UI);
     }
 
-    public override void Hide()
+    private void UpdateTimers()
     {
-        EventBus.Unsubscribe<InventoryUpdateEvent>(OnInventoryUpdated);
-        EventBus.Unsubscribe<HatchCompleteEvent>(OnHatchUpdated);
-        m_ItemSlotPool.ReleaseAll();
-        m_NestPool.ReleaseAll();
-        m_ActiveSlots.Clear(); 
-        base.Hide();
-    }
-
-    private void OnHatchUpdated(HatchCompleteEvent _eventData)
-    {
-        // 부화 데이터가 바뀌었으므로 전체 UI 갱신 (또는 특정 둥지만 갱신 가능)
-        UpdateUI();
-    }
-    public override void OnClose()
-    {
-        base.OnClose();
-    }
-
-
-    private void OnInventoryUpdated(InventoryUpdateEvent _eventData)
-    {
-        string targetId = _eventData.UpdatedItemId;
-
-        if (ItemMetaDataUtil.GetItemTypeInId(targetId) != ItemType.Egg)
-            return;
-
-        var itemData = PlayerInventoryUtil.GetItemDataById(targetId);
-
-        if (m_ActiveSlots.TryGetValue(targetId, out ItemSlot slot))
+        if (DataManager.Instance == null) return;
+        
+        var nests = DataManager.Instance.PlayerData.HatchData.Nests;
+        int slotIdx = 0;
+        foreach (var nest in nests)
         {
-            if (itemData == null || itemData.Count <= 0)
+            foreach (var egg in nest.Eggs)
             {
-                m_ItemSlotPool.Release(slot);
-                m_ActiveSlots.Remove(targetId);
+                if (slotIdx < m_ActiveSlots.Count)
+                {
+                    UpdateSlotUI(m_ActiveSlots[slotIdx], egg);
+                }
+                slotIdx++;
             }
-            else
-            {
-                slot.SetItem(itemData);
-            }
+        }
+    }
+
+    private void UpdateSlotUI(VisualElement _slot, HatchEggData _data)
+    {
+        var stateLabel = _slot.Q<Label>("label-state");
+        var progressFill = _slot.Q<VisualElement>("progress-fill");
+        var timeLabel = _slot.Q<Label>("label-time");
+
+        if (stateLabel != null) stateLabel.text = _data.State.ToString();
+
+        if (_data.State == HatchState.Hatching)
+        {
+            var remain = _data.EndTime - TimeManager.Instance.GetRealTime();
+            double total = _data.TotalHatchTime;
+            float ratio = total > 0 ? 1f - (float)(remain.TotalSeconds / total) : 1f;
+            
+            if (progressFill != null) progressFill.style.width = Length.Percent(Mathf.Clamp(ratio * 100f, 0, 100));
+            if (timeLabel != null) timeLabel.text = $"{(int)remain.TotalMinutes:D2}:{(int)remain.Seconds:D2}";
         }
         else
         {
-            if (itemData != null && itemData.Count > 0)
-            {
-                var newSlot = m_ItemSlotPool.Get();
-                newSlot.SetItem(itemData);
-                newSlot.Show();
-                m_ActiveSlots.Add(targetId, newSlot);
-            }
+            if (progressFill != null) progressFill.style.width = Length.Percent(_data.State == HatchState.EndHatch ? 100 : 0);
+            if (timeLabel != null) timeLabel.text = _data.State == HatchState.EndHatch ? "완료!" : "--:--";
         }
-        
-        // 데이터가 변경되었으므로 전체 UI(둥지 포함)를 다시 그림
-        UpdateUI();
-        DataManager.Instance.SaveData();
+    }
+
+    private void OnClickSlot(int _nestIdx, int _eggIdx)
+    {
+        UIManager.Instance.ShowPopupAsync<HatchDetailPopup>().ContinueWith(popup => 
+        {
+            if (popup != null)
+            {
+                popup.SetData(_nestIdx, _eggIdx);
+            }
+        }).Forget();
+    }
+
+    protected override void OnHide() 
+    {
+        // 팝업이 닫힐 때 레이아웃 계산 플래그 초기화
+        m_IsLayoutCalculated = false;
     }
 }

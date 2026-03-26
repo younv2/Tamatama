@@ -1,13 +1,13 @@
-<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
-    <Style src="project://database/Assets/02.Resources/Remote/UIToolkit/BuildingPopup.uss" />
-    <Style src="project://database/Assets/02.Resources/Remote/UIToolkit/HatchPopup.uss" />
-    <ui:VisualElement name="bg" class="building-popup-bg">
-        <ui:VisualElement name="container" class="building-container">
-            <ui:VisualElement class="header">
-                <ui:Label text="부화장" class="title" />
-                <ui:Button text="X" name="btn-close" style="width: 40px; height: 40px;" />
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" xsi="http://www.w3.org/2001/XMLSchema-instance" engine="UnityEngine.UIElements" editor="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <ui:VisualElement name="bg" style="width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.7); align-items: center; justify-content: center;">
+        <ui:VisualElement name="popup-root" style="width: 900px; height: 750px; background-color: rgb(245, 245, 245); border-radius: 30px; padding: 30px;">
+            <ui:VisualElement name="header" style="flex-direction: row; justify-content: space-between; margin-bottom: 20px;">
+                <ui:Label name="label-title" text="Hatch Station" style="font-size: 32px; -unity-font-style: bold;" />
+                <ui:Button name="btn-close" text="X" style="width: 50px; height: 50px; background-color: rgb(200, 50, 50); color: white; border-radius: 25px;" />
             </ui:VisualElement>
-            <ui:ScrollView name="hatch-scroll" class="scroll-view" />
+            
+            <!-- 실제 슬롯들이 배치될 컨테이너 -->
+            <ui:VisualElement name="nest-container" style="flex-grow: 1; background-color: rgb(220, 220, 220); border-radius: 20px; overflow: hidden; position: relative;" />
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

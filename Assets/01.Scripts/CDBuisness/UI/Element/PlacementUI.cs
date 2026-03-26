@@ -1,31 +1,30 @@
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UIElements;
 using CD.Core;
-using CD.Core.UGUI;
+using CD.Core.UIToolkit;
 
 /// <summary>
-/// 건물 배치 모드 시 나타나는 하단 조작 UI
+/// 건물 배치 모드 시 나타나는 하단 조작 UI (UI Toolkit 버전)
 /// </summary>
 public class PlacementUI : BaseUI
 {
-    [SerializeField] private Button m_ConfirmButton;
-    [SerializeField] private Button m_CancelButton;
+    private Button m_ConfirmBtn;
+    private Button m_CancelBtn;
 
-    public override void OnInit()
+    protected override void Awake()
     {
-        m_ConfirmButton.onClick.AddListener(OnClickConfirm);
-        m_CancelButton.onClick.AddListener(OnClickCancel);
-    }
+        base.Awake();
+        
+        m_ConfirmBtn = m_Root.Q<Button>("btn-confirm");
+        m_CancelBtn = m_Root.Q<Button>("btn-cancel");
 
-    public override void UpdateUI()
-    {
-        // 실시간으로 설치 가능 여부에 따라 확인 버튼 활성화/비활성화 가능
-        // (필요 시 PlacementManager에서 호출)
+        if (m_ConfirmBtn != null) m_ConfirmBtn.clicked += OnClickConfirm;
+        if (m_CancelBtn != null) m_CancelBtn.clicked += OnClickCancel;
     }
 
     public void SetConfirmButtonInteractable(bool _isInteractable)
     {
-        m_ConfirmButton.interactable = _isInteractable;
+        m_ConfirmBtn?.SetEnabled(_isInteractable);
     }
 
     private void OnClickConfirm()
@@ -37,4 +36,7 @@ public class PlacementUI : BaseUI
     {
         PlacementManager.Instance.CancelPlacement();
     }
+
+    protected override void OnShow() { }
+    protected override void OnHide() { }
 }

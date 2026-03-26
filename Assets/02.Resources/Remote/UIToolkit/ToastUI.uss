@@ -1,0 +1,30 @@
+.toast-container {
+    position: absolute;
+    top: 100px;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    picking-mode: ignore;
+}
+
+.toast-box {
+    background-color: rgba(0, 0, 0, 0.8);
+    padding: 15px 40px;
+    border-radius: 30px;
+    border-width: 2px;
+    border-color: rgb(0, 150, 255);
+    opacity: 0;
+    transition-property: opacity, translate;
+    transition-duration: 0.3s;
+}
+
+.toast-box.show {
+    opacity: 1;
+    translate: 0 -20px;
+}
+
+.toast-text {
+    color: white;
+    font-size: 22px;
+    -unity-font-style: bold;
+}

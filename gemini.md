@@ -30,76 +30,43 @@ Search and read only within these folders:
   - `CDCore` (`CD.Core`): Framework, UI base, Resource, Sound.
   - `CDMiddle`: Data/Network logic (No namespace).
   - `CDBusiness`: Game features, specific UI (No namespace).
-- **UI System (Hybrid Architecture)**: 
-  - **uGUI**: Namespace `CD.Core.UGUI`. Used for World-space UI (Name tags, etc.).
-  - **UI Toolkit**: Namespace `CD.Core.UIToolkit`. **Main system for all game popups and GNB.**
-  - **Base Classes**: `BasePopup_UIT`, `BaseUI_UIT` (Core UIT logic).
+- **UI System (UI Toolkit Migration)**: 
+  - **Main System**: Namespace `CD.Core.UIToolkit`. 모든 팝업 및 GNB/HUD가 UI Toolkit으로 전환됨.
+  - **Base Classes**: 
+    - `BaseUI`: `Show/Hide` 및 `UpdateUI` 가상 메서드 포함. 레이아웃 확정 후 실행 보장.
+    - `BasePopup`: `censor` 요소를 통한 외곽 클릭 닫기 지원. 스택 기반 관리.
   - **Managers**: 
-    - `UIManager_UIT`: Supports async loading (`ResourcesSystem`), layer-based container management (`CanvasType`), and popup stack management.
-  - **Text System**: Integrated TMP (Font Definition) via USS styling.
-
+    - `UIManager`: 비동기 로딩(`ShowPopupAsync`), 스택 관리, 시각적 계층(`BringToFront`) 관리.
 - **Resource**: `ResourcesSystem` (Addressables + UniTask).
-
 - **Data**: `DataManager` (GameData, PlayerData). `SaveManager` (JSON persistence).
 - **Patterns**: `Singleton<T>`, `EventBus`, `StateMachine`, `UniTask`.
 - **Naming**: Fields `m_Field`, Params `_Param`, Methods `PascalCase`.
 
 ---
 
-## 5. Work Progress (2026-03-15 Updates)
+## 5. Work Progress (2026-03-26 Updates)
 
-### UI & GNB (UI Toolkit Migration)
-- **Mass Migration to UI Toolkit**:
-  - Re-implemented GNB as `GlobalNavigationBar_UIT` (Fixed UI).
-  - Implemented all core popups: `Building`, `Tama`, `Inventory`, `Shop`, `HatchStation`, `SetNickname`, `ItemDetail`, `TamaDetail`.
-- **Advanced UIManager_UIT**:
-  - **Layer System**: Automatic container generation based on `CanvasType` (HUD, GNB, Popup, System).
-  - **Stack Management**: `CloseTopPopup` support for Escape key handling.
-  - **Async Loading**: Seamless integration with `ResourcesSystem` for UIT prefabs.
-- **Styling & Layout**:
-  - Centralized USS styling (`BuildingPopup.uss`, etc.).
-  - Grid-based layouts using `flex-wrap` for inventory and lists.
-  - TMP Font Definition applied via Global USS rules.
+### UI 디자인 & 테마 (Navy Theme)
+- **전체 테마 변경**: 모든 UI Toolkit 기반 팝업 및 HUD의 배경색을 **남색(Dark Navy: rgb(25, 35, 60))** 계열로 통일.
+- **시각적 완성도**: 컨테이너와 보더에 남색 대비를 주어 현대적이고 깔끔한 심미성 확보.
 
-### Character Generation (Hatching)
-- Implemented `HatchSystem.ClaimHatchResult`:
-  - **Time-based Grade**: `HatchTime * GradeFactor` (SSS ~ F).
-  - **Individual Stat Rolling**: STR, AGI, INT, LUK, STA, END rolled independently.
-- **Refined Personality System (T-Code)**:
-  - 4 Axes: Boldness (B/C), Efficiency (S/T), Sociability (L/I), Mindset (O/P).
-  - 16 Personality types with Korean localized names via `PersonalityExtensions`.
-  - Data-driven initial ranges from `Personality.json`.
+### UI Toolkit 아키텍처 고도화
+- **BasePopup 강화**: `censor`, `bg`, `background` 등 다양한 배경 이름을 지원하는 범용 클로즈 센서 로직 구현. `StopPropagation`을 통한 이벤트 전파 방지.
+- **UIManager 스택 정교화**: 팝업 노출 시 시각적 최상단(`BringToFront`) 보장 및 최상단 팝업 우선 닫기 로직 정립.
+- **UILoader 하이브리드 정리**: uGUI 기반 HUD를 UI Toolkit 버전으로 완전 대체.
 
-### Map & Building System (New)
-- **Grid-based Placement**:
-  - Centralized `GridManager` (Singleton) for occupancy and coordinate conversion.
-  - `PlacementManager` (Singleton) for building ghost previews and placement logic.
-  - No rotation support for stability.
-- **Centralized Input**:
-  - `TouchManager` (MonoSingleton) manages all mouse/touch inputs.
-  - `GameInputMode` (Normal, Placement) prevents input overlap with UI.
-- **Tama Navigation**:
-  - Grid-aware wandering logic: Tamas detect non-walkable cells and obstacles.
-  - Real-time Y-sorting for natural visual layering.
+### 부화장 시스템 (Hatch Station)
+- **n각형 배치 알고리즘**: 부화기(Nest) 개수가 아닌 **전체 알 슬롯(Egg Slot)** 개수를 기준으로 n각형 좌표 계산.
+- **정밀 좌표 보정**: `GeometryChangedEvent`를 통해 컨테이너 크기 확정 후 배치. `translate: -50%`를 사용하여 슬롯 중심점이 n각형 꼭지점에 정확히 일치하도록 구현.
+- **슬롯 1개 예외 처리**: 슬롯이 1개일 경우 반지름을 0으로 설정하여 완벽한 중앙 배치 수행.
 
-### UI Architecture Improvements
-- **GNB Refactoring**: Dictionary-based mapping for `GNBType` to `BasePopup` Types.
-- **UIManager Enhancement**: Added non-generic `ShowPopup(Type)` and `ClosePopup(Type)` for cleaner management of dynamic UI.
+### 타마 관리 및 상세 정보
+- **TamaPopup 리스트 최적화**: `Instantiate()` 시 발생하는 래퍼 요소 간섭을 제거하여 USS 스타일(`width: 48%`)이 정확히 적용되도록 수정.
+- **데이터 바인딩**: 타마 목록 클릭 시 `TamaDetailPopup`으로의 비동기 데이터 전달 로직 보강.
 
-### Data & Item Management Rules (Refined)
-- **ID Convention (Unique Slug)**:
-  - ID serves only as a unique identifier (e.g., `human_egg_01`, `gold_coin`, `bench_wood_01`).
-  - No logic should depend on the internal structure of the ID string.
-- **Explicit Attribute Fields**:
-  - All attributes (Type, Grade, TargetId) are explicitly defined in `ItemSettingData`.
-  - Use `ItemMetaDataUtil` to access these attributes (Data-Driven approach).
-- **Extensibility**:
-  - Use `TargetId` to link items with other systems (e.g., Building ID, Skill ID).
-- **Currency & Quantity Management**:
-  - Use `long` type for item counts (`Count`) and maximum stacks (`MaxStack`) to ensure precision and support high currency values.
-- **Save & Tools**:
-  - Added `BuildingSettingData` for data-driven building attributes (Size, Costs, InteractionType).
-  - Supported multi-currency costs via array fields in JSON (`CostTypes`, `Costs`).
+### 맵 & 인터랙션
+- **TouchManager**: 건물 클릭 시 `BuildingDetailPopup` 자동 호출 로직 연결.
+- **PlacementUI**: 건물 배치 모드 시 하단 전용 조작 UI(V/X) 연동 및 확인 버튼 활성화 제어.
 
 
 ---
@@ -108,4 +75,5 @@ Search and read only within these folders:
 1. **Core Modification**: Explain and ask permission before modifying `CDCore` or `CDMiddle`.
 2. **Coding Style**: Follow `m_` prefix for private fields and `_` for parameters. Use `CDLogger`.
 3. **Version Consistency**: Do not jump versions in file headers without permission.
-4. **Validation**: Always verify changes by running/checking relevant systems.
+4. **Validation**: Always verify 변화에 따른 UI 레이아웃과 데이터 바인딩 정상 작동 여부를 확인.
+--- End of Context from: gemini.md ---

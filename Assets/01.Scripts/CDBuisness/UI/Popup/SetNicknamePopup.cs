@@ -1,34 +1,43 @@
-
-using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UIElements;
+using System;
 using CD.Core;
-using CD.Core.UGUI;
+using CD.Core.UIToolkit;
 
 public class SetNicknamePopup : BasePopup
 {
-    [SerializeField] private TMP_InputField m_InputField;
-    [SerializeField] private Button m_Btn;
+    private TextField m_InputField;
+    private Button m_ConfirmBtn;
+    private Action<string> m_OnConfirmCallback;
 
-    private ChatManager m_chatMgr;
-    private ServerSystem m_ServerSys;
-
-    public void OnEnter()
+    protected override void Awake()
     {
-        string nickname = m_InputField.text;
-        m_chatMgr.SetNickname(nickname);
-        m_chatMgr.ReqSetNickname(m_ServerSys.CurSocket, nickname);
+        base.Awake();
+        m_InputField = m_Root.Q<TextField>("input-nickname");
+        m_ConfirmBtn = m_Root.Q<Button>("btn-confirm");
+
+        m_ConfirmBtn.clicked += OnClickConfirm;
     }
 
-    public override void OnPopupInit()
+    public void SetCallback(Action<string> _callback)
     {
-        m_Btn.onClick.AddListener(OnEnter);
-
-        m_chatMgr = ChatManager.Instance;
-        m_ServerSys = ServerSystem.Instance;
+        m_OnConfirmCallback = _callback;
     }
 
-    public override void UpdateUI()
+    private void OnClickConfirm()
     {
+        string nick = m_InputField.value;
+        if (string.IsNullOrEmpty(nick)) return;
+
+        m_OnConfirmCallback?.Invoke(nick);
+        Hide();
     }
+
+    protected override void OnShow()
+    {
+        m_InputField.value = "";
+        m_InputField.Focus();
+    }
+
+    protected override void OnHide() { }
 }

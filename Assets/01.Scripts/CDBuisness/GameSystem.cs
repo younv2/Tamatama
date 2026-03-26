@@ -23,8 +23,8 @@ public class GameSystem : MonoSingleton<GameSystem>
 
         // 상호 의존성이 있는 핵심 매니저들은 순차적으로 초기화
         await SoundManager.Instance.InitAsync();
-        await UIManager.Instance.InitAsync();
-        await UIManager_UIT.Instance.InitAsync(); // UI Toolkit 매니저 초기화 추가
+        await CD.Core.UGUI.UIManager.Instance.InitAsync();
+        await CD.Core.UIToolkit.UIManager.Instance.InitAsync(); // UI Toolkit 매니저 초기화 추가
         await SaveManager.Instance.InitAsync();
  // DataManager보다 먼저 초기화되어야 함
         await DataManager.Instance.InitAsync();

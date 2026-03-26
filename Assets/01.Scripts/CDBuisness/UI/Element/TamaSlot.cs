@@ -1,92 +1,56 @@
-using CD.Core;
-using CD.Core.UGUI;
-using System;
-using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
+using UnityEngine.UIElements;
+using CD.Core;
 
-public class TamaSlot : BaseSlot
+/// <summary>
+/// UI Toolkit용 타마 슬롯 컨트롤러. 
+/// </summary>
+public class TamaSlot
 {
-    [Header("[UI Components]")]
-    [SerializeField] private Image m_Background;
-    [SerializeField] private Image m_TamaIcon;
-    [SerializeField] private Image m_TamaEdge;
-    [SerializeField] private TextUI m_NameText; 
-    [SerializeField] private TextUI m_GradeText; // 종합 등급 표시용
+    private VisualElement m_Root;
+    private Label m_NameLabel;
+    private Label m_GradeLabel;
+    
+    private CharacterData m_Data;
 
-    private CharacterData m_CharacterData;
+    public VisualElement Root => m_Root;
+
+    public TamaSlot(VisualElement _root)
+    {
+        m_Root = _root.Q<VisualElement>(null, "tama-item"); // 템플릿의 실제 루트 찾기
+        m_NameLabel = m_Root.Q<Label>("label-name");
+        m_GradeLabel = m_Root.Q<Label>("label-grade");
+
+        m_Root.RegisterCallback<ClickEvent>(OnClick);
+    }
 
     public void SetData(CharacterData _data)
     {
-        m_CharacterData = _data;
-        SetClickEvent();
-        Init();
-    }
-
-    public override void OnInit()
-    {
-    }
-    public override void UpdateUI()
-    {
-        if (m_CharacterData == null)
-            return;
-
-        if (m_NameText != null)
-        {
-            m_NameText.text = $"Lv.{m_CharacterData.Level} {m_CharacterData.Name}";
-        }
-
-        if (m_GradeText != null)
-        {
-            m_GradeText.text = m_CharacterData.OverallGrade.ToString();
-            // 등급별 색상 지정 (간단 예시)
-            m_GradeText.color = GetGradeColor(m_CharacterData.OverallGrade);
-        }
+        m_Data = _data;
         
-        // TODO: 종족(RaceId)이나 BodyId에 맞는 아이콘(m_TamaIcon) 로드 로직 추가
-    }
-
-    private Color GetGradeColor(StatGrade _grade)
-    {
-        return _grade switch
-        {
-            StatGrade.SSS => new Color(1f, 0.8f, 0f), // 금색
-            StatGrade.SS => new Color(1f, 0.4f, 0f),  // 주황
-            StatGrade.S => new Color(0.8f, 0.2f, 1f), // 보라
-            StatGrade.A => new Color(1f, 0.2f, 0.2f), // 빨강
-            StatGrade.B => new Color(0.2f, 0.2f, 1f), // 파랑
-            _ => Color.white
-        };
-    }
-    private void SetClickEvent()
-    {
-        SetOnClickCallback(OnClick);
-        SetOnLongClickCallback(OnLongClick);
-    }
-
-    private void OnClick(BaseSlot _slot)
-    {
-        if (m_CharacterData == null) return;
+        m_NameLabel.text = $"Lv.{_data.Level} {_data.Name}";
+        m_GradeLabel.text = _data.OverallGrade.ToString();
         
-        var popup = UIManager.Instance.ShowPopup<TamaDetailPopup>(CanvasType.HUD_Overlay);
-        if (popup != null)
-        {
-            popup.SetData(m_CharacterData);
-        }
+        ApplyGradeStyle(_data.OverallGrade);
     }
 
-    private void OnLongClick(BaseSlot _slot)
+    private void ApplyGradeStyle(StatGrade _grade)
     {
-        if (m_CharacterData == null)
-            return;
+        m_Root.RemoveFromClassList("grade-sss");
+        m_Root.RemoveFromClassList("grade-ss");
+        m_Root.RemoveFromClassList("grade-s");
+        m_Root.RemoveFromClassList("grade-a");
+        m_Root.RemoveFromClassList("grade-b");
 
-        CDLogger.Log("타마 상세 속성 보여주기", CDLogType.UI);
+        string gradeClass = $"grade-{_grade.ToString().ToLower()}";
+        m_Root.AddToClassList(gradeClass);
     }
 
-    public void OnRelease()
+    private void OnClick(ClickEvent _evt)
     {
-        m_CharacterData = null;
-        ClearSlot();
+        if (m_Data == null) return;
+        
+        var popup = CD.Core.UIToolkit.UIManager.Instance.ShowPopupAsync<TamaDetailPopup>(CanvasType.HUD_Overlay);
+        // popup.SetData(m_Data);
     }
 }
-
