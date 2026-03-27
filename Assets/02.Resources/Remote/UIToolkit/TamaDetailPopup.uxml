@@ -1,47 +1,29 @@
-<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
-    <Style src="project://database/Assets/02.Resources/Remote/UIToolkit/ItemDetailPopup.uss" />
-    <Style src="project://database/Assets/02.Resources/Remote/UIToolkit/TamaDetailPopup.uss" />
-    <ui:VisualElement name="bg" class="inventory-popup-bg">
-        <ui:VisualElement name="container" class="item-detail-container" style="height: 850px;">
-            <ui:Button text="X" name="btn-close" style="position: absolute; top: 20px; right: 20px; width: 40px; height: 40px;" />
-            <ui:VisualElement class="detail-icon-bg" style="width: 150px; height: 150px;">
-                <ui:VisualElement name="img-tama" style="width: 120px; height: 120px;" />
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" xsi="http://www.w3.org/2001/XMLSchema-instance" engine="UnityEngine.UIElements" editor="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <ui:VisualElement name="bg" style="width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.7); align-items: center; justify-content: center;">
+        <ui:VisualElement name="popup-root" style="width: 1000px; height: 1500px; background-color: rgb(25, 35, 60); border-radius: 50px; padding: 50px; border-width: 5px; border-color: rgb(50, 80, 120);">
+            <ui:VisualElement name="header" style="align-items: center; margin-bottom: 40px;">
+                <ui:Label name="label-name" text="Lv.1 Tama Name" style="font-size: 56px; -unity-font-style: bold; color: white;" />
+                <ui:Label name="label-personality" text="BOLD" style="font-size: 32px; color: rgb(150, 200, 255); margin-top: 10px;" />
             </ui:VisualElement>
-            <ui:Label text="Lv.10 Tama Name" name="label-name" class="detail-name" />
-            <ui:Label text="당당한 리더" name="label-personality" class="personality-tag" />
-            
-            <ui:VisualElement name="stats-container" style="width: 100%; padding: 10px;">
-                <ui:VisualElement class="stat-row" name="stat-str">
-                    <ui:Label text="STR" class="stat-label" />
-                    <ui:VisualElement class="stat-bar-bg"><ui:VisualElement class="stat-bar-fill" /></ui:VisualElement>
-                    <ui:Label text="100" class="stat-value" />
-                </ui:VisualElement>
-                <ui:VisualElement class="stat-row" name="stat-agi">
-                    <ui:Label text="AGI" class="stat-label" />
-                    <ui:VisualElement class="stat-bar-bg"><ui:VisualElement class="stat-bar-fill" /></ui:VisualElement>
-                    <ui:Label text="100" class="stat-value" />
-                </ui:VisualElement>
-                <ui:VisualElement class="stat-row" name="stat-int">
-                    <ui:Label text="INT" class="stat-label" />
-                    <ui:VisualElement class="stat-bar-bg"><ui:VisualElement class="stat-bar-fill" /></ui:VisualElement>
-                    <ui:Label text="100" class="stat-value" />
-                </ui:VisualElement>
-                <ui:VisualElement class="stat-row" name="stat-luk">
-                    <ui:Label text="LUK" class="stat-label" />
-                    <ui:VisualElement class="stat-bar-bg"><ui:VisualElement class="stat-bar-fill" /></ui:VisualElement>
-                    <ui:Label text="100" class="stat-value" />
-                </ui:VisualElement>
-                <ui:VisualElement class="stat-row" name="stat-sta">
-                    <ui:Label text="STA" class="stat-label" />
-                    <ui:VisualElement class="stat-bar-bg"><ui:VisualElement class="stat-bar-fill" /></ui:VisualElement>
-                    <ui:Label text="100" class="stat-value" />
-                </ui:VisualElement>
-                <ui:VisualElement class="stat-row" name="stat-end">
-                    <ui:Label text="END" class="stat-label" />
-                    <ui:VisualElement class="stat-bar-bg"><ui:VisualElement class="stat-bar-fill" /></ui:VisualElement>
-                    <ui:Label text="100" class="stat-value" />
-                </ui:VisualElement>
+
+            <ui:VisualElement name="tama-preview" style="width: 100%; height: 500px; background-color: rgb(20, 30, 50); border-radius: 30px; margin-bottom: 40px; flex-direction: row; align-items: center; justify-content: center;">
+                <ui:VisualElement name="img-tama" style="width: 350px; height: 350px; background-color: white;" />
+                <!-- 레이더 차트 추가 (CD.Core.UIToolkit.StatRadar) -->
+                <CD.Core.UIToolkit.StatRadar name="stat-radar" style="width: 400px; height: 400px; margin-left: 20px;" />
             </ui:VisualElement>
+
+            <ui:ScrollView name="stat-container" style="flex-grow: 1;">
+                <ui:VisualElement name="stat-str" class="stat-row" style="flex-direction: row; align-items: center; margin-bottom: 20px;">
+                    <ui:Label text="STR" style="width: 120px; font-size: 28px; color: white;" />
+                    <ui:VisualElement class="stat-bar-bg" style="flex-grow: 1; height: 30px; background-color: rgb(20, 30, 50); border-radius: 15px; overflow: hidden; margin: 0 20px;">
+                        <ui:VisualElement class="stat-bar-fill" style="width: 50%; height: 100%; background-color: rgb(255, 100, 100);" />
+                    </ui:VisualElement>
+                    <ui:Label name="stat-value" text="100" class="stat-value" style="width: 80px; font-size: 28px; color: white; -unity-text-align: middle-right;" />
+                </ui:VisualElement>
+                <!-- 다른 스탯들도 동일 구조 (코드에서 복제하거나 수동 추가) -->
+            </ui:ScrollView>
+
+            <ui:Button name="btn-close" text="BACK" style="width: 100%; height: 120px; background-color: rgb(50, 80, 120); color: white; font-size: 40px; -unity-font-style: bold; border-radius: 25px; margin-top: 30px;" />
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

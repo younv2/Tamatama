@@ -8,6 +8,7 @@ public class TamaDetailPopup : BasePopup
 {
     private Label m_NameLabel;
     private Label m_PersonalityLabel;
+    private StatRadar m_StatRadar;
     private CharacterData m_Data;
 
     protected override void Awake()
@@ -15,6 +16,7 @@ public class TamaDetailPopup : BasePopup
         base.Awake();
         m_NameLabel = m_Root.Q<Label>("label-name");
         m_PersonalityLabel = m_Root.Q<Label>("label-personality");
+        m_StatRadar = m_Root.Q<StatRadar>("stat-radar");
     }
 
     public void SetData(CharacterData _data)
@@ -23,6 +25,20 @@ public class TamaDetailPopup : BasePopup
         
         m_NameLabel.text = $"Lv.{_data.Level} {_data.Name}";
         m_PersonalityLabel.text = _data.Tendency.GetPersonalityType().GetKoreanName();
+
+        // 레이더 차트 업데이트 (0~200 범위를 0~1로 정규화)
+        float[] normalizedStats = new float[6];
+        normalizedStats[0] = Mathf.Clamp01(_data.Stats[StatType.STR].Value / 200f);
+        normalizedStats[1] = Mathf.Clamp01(_data.Stats[StatType.AGI].Value / 200f);
+        normalizedStats[2] = Mathf.Clamp01(_data.Stats[StatType.INT].Value / 200f);
+        normalizedStats[3] = Mathf.Clamp01(_data.Stats[StatType.LUK].Value / 200f);
+        normalizedStats[4] = Mathf.Clamp01(_data.Stats[StatType.STA].Value / 200f);
+        normalizedStats[5] = Mathf.Clamp01(_data.Stats[StatType.END].Value / 200f);
+        
+        if (m_StatRadar != null)
+        {
+            m_StatRadar.SetStats(normalizedStats);
+        }
 
         // 스탯 바 업데이트
         UpdateStat("stat-str", _data.Stats[StatType.STR]);

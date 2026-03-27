@@ -1,10 +1,10 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
-    <ui:VisualElement class="hatch-slot">
-        <ui:Label text="Empty" name="label-state" style="color: grey;" />
-        <ui:VisualElement name="img-egg" style="width: 60px; height: 60px;" />
-        <ui:VisualElement name="progress-bg" class="progress-bar-bg">
-            <ui:VisualElement name="progress-fill" class="progress-bar-fill" />
+    <ui:VisualElement class="hatch-slot" style="width: 180px; height: 180px; background-color: rgb(40, 60, 100); border-radius: 30px; align-items: center; justify-content: center; border-width: 4px; border-color: rgb(70, 100, 150); padding: 10px;">
+        <ui:Label text="Empty" name="label-state" style="color: rgb(150, 200, 255); font-size: 24px; -unity-font-style: bold; margin-bottom: 10px;" />
+        <ui:VisualElement name="img-egg" style="width: 80px; height: 80px; background-color: rgba(255, 255, 255, 0.1); border-radius: 10px;" />
+        <ui:VisualElement name="progress-bg" style="width: 140px; height: 15px; background-color: rgb(20, 30, 50); border-radius: 7px; overflow: hidden; margin-top: 15px;">
+            <ui:VisualElement name="progress-fill" style="width: 50%; height: 100%; background-color: rgb(100, 255, 150);" />
         </ui:VisualElement>
-        <ui:Label text="00:00" name="label-time" style="font-size: 14px; color: white;" />
+        <ui:Label text="00:00" name="label-time" style="font-size: 20px; color: white; margin-top: 5px;" />
     </ui:VisualElement>
 </ui:UXML>

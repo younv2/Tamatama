@@ -11,12 +11,13 @@ namespace CD.Core.UGUI
     {
         m_RectTransform = (RectTransform)transform;
 
-        SafeAreaManager.Instance.Register(this);
+        CD.Core.SafeAreaManager.Instance.Register(this);
     }
 
     private void OnDestroy()
     {
-        SafeAreaManager.Instance.UnRegister(this);
+        if (CD.Core.SafeAreaManager.Instance != null)
+            CD.Core.SafeAreaManager.Instance.UnRegister(this);
     }
 
     public void Run(Vector2 _minAnchor, Vector2 _maxAnchor)

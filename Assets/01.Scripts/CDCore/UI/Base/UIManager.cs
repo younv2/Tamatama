@@ -51,7 +51,7 @@ namespace CD.Core.UGUI
 
             IsInit = true;
             CameraManager.Instance.InitAsync();
-            SafeAreaManager.Instance.InitAsync();
+            CD.Core.SafeAreaManager.Instance.InitAsync();
 
             return UniTask.CompletedTask;
         }

@@ -1,10 +1,9 @@
-<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
-    <Style src="project://database/Assets/02.Resources/Remote/UIToolkit/GlobalNavigationBar.uss?fileID=7433441132597879392&amp;guid=f6230ab31692691429f0ab7bfe8a6161&amp;type=3#GlobalNavigationBar"/>
-    <ui:VisualElement name="gnb-root" class="gnb-container" style="padding-right: 0; padding-left: 0; -unity-font-definition: url(&quot;project://database/Assets/02.Resources/BuiltIn/Fonts/Maplestory%20OTF%20Bold.otf?fileID=12800000&amp;guid=f1ffa1492f8fa4742af2898ddcabd8d7&amp;type=3#Maplestory OTF Bold&quot;); font-size: 10px;">
-        <ui:Button text="건설" name="tab-building" class="gnb-tab" style="-unity-font-definition: url(&quot;project://database/Assets/02.Resources/BuiltIn/Fonts/Maplestory%20OTF%20Bold.otf?fileID=12800000&amp;guid=f1ffa1492f8fa4742af2898ddcabd8d7&amp;type=3#Maplestory OTF Bold&quot;); font-size: 15px;"/>
-        <ui:Button text="타마" name="tab-tama" class="gnb-tab" style="font-size: 15px;"/>
-        <ui:Button text="부화장" name="tab-hatch" class="gnb-tab" style="font-size: 15px;"/>
-        <ui:Button text="상점" name="tab-shop" class="gnb-tab" style="font-size: 15px;"/>
-        <ui:Button text="가방" name="tab-inventory" class="gnb-tab" style="font-size: 15px;"/>
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" xsi="http://www.w3.org/2001/XMLSchema-instance" engine="UnityEngine.UIElements" editor="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
+    <ui:VisualElement name="gnb-root" style="width: 100%; height: 200px; background-color: rgb(25, 35, 60); border-top-width: 5px; border-top-color: rgb(70, 100, 150); flex-direction: row; justify-content: space-around; align-items: center; padding-bottom: 20px;">
+        <ui:Button name="tab-building" class="tab-button" text="Build" style="width: 18%; height: 140px; background-color: rgba(255, 255, 255, 0.1); border-radius: 20px; color: white; font-size: 28px; -unity-font-style: bold;" />
+        <ui:Button name="tab-tama" class="tab-button" text="Tama" style="width: 18%; height: 140px; background-color: rgba(255, 255, 255, 0.1); border-radius: 20px; color: white; font-size: 28px; -unity-font-style: bold;" />
+        <ui:Button name="tab-hatch" class="tab-button" text="Hatch" style="width: 18%; height: 140px; background-color: rgba(255, 255, 255, 0.1); border-radius: 20px; color: white; font-size: 28px; -unity-font-style: bold;" />
+        <ui:Button name="tab-shop" class="tab-button" text="Shop" style="width: 18%; height: 140px; background-color: rgba(255, 255, 255, 0.1); border-radius: 20px; color: white; font-size: 28px; -unity-font-style: bold;" />
+        <ui:Button name="tab-inventory" class="tab-button" text="Bag" style="width: 18%; height: 140px; background-color: rgba(255, 255, 255, 0.1); border-radius: 20px; color: white; font-size: 28px; -unity-font-style: bold;" />
     </ui:VisualElement>
 </ui:UXML>
