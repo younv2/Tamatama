@@ -1,45 +1,63 @@
-using UnityEngine;
-using UnityEngine.UIElements;
 using CD.Core;
+using CD.Core.UGUI;
+using System;
+using TMPro;
+using UnityEngine;
+using UnityEngine.UI;
 
-/// <summary>
-/// UI Toolkit용 아이템 슬롯 컨트롤러. 
-/// UXML 인스턴스를 받아 내부 요소를 제어합니다.
-/// </summary>
-public class ItemSlot
+public class ItemSlot : BaseSlot
 {
-    private VisualElement m_Root;
-    private VisualElement m_Icon;
-    private Label m_CountLabel;
-    
-    private BaseInventoryItemData m_Data;
+    [Header("[UI Components]")]
+    [SerializeField] private Image m_Background;
+    [SerializeField] private Image m_ItemIcon;
+    [SerializeField] private Image m_ItemEdge;
+    [SerializeField] private TextUI m_CountText;
 
-    public VisualElement Root => m_Root;
+    private BaseInventoryItemData m_ItemData;
 
-    public ItemSlot(VisualElement _root)
+    public void SetItem(BaseInventoryItemData _item)
     {
-        m_Root = _root;
-        m_Icon = m_Root.Q<VisualElement>("img-icon");
-        m_CountLabel = m_Root.Q<Label>("label-count");
-
-        // 클릭 이벤트 연결
-        m_Root.RegisterCallback<ClickEvent>(OnClick);
+        m_ItemData = _item;
+        SetClickEvent();
+        Init();
     }
 
-    public void SetData(BaseInventoryItemData _data)
+    public override void OnInit()
     {
-        m_Data = _data;
-        m_CountLabel.text = _data.Count > 1 ? _data.Count.ToString() : "";
-        
-        // 아이콘 로드 로직 등 추가 가능
+    }
+    public override void UpdateUI()
+    {
+        if (m_ItemData == null)
+            return;
+
+        m_CountText.text = m_ItemData.Count > 1 ? m_ItemData.Count.ToString() : string.Empty;
+
+    }
+    private void SetClickEvent()
+    {
+        SetOnClickCallback(OnClick);
+        SetOnLongClickCallback(OnLongClick);
     }
 
-    private void OnClick(ClickEvent _evt)
+    private void OnClick(BaseSlot _slot)
     {
-        if (m_Data == null) return;
-        
-        // 상세 팝업 열기 로직
-        var detailPopup = CD.Core.UIToolkit.UIManager.Instance.ShowPopupAsync<ItemDetailPopup>(CanvasType.HUD_Overlay);
-        // detailPopup.SetItemData(m_Data); 
+        var popup = UIManager.Instance.ShowPopup<ItemDetailPopup>(CanvasType.HUD_Overlay);
+
+        popup.SetItemData(m_ItemData);
+    }
+
+    private void OnLongClick(BaseSlot _slot)
+    {
+        if (m_ItemData == null)
+            return;
+
+        CDLogger.Log("아이템 상세 속성 보여주기", CDLogType.UI);
+    }
+
+    public void OnRelease()
+    {
+        m_ItemData = null;
+        ClearSlot();
     }
 }
+

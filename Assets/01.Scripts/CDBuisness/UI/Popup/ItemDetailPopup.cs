@@ -1,63 +1,42 @@
-using UnityEngine;
-using UnityEngine.UIElements;
 using CD.Core;
-using CD.Core.UIToolkit;
+using CD.Core.UGUI;
+using UnityEngine;
 
 public class ItemDetailPopup : BasePopup
 {
-    private Label m_NameLabel;
-    private Label m_GradeLabel;
-    private Label m_DescLabel;
-    private Button m_UseBtn;
-    
-    private BaseInventoryItemData m_Data;
+    [SerializeField] private ItemSlot m_ItemSlot;
 
-    protected override void Awake()
+    [SerializeField] private TextUI m_ItemName;
+
+    [SerializeField] private CDButton m_UseBtn;
+
+    private BaseInventoryItemData m_ItemData;
+
+    public override void OnPopupInit()
     {
-        base.Awake();
-        m_NameLabel = m_Root.Q<Label>("label-name");
-        m_GradeLabel = m_Root.Q<Label>("label-grade");
-        m_DescLabel = m_Root.Q<Label>("label-desc");
-        m_UseBtn = m_Root.Q<Button>("btn-use");
-
-        m_UseBtn.clicked += OnClickUse;
+        m_ItemSlot.SetOnClickCallback(null);
+        m_ItemSlot.SetOnLongClickCallback(null);
+        m_UseBtn.SetOnClickCallback(OnClickUseBtn);
     }
 
-    public void SetItemData(BaseInventoryItemData _data)
+    public void SetItemData(BaseInventoryItemData _itemData)
     {
-        m_Data = _data;
-        var meta = ItemMetaDataUtil.GetItemMetaData(_data.Id);
-        
-        if (meta != null)
-        {
-            m_NameLabel.text = meta.Id; // 실제 이름 데이터가 있다면 교체
-            m_GradeLabel.text = meta.Grade.ToString();
-            m_DescLabel.text = $"보유 수량: {_data.Count}\n아이템 설명을 여기에 표시합니다.";
-            
-            // 사용 가능 여부에 따른 버튼 활성화
-            m_UseBtn.SetEnabled(meta.Type != ItemType.Goods);
-        }
+        m_ItemData = _itemData;
+        UpdateUI();
     }
 
-    private void OnClickUse()
+    public override void UpdateUI()
     {
-        if (m_Data == null) return;
+        if (m_ItemData == null)
+            return;
 
-        var meta = ItemMetaDataUtil.GetItemMetaData(m_Data.Id);
-        if (meta == null) return;
-
-        switch (meta.Type)
-        {
-            case ItemType.Egg:
-                if (HatchSystem.Instance.StartHatch(m_Data.Id)) Hide();
-                break;
-            case ItemType.Build:
-                PlacementManager.Instance.StartPlacement(meta.TargetId, Vector2Int.one); // 사이즈 보정 필요
-                Hide();
-                break;
-        }
+        m_ItemSlot.SetItem(m_ItemData);
+        m_ItemName.text = LocalizingManager.Instance.GetText("ItemName", m_ItemData.Id);
     }
+    public void OnClickUseBtn(CDButton _btn)
+    {
+        PlayerInventoryUtil.UseItem(m_ItemData);
 
-    protected override void OnShow() { }
-    protected override void OnHide() { }
+        OnClose();
+    }
 }

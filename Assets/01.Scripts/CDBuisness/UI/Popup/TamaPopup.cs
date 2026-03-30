@@ -1,37 +1,32 @@
-using UnityEngine;
-using UnityEngine.UIElements;
-using System.Collections.Generic;
+// [2026-03-15] AI로 작성됨
 using CD.Core;
-using CD.Core.UIToolkit;
-using Cysharp.Threading.Tasks;
+using CD.Core.UGUI;
+using UnityEngine;
 
 public class TamaPopup : BasePopup
 {
-    [SerializeField] private VisualTreeAsset m_ItemTemplate;
+    [SerializeField] private TamaSlot m_TamaSlotPrefab;
+    [SerializeField] private Transform m_TamaSlotContainer;
 
-    private ScrollView m_ScrollView;
-    private Button m_CloseBtn;
+    private SimpleObjectPool<TamaSlot> m_TamaSlotPool = new();
 
-    protected override void Awake()
+    public override void OnPopupInit()
     {
-        base.Awake();
-        
-        m_ScrollView = m_Root.Q<ScrollView>("scroll-view");
-        m_CloseBtn = m_Root.Q<Button>("btn-close");
+        m_TamaSlotPool.Init(m_TamaSlotPrefab, m_TamaSlotContainer);
 
-        if (m_CloseBtn != null) m_CloseBtn.clicked += OnClose;
+        m_TamaSlotPrefab.gameObject.SetActive(false);
     }
 
-    protected override void OnShow()
+    public override void Show()
     {
-        RefreshListAsync().Forget();
+        base.Show();
+        // 팝업이 열릴 때마다 목록 갱신
+        UpdateUI();
     }
 
-    private async UniTaskVoid RefreshListAsync()
+    public override void UpdateUI()
     {
-        await UniTask.WaitUntil(() => DataManager.Instance != null && DataManager.Instance.IsInit);
-
-        m_ScrollView.Clear();
+        m_TamaSlotPool.ReleaseAll();
 
         var characters = DataManager.Instance.PlayerData.Characters;
         
@@ -43,54 +38,20 @@ public class TamaPopup : BasePopup
 
         foreach (var charData in characters)
         {
-            var itemAsset = m_ItemTemplate.Instantiate();
-            // TemplateContainer에서 실제 스타일이 적용된 자식(.tama-item)을 가져옴
-            var root = itemAsset.Q<VisualElement>(null, "tama-item"); 
-
-            // 데이터 바인딩
-            root.Q<Label>("label-name").text = $"Lv.{charData.Level} {charData.Name}";
-            root.Q<Label>("label-grade").text = charData.OverallGrade.ToString();
-            
-            // 등급별 스타일 클래스 추가
-            ApplyGradeStyle(root, charData.OverallGrade);
-
-            // 클릭 이벤트 (상세 팝업 열기)
-            root.RegisterCallback<ClickEvent>(evt => OnClickTama(charData));
-
-            m_ScrollView.Add(root);
+            var slot = m_TamaSlotPool.Get();
+            slot.SetData(charData);
+            slot.Show();
         }
-        
-        CDLogger.Log($"TamaPopup 리스트 갱신 완료: {characters.Count}개", CDLogType.UI);
     }
-
-    private void ApplyGradeStyle(VisualElement _root, StatGrade _grade)
-    {
-        _root.RemoveFromClassList("grade-sss");
-        _root.RemoveFromClassList("grade-ss");
-        _root.RemoveFromClassList("grade-s");
-        _root.RemoveFromClassList("grade-a");
-        _root.RemoveFromClassList("grade-b");
-
-        string gradeClass = $"grade-{_grade.ToString().ToLower()}";
-        _root.AddToClassList(gradeClass);
-    }
-
-    private void OnClickTama(CharacterData _data)
-    {
-        // UI Toolkit 상세 팝업 호출 및 데이터 전달
-        CD.Core.UIToolkit.UIManager.Instance.ShowPopupAsync<TamaDetailPopup>().ContinueWith(popup => 
-        {
-            if (popup != null)
-            {
-                popup.SetData(_data);
-            }
-        }).Forget();
-    }
-
-    protected override void OnHide() { }
-
+    
     public override void OnClose()
     {
-        UIManager.Instance.ClosePopup(this);
+        base.OnClose();
+    }
+
+    public override void Hide()
+    {
+        m_TamaSlotPool.ReleaseAll();
+        base.Hide();
     }
 }

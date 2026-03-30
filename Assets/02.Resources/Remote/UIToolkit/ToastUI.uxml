@@ -1,8 +1,0 @@
-<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
-    <Style src="project://database/Assets/02.Resources/Remote/UIToolkit/ToastUI.uss" />
-    <ui:VisualElement class="toast-container">
-        <ui:VisualElement name="toast-box" class="toast-box">
-            <ui:Label text="Notification Message" name="toast-text" class="toast-text" />
-        </ui:VisualElement>
-    </ui:VisualElement>
-</ui:UXML>

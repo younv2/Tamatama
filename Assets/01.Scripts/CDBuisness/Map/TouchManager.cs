@@ -1,7 +1,6 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 using CD.Core;
-using Cysharp.Threading.Tasks;
 
 public enum GameInputMode
 {
@@ -58,21 +57,7 @@ public class TouchManager : MonoSingleton<TouchManager>
         {
             // 타마 클릭이나 맵 상호작용 체크
             Vector3 worldPos = GetMouseWorldPos();
-            Vector2Int cellPos = GridManager.Instance.WorldToCell(worldPos);
-            
-            var entity = GridManager.Instance.GetEntityAt(cellPos);
-            if (entity is BuildingObject building)
-            {
-                CDLogger.Log($"건물 클릭됨: {building.EntityId}", CDLogType.Gameplay);
-                CD.Core.UIToolkit.UIManager.Instance.ShowPopupAsync<BuildingDetailPopup>().ContinueWith(popup =>
-                {
-                    popup?.SetData(building);
-                });
-            }
-            else
-            {
-                CDLogger.Log($"맵 터치됨: {worldPos} (Cell: {cellPos})", CDLogType.Gameplay);
-            }
+            CDLogger.Log($"맵 터치됨: {worldPos}", CDLogType.Gameplay);
         }
     }
 

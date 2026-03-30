@@ -1,68 +1,154 @@
-using UnityEngine;
-using UnityEngine.UIElements;
 using CD.Core;
-using CD.Core.UIToolkit;
+using CD.Core.UGUI;
+using Cysharp.Threading.Tasks;
+using System;
+using System.Threading;
+using UnityEngine;
 
 public class HatchDetailPopup : BasePopup
 {
-    private Label m_StateLabel;
-    private Label m_TimeLabel;
-    private VisualElement m_ProgressFill;
-    private Button m_ClaimBtn;
+    [SerializeField] private ItemSlot m_ItemSlot;
 
-    private HatchEggData m_Data;
-    private int m_NestIdx;
-    private int m_EggIdx;
+    [SerializeField] private TextUI m_ItemName;
+    [SerializeField] private TextUI m_TimeText; // 추가된 시간 텍스트
+    [SerializeField] private GaugeBar m_TimeBar;
 
-    protected override void Awake()
+    [SerializeField] private CDButton m_HatchingBtn;
+    [SerializeField] private CDButton m_InstantBtn;
+    [SerializeField] private CDButton m_AdBtn;
+
+    private BaseInventoryItemData m_ItemData;
+    private HatchEggData m_HatchEggData;
+
+    private CancellationTokenSource m_LoopCts;
+    private int m_LastSecond = -1;
+
+    public override void OnPopupInit()
     {
-        base.Awake();
-        m_StateLabel = m_Root.Q<Label>("label-state");
-        m_TimeLabel = m_Root.Q<Label>("label-time");
-        m_ProgressFill = m_Root.Q<VisualElement>("progress-fill");
-        m_ClaimBtn = m_Root.Q<Button>("btn-claim");
+        if (m_ItemSlot != null)
+        {
+            m_ItemSlot.SetOnClickCallback(null);
+            m_ItemSlot.SetOnLongClickCallback(null);
+        }
 
-        m_ClaimBtn.clicked += OnClickClaim;
-        
-        // 매 초마다 갱신 타이머 시작
-        m_Root.schedule.Execute(UpdateUI).Every(1000);
+        if (m_HatchingBtn != null) m_HatchingBtn.SetOnClickCallback(OnClickHatchingBtn);
+        if (m_InstantBtn != null) m_InstantBtn.SetOnClickCallback(OnClickInstantBtn);
+        if (m_AdBtn != null) m_AdBtn.SetOnClickCallback(OnClickAdBtn);
     }
 
-    public void SetData(int _nestIdx, int _eggIdx)
+    public void SetHatchData(int _nestIdx, int _eggIdx)
     {
-        m_NestIdx = _nestIdx;
-        m_EggIdx = _eggIdx;
-        m_Data = DataManager.Instance.PlayerData.HatchData.Nests[_nestIdx].Eggs[_eggIdx];
+        m_HatchEggData = DataManager.Instance.PlayerData.HatchData.Nests[_nestIdx].Eggs[_eggIdx];
+        
+        m_ItemData = null;
+        if (!string.IsNullOrEmpty(m_HatchEggData.ItemId))
+        {
+            m_ItemData = PlayerInventoryUtil.GetItemDataById(m_HatchEggData.ItemId);
+        }
+        
         UpdateUI();
+
+        // 부화 중일 때만 루프 시작
+        if (m_HatchEggData.State == HatchState.Hatching)
+        {
+            StartUpdateLoop().Forget();
+        }
     }
 
     public override void UpdateUI()
     {
-        if (m_Data == null) return;
+        if (m_ItemData == null)
+            return;
 
-        m_StateLabel.text = m_Data.State.ToString();
-        m_ClaimBtn.SetEnabled(m_Data.State == HatchState.EndHatch);
-
-        if (m_Data.State == HatchState.Hatching)
-        {
-            var remain = m_Data.EndTime - TimeManager.Instance.GetRealTime();
-            m_TimeLabel.text = $"{(int)remain.TotalMinutes:D2}:{(int)remain.Seconds:D2}";
-            
-            float ratio = 1f - (float)(remain.TotalSeconds / m_Data.TotalHatchTime);
-            m_ProgressFill.style.width = Length.Percent(Mathf.Clamp(ratio * 100f, 0, 100));
-        }
-        else if (m_Data.State == HatchState.EndHatch)
-        {
-            m_TimeLabel.text = "부화 완료!";
-            m_ProgressFill.style.width = Length.Percent(100);
-        }
+        m_ItemSlot.SetItem(m_ItemData);
+        m_ItemName.text = LocalizingManager.Instance.GetText("ItemName", m_ItemData.Id);
+        
+        RefreshTimeUI();
     }
 
-    private void OnClickClaim()
+    private async UniTaskVoid StartUpdateLoop()
     {
-        HatchSystem.Instance.ClaimHatchResult(m_NestIdx, m_EggIdx);
-        Hide();
+        m_LoopCts?.Cancel();
+        m_LoopCts?.Dispose();
+        m_LoopCts = new CancellationTokenSource();
+
+        while (m_HatchEggData != null && m_HatchEggData.State == HatchState.Hatching)
+        {
+            RefreshTimeUI();
+                
+            // 0.1초 대기 (게이지는 부드럽게, 연산은 적게)
+            await UniTask.Delay(100, cancellationToken: m_LoopCts.Token);
+        }
     }
 
-    protected override void OnHide() { }
+    private void RefreshTimeUI()
+    {
+        if (m_HatchEggData == null) return;
+
+        double total = GetTotalTime();
+        double left = GetLeftTime();
+        int currentSecond = (int)left;
+
+        // 게이지 업데이트 (0~1)
+        float ratio = total > 0 ? (float)Mathf.Clamp01(1f - (float)(left / total)) : 1f;
+        m_TimeBar.SetGaugeBar(ratio);
+
+        // 텍스트 업데이트 (1초 단위로 바뀔 때만 갱신하여 GC 최적화)
+        if (m_TimeText != null && m_LastSecond != currentSecond)
+        {
+            m_LastSecond = currentSecond;
+            m_TimeText.text = left > 0 ? GetTimeText(left) : "00:00:00";
+        }
+
+        // 부화 완료 시 처리
+        if (left <= 0 && m_HatchEggData.State == HatchState.Hatching)
+        {
+            m_HatchEggData.State = HatchState.EndHatch;
+            OnClose(); 
+        }
+    }
+
+    public override void Hide()
+    {
+        m_LoopCts?.Cancel();
+        m_LoopCts?.Dispose();
+        m_LoopCts = null;
+        base.Hide();
+    }
+
+    private string GetTimeText(double _seconds)
+    {
+        TimeSpan span = TimeSpan.FromSeconds(_seconds);
+        return string.Format("{0:D2}:{1:D2}:{2:D2}", span.Hours, span.Minutes, span.Seconds);
+    }
+
+    private double GetTotalTime()
+    {
+        if (m_HatchEggData == null) return 0;
+        return (m_HatchEggData.EndTime - m_HatchEggData.StartTime).TotalSeconds;
+    }
+
+    private double GetLeftTime()
+    {
+        if (m_HatchEggData == null) return 0;
+        return (m_HatchEggData.EndTime - TimeManager.Instance.GetRealTime()).TotalSeconds;
+    }
+    public void OnClickHatchingBtn(CDButton _btn)
+    {
+        CDLogger.Log("부화시키자!");
+
+        OnClose();
+    }
+    public void OnClickInstantBtn(CDButton _btn)
+    {
+        CDLogger.Log("재화 깎고 즉시 부화시키자!");
+
+        OnClose();
+    }
+    public void OnClickAdBtn(CDButton _btn)
+    {
+        CDLogger.Log("광고 보여주고 반절 단축시켜주자!(1회만)");
+
+        OnClose();
+    }
 }

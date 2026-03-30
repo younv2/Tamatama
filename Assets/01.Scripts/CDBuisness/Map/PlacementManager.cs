@@ -1,7 +1,6 @@
 using UnityEngine;
 using CD.Core;
-using CD.Core.UIToolkit;
-using Cysharp.Threading.Tasks;
+using CD.Core.UGUI;
 
 /// <summary>
 /// 건물을 그리드에 배치하는 논리 로직을 담당하는 순수 클래스 싱글톤
@@ -35,8 +34,8 @@ public class PlacementManager : Singleton<PlacementManager>
         TouchManager.Instance.SetInputMode(GameInputMode.Placement);
 
         // UI 처리: GNB 숨기고 PlacementUI 표시
-        CD.Core.UIToolkit.UIManager.Instance.HideUI<GlobalNavigationBar>();
-        CD.Core.UIToolkit.UIManager.Instance.ShowUIAsync<PlacementUI>(CanvasType.HUD).Forget();
+        UIManager.Instance.HideUI<GlobalNavigationBar>();
+        UIManager.Instance.ShowUI<PlacementUI>(CanvasType.HUD);
         
         CDLogger.Log($"배치 모드 시작: {_buildingId}", CDLogType.Gameplay);
     }
@@ -58,7 +57,7 @@ public class PlacementManager : Singleton<PlacementManager>
         m_CurrentPreview.SetPreviewMode(!canPlace);
 
         // PlacementUI의 확인 버튼 활성화 여부 갱신
-        var ui = CD.Core.UIToolkit.UIManager.Instance.GetUI<PlacementUI>();
+        var ui = UIManager.Instance.GetUI<PlacementUI>();
         if (ui != null)
         {
             ui.SetConfirmButtonInteractable(canPlace);
@@ -104,8 +103,8 @@ public class PlacementManager : Singleton<PlacementManager>
         TouchManager.Instance.SetInputMode(GameInputMode.Normal);
 
         // UI 처리: PlacementUI 숨기고 GNB 다시 표시
-        CD.Core.UIToolkit.UIManager.Instance.HideUI<PlacementUI>();
-        CD.Core.UIToolkit.UIManager.Instance.ShowUIAsync<GlobalNavigationBar>(CanvasType.HUD).Forget();
+        UIManager.Instance.HideUI<PlacementUI>();
+        UIManager.Instance.ShowUI<GlobalNavigationBar>(CanvasType.HUD);
     }
 
     private Sprite CreatePlaceholderSprite()

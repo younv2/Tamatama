@@ -1,56 +1,119 @@
-using UnityEngine;
-using UnityEngine.UIElements;
-using System;
 using CD.Core;
-using CD.Core.UIToolkit;
+using CD.Core.UGUI;
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UI;
 
 public class TamaDetailPopup : BasePopup
 {
-    private Label m_NameLabel;
-    private Label m_PersonalityLabel;
-    private CharacterData m_Data;
+    [Header("[Character Info]")]
+    [SerializeField] private TextUI m_NameText;
+    [SerializeField] private TextUI m_OverallGradeText; // 종합 등급 표시용
+    [SerializeField] private TextUI m_TCodeText; // T-Code 표시용 (BSHO 등)
+    [SerializeField] private TextUI m_LevelText;
+    [SerializeField] private TextUI m_RaceText;
+    [SerializeField] private TextUI m_AptitudeText;
 
-    protected override void Awake()
+    [Header("[Stats]")]
+    [SerializeField] private RadarChart m_StatChart;
+
+    [Header("[Skills]")]
+    [SerializeField] private SkillSlot m_SkillSlotPrefab;
+    [SerializeField] private Transform m_SkillContainer;
+    
+    private CharacterData m_Data;
+    private List<SkillSlot> m_SkillSlots = new();
+
+    public override void OnPopupInit()
     {
-        base.Awake();
-        m_NameLabel = m_Root.Q<Label>("label-name");
-        m_PersonalityLabel = m_Root.Q<Label>("label-personality");
     }
 
     public void SetData(CharacterData _data)
     {
         m_Data = _data;
-        
-        m_NameLabel.text = $"Lv.{_data.Level} {_data.Name}";
-        m_PersonalityLabel.text = _data.Tendency.GetPersonalityType().GetKoreanName();
-
-        // 스탯 바 업데이트
-        UpdateStat("stat-str", _data.Stats[StatType.STR]);
-        UpdateStat("stat-agi", _data.Stats[StatType.AGI]);
-        UpdateStat("stat-int", _data.Stats[StatType.INT]);
-        UpdateStat("stat-luk", _data.Stats[StatType.LUK]);
-        UpdateStat("stat-sta", _data.Stats[StatType.STA]);
-        UpdateStat("stat-end", _data.Stats[StatType.END]);
+        UpdateUI();
     }
 
-    private void UpdateStat(string _rowName, Stat _stat)
+    public override void UpdateUI()
     {
-        var row = m_Root.Q<VisualElement>(_rowName);
-        if (row == null) return;
+        if (m_Data == null) return;
 
-        var fill = row.Q<VisualElement>(null, "stat-bar-fill");
-        var label = row.Q<Label>(null, "stat-value");
+        // 기본 정보
+        m_NameText.text = m_Data.Name;
+        m_LevelText.text = $"Lv.{m_Data.Level}";
+        m_RaceText.text = m_Data.RaceType.ToString();
+        m_AptitudeText.text = $"적성: {m_Data.Aptitude.ToString()}";
 
-        if (label != null) label.text = Mathf.RoundToInt(_stat.Value).ToString();
-        
-        // 게이지 비율 (최댓값 200 가정)
-        if (fill != null)
+        if (m_OverallGradeText != null)
         {
-            float ratio = Mathf.Clamp01(_stat.Value / 200f);
-            fill.style.width = Length.Percent(ratio * 100f);
+            m_OverallGradeText.text = m_Data.OverallGrade.ToString();
+        }
+
+        // 성격 코드(T-Code) 표시
+        if (m_TCodeText != null)
+        {
+            m_TCodeText.text = $"[ {m_Data.Tendency.GetPersonalityType().ToString()} ]";
+        }
+        UpdateStatChart();
+
+        // 스킬 정보 업데이트
+        //UpdateSkillUI();
+    }
+    private void UpdateStatChart()
+    {
+        m_StatChart.UpdateGridLevels((int)StatGrade.MaxGrade);
+
+        Array statType = Enum.GetValues(typeof(StatType));
+        float[] stats = new float[statType.Length];
+        string[] statsName = new string[statType.Length];
+        int i = 0;
+        foreach(StatType type in statType)
+        {
+            statsName[i] = type.ToString();
+            stats[i++] = (int)(m_Data.Stats[type].Grade+1)/ (float)StatGrade.MaxGrade;
+        }
+        m_StatChart.UpdateElements(stats, statsName);
+    }
+    private void UpdateSkillUI()
+    {
+        if (m_SkillSlotPrefab == null || m_SkillContainer == null) return;
+
+        // 기존 슬롯 숨기기
+        foreach (var slot in m_SkillSlots)
+        {
+            slot.gameObject.SetActive(false);
+        }
+
+        // 스킬 리스트 합치기
+        List<string> allSkills = new();
+        allSkills.AddRange(m_Data.FixedSkills);
+        allSkills.AddRange(m_Data.RandomSkills);
+        allSkills.AddRange(m_Data.ElectiveSkills);
+
+        for (int i = 0; i < allSkills.Count; i++)
+        {
+            if (i >= m_SkillSlots.Count)
+            {
+                var newSlot = Instantiate(m_SkillSlotPrefab, m_SkillContainer);
+                m_SkillSlots.Add(newSlot);
+            }
+
+            m_SkillSlots[i].gameObject.SetActive(true);
+            m_SkillSlots[i].SetData(allSkills[i]);
         }
     }
 
-    protected override void OnShow() { }
-    protected override void OnHide() { }
+    private void UpdateStatUI(Stat _stat, TextUI _gradeTxt, TextUI _valueTxt)
+    {
+        if (_stat == null || _gradeTxt == null || _valueTxt == null) return;
+
+        _gradeTxt.text = _stat.Grade.ToString();
+        _valueTxt.text = _stat.Value.ToString("F1");
+    }
+
+    public override void OnClose()
+    {
+        base.OnClose();
+    }
 }
