@@ -12,7 +12,7 @@
 using TMPro;
 using UnityEngine;
 
-namespace CD.Core.UGUI
+namespace CD.Core
 {
     // 캔버스(UI)에서 쓸 때는 이거 붙이면 됨
     public class TextUI : TextMeshProUGUI

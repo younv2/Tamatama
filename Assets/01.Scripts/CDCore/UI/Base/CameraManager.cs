@@ -10,10 +10,9 @@
  */
 using Cysharp.Threading.Tasks;
 using UnityEngine;
-using UnityEngine.Rendering.Universal;
-using CD.Core;
+using UnityEngine.Rendering.Universal; 
 
-namespace CD.Core.UGUI
+namespace CD.Core
 {
     public class CameraManager : Singleton<CameraManager>, IInitializable
     {

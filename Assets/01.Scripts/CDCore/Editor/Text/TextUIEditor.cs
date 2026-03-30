@@ -1,5 +1,4 @@
 using CD.Core;
-using CD.Core.UGUI;
 using TMPro.EditorUtilities;
 using UnityEditor;
 using UnityEngine;

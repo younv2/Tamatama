@@ -3,7 +3,6 @@
 */
 
 using CD.Core;
-using CD.Core.UGUI;
 using Cysharp.Threading.Tasks;
 using UnityEngine;
 

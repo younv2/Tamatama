@@ -4,12 +4,10 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI; // TextMeshPro를 쓰신다면 TMPro로 변경해주세요!
 
-namespace CD.Core.UGUI
+[ExecuteAlways]
+[RequireComponent(typeof(CanvasRenderer))]
+public class RadarChart : MaskableGraphic
 {
-    [ExecuteAlways]
-    [RequireComponent(typeof(CanvasRenderer))]
-    public class RadarChart : MaskableGraphic
-    {
     [Header("Data Settings")]
     public float[] Elements = new float[] { 0.8f, 0.7f, 0.5f, 0.6f, 0.9f, 0.4f };
     public float ChartSize = 100f;
@@ -167,5 +165,4 @@ namespace CD.Core.UGUI
         SetVerticesDirty();
         // 주의: OnValidate 안에서는 Instantiate를 호출할 수 없어 라벨 생성은 분리했습니다.
     }
-}
 }

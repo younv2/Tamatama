@@ -18,9 +18,8 @@ using System.Collections.Generic;
 using System.Threading;
 using UnityEngine;
 using UnityEngine.UI;
-using CD.Core;
 
-namespace CD.Core.UGUI
+namespace CD.Core
 {
     public class UIManager : Singleton<UIManager>, IInitializable
     {

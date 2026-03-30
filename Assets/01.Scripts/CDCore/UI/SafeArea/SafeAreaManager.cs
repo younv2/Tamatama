@@ -3,10 +3,8 @@ using UnityEngine;
 using CD.Core;
 using Cysharp.Threading.Tasks;
 
-namespace CD.Core.UGUI
+public class SafeAreaManager : Singleton<SafeAreaManager>,IInitializable
 {
-    public class SafeAreaManager : Singleton<SafeAreaManager>, IInitializable
-    {
     private List<UISafeArea> m_Areas = new List<UISafeArea>();
     private Rect m_CachedSafeArea;
     private Vector2Int m_CachedScreenSize;
@@ -57,5 +55,4 @@ namespace CD.Core.UGUI
     {
         throw new System.NotImplementedException();
     }
-}
 }

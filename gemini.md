@@ -30,16 +30,10 @@ Search and read only within these folders:
   - `CDCore` (`CD.Core`): Framework, UI base, Resource, Sound.
   - `CDMiddle`: Data/Network logic (No namespace).
   - `CDBusiness`: Game features, specific UI (No namespace).
-- **UI System (Hybrid Architecture)**: 
-  - **uGUI**: Namespace `CD.Core.UGUI`. Used for World-space UI (Name tags, etc.).
-  - **UI Toolkit**: Namespace `CD.Core.UIToolkit`. **Main system for all game popups and GNB.**
-  - **Base Classes**: `BasePopup_UIT`, `BaseUI_UIT` (Core UIT logic).
-  - **Managers**: 
-    - `UIManager_UIT`: Supports async loading (`ResourcesSystem`), layer-based container management (`CanvasType`), and popup stack management.
-  - **Text System**: Integrated TMP (Font Definition) via USS styling.
-
+- **UI System**: `UIManager` (Singleton). 
+  - `BasePopup`: Stack-based (Popups).
+  - `BaseUI`: Fixed (HUD, Panels).
 - **Resource**: `ResourcesSystem` (Addressables + UniTask).
-
 - **Data**: `DataManager` (GameData, PlayerData). `SaveManager` (JSON persistence).
 - **Patterns**: `Singleton<T>`, `EventBus`, `StateMachine`, `UniTask`.
 - **Naming**: Fields `m_Field`, Params `_Param`, Methods `PascalCase`.
@@ -48,18 +42,10 @@ Search and read only within these folders:
 
 ## 5. Work Progress (2026-03-15 Updates)
 
-### UI & GNB (UI Toolkit Migration)
-- **Mass Migration to UI Toolkit**:
-  - Re-implemented GNB as `GlobalNavigationBar_UIT` (Fixed UI).
-  - Implemented all core popups: `Building`, `Tama`, `Inventory`, `Shop`, `HatchStation`, `SetNickname`, `ItemDetail`, `TamaDetail`.
-- **Advanced UIManager_UIT**:
-  - **Layer System**: Automatic container generation based on `CanvasType` (HUD, GNB, Popup, System).
-  - **Stack Management**: `CloseTopPopup` support for Escape key handling.
-  - **Async Loading**: Seamless integration with `ResourcesSystem` for UIT prefabs.
-- **Styling & Layout**:
-  - Centralized USS styling (`BuildingPopup.uss`, etc.).
-  - Grid-based layouts using `flex-wrap` for inventory and lists.
-  - TMP Font Definition applied via Global USS rules.
+### UI & GNB
+- Fixed GNB tab switching and popup closing synchronization.
+- GNB now resets selection when popups are closed via internal buttons (using `UIManager.OnPopupClosed`).
+- Added "Auto Assign Base Properties" button to `BasePopupEditor`.
 
 ### Character Generation (Hatching)
 - Implemented `HatchSystem.ClaimHatchResult`:

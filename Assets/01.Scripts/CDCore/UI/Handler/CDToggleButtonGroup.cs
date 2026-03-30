@@ -11,7 +11,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using CD.Core;
 
-namespace CD.Core.UGUI
+namespace CD.Core
 {
     public class CDToggleButtonGroup : MonoBehaviour
     {

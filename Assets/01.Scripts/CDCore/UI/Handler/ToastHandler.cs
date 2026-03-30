@@ -2,9 +2,8 @@ using Cysharp.Threading.Tasks;
 using System;
 using System.Threading;
 using UnityEngine;
-using CD.Core;
 
-namespace CD.Core.UGUI
+namespace CD.Core
 {
     public class ToastHandler
     {

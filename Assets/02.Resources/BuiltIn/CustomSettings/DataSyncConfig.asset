@@ -47,7 +47,6 @@ MonoBehaviour:
     - Skill
     - Personality
     - VisualParts
-    - Building
     IsSplitFiles: 1
     GroupByColumn: 
     KeyColumn: 

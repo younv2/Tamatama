@@ -1,7 +1,6 @@
 using UnityEngine;
-using CD.Core;
 
-namespace CD.Core.UGUI
+namespace CD.Core
 {
     public abstract class BaseTooltip : MonoBehaviour
     {

@@ -10,7 +10,7 @@
  */
 using UnityEngine;
 
-namespace CD.Core.UGUI
+namespace CD.Core
 {
     public abstract class BaseUI : MonoBehaviour
     {

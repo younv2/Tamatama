@@ -3,7 +3,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using CD.Core;
-using CD.Core.UGUI;
 
 public class SetNicknamePopup : BasePopup
 {

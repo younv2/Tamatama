@@ -1,4 +1,5 @@
-using CD.Core.UGUI;
+// [2026-03-15] AI로 작성됨
+using CD.Core;
 using System;
 using System.Reflection;
 using UnityEditor;

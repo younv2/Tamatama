@@ -13,7 +13,7 @@ using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
 
-namespace CD.Core.UGUI
+namespace CD.Core 
 { 
     public class CDButton : UnityEngine.UI.Button, IPointerDownHandler, IPointerUpHandler
     {

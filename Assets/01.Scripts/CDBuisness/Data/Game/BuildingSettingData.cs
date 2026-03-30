@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
-using CD.Core;
-using Newtonsoft.Json;
 
 public enum BuildingType
 {
@@ -36,10 +34,7 @@ public class BuildingSettingDataElement
     public string Size;                  // "2,2" 형태
     public bool IsWalkable;
     
-    [JsonConverter(typeof(SingleOrArrayConverter<string>))]
     public List<string> CostTypes = new();
-
-    [JsonConverter(typeof(SingleOrArrayConverter<int>))]
     public List<int> Costs = new();
 
     public string PrefabId;

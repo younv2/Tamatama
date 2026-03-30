@@ -1,5 +1,4 @@
 using CD.Core;
-using CD.Core.UGUI;
 using UnityEngine;
 using UnityEngine.UI;
 

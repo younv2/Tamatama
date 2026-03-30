@@ -1,7 +1,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace CD.Core.UGUI
+namespace CD.Core
 {
     [AddComponentMenu("Layout/Polygon Layout Group")]
     public class PolygonLayoutGroup : LayoutGroup

@@ -1,8 +1,7 @@
 using System;
 using UnityEngine;
-using CD.Core;
 
-namespace CD.Core.UGUI
+namespace CD.Core
 {
     [Serializable]
     public struct TabPageInfo
