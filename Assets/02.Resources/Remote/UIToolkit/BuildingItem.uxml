@@ -1,10 +1,10 @@
-<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" xsi="http://www.w3.org/2001/XMLSchema-instance" engine="UnityEngine.UIElements" editor="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
-    <ui:VisualElement style="width: 100%; height: 220px; background-color: rgb(40, 60, 100); border-radius: 25px; margin-bottom: 20px; padding: 20px; flex-direction: row; align-items: center;">
-        <ui:VisualElement name="icon" style="width: 160px; height: 160px; background-color: rgb(20, 30, 50); border-radius: 20px; margin-right: 30px;" />
-        <ui:VisualElement style="flex-grow: 1;">
-            <ui:Label name="label-name" text="Building Name" style="font-size: 36px; -unity-font-style: bold; color: white;" />
-            <ui:Label name="label-desc" text="Building Description goes here." style="font-size: 24px; color: rgb(180, 200, 230); white-space: normal;" />
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <ui:VisualElement class="building-item">
+        <ui:VisualElement name="img-icon" class="icon-placeholder" />
+        <ui:VisualElement class="info-container">
+            <ui:Label text="Building Name" name="label-name" class="item-name" />
+            <ui:Label text="Building Description..." name="label-desc" class="item-desc" />
         </ui:VisualElement>
-        <ui:Button name="btn-build" text="Build" style="width: 180px; height: 100px; background-color: rgb(100, 180, 255); color: white; font-size: 32px; -unity-font-style: bold; border-radius: 20px;" />
+        <ui:Button text="건설" name="btn-build" class="build-btn" />
     </ui:VisualElement>
 </ui:UXML>

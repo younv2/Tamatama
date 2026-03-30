@@ -36,12 +36,6 @@ namespace CD.Core.UIToolkit
                 InitLayers();
             }
 
-            // Safe Area 변경 이벤트 연결
-            if (SafeAreaManager.Instance != null)
-            {
-                SafeAreaManager.Instance.OnSafeAreaChanged += UpdateAllLayersSafeArea;
-            }
-
             IsInit = true;
             CDLogger.Log("UIManager (UIToolkit) 초기화 완료", CDLogType.System);
             return UniTask.CompletedTask;
@@ -62,53 +56,6 @@ namespace CD.Core.UIToolkit
 
                 m_RootElement.Add(container);
                 m_LayerContainers.Add(type, container);
-
-                // Safe Area 적용
-                ApplySafeArea(type, container);
-            }
-        }
-
-        private void ApplySafeArea(CanvasType _type, VisualElement _container)
-        {
-            // Fade나 Loading 레이어는 전체 화면
-            if (_type == CanvasType.Fade || _type == CanvasType.Loading)
-            {
-                _container.style.left = 0;
-                _container.style.right = 0;
-                _container.style.top = 0;
-                _container.style.bottom = 0;
-                return;
-            }
-
-            // GNB는 가로로 꽉 차야 함
-            if (_type == CanvasType.GNB)
-            {
-                _container.style.left = 0;
-                _container.style.right = 0;
-                _container.style.top = StyleKeyword.Auto;
-                _container.style.bottom = 0;
-                _container.style.height = 200; 
-                _container.style.flexDirection = FlexDirection.Row; // 가로 배치 강제
-                _container.style.alignItems = Align.Stretch;
-                return;
-            }
-
-            if (SafeAreaManager.Instance == null) return;
-
-            var min = SafeAreaManager.Instance.MinAnchor;
-            var max = SafeAreaManager.Instance.MaxAnchor;
-
-            _container.style.left = Length.Percent(min.x * 100f);
-            _container.style.bottom = Length.Percent(min.y * 100f);
-            _container.style.right = Length.Percent((1f - max.x) * 100f);
-            _container.style.top = Length.Percent((1f - max.y) * 100f);
-        }
-
-        private void UpdateAllLayersSafeArea()
-        {
-            foreach (var pair in m_LayerContainers)
-            {
-                ApplySafeArea(pair.Key, pair.Value);
             }
         }
 

@@ -1,12 +1,12 @@
-<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" xsi="http://www.w3.org/2001/XMLSchema-instance" engine="UnityEngine.UIElements" editor="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
-    <ui:VisualElement name="bg" style="width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.7); align-items: center; justify-content: center;">
-        <ui:VisualElement name="popup-root" style="width: 1000px; height: 1400px; background-color: rgb(25, 35, 60); border-radius: 40px; padding: 40px; border-width: 4px; border-color: rgb(50, 80, 120);">
-            <ui:VisualElement name="header" style="flex-direction: row; justify-content: space-between; margin-bottom: 30px; border-bottom-width: 2px; border-bottom-color: rgb(70, 100, 150); padding-bottom: 20px;">
-                <ui:Label name="label-title" text="Inventory" style="font-size: 48px; -unity-font-style: bold; color: white;" />
-                <ui:Button name="btn-close" text="X" style="width: 65px; height: 65px; background-color: rgb(200, 50, 50); color: white; border-radius: 32px; font-size: 32px;" />
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <Style src="project://database/Assets/02.Resources/Remote/UIToolkit/InventoryPopup.uss" />
+    <ui:VisualElement name="bg" class="inventory-popup-bg">
+        <ui:VisualElement name="container" class="inventory-container">
+            <ui:VisualElement class="header" style="flex-direction: row; justify-content: space-between; margin-bottom: 15px;">
+                <ui:Label text="가방" class="title" style="font-size: 32px; color: white; -unity-font-style: bold;" />
+                <ui:Button text="X" name="btn-close" style="width: 40px; height: 40px;" />
             </ui:VisualElement>
-            
-            <ui:ScrollView name="scroll-view" style="flex-grow: 1;" />
+            <ui:ScrollView name="inventory-scroll" class="inventory-scroll" />
         </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>

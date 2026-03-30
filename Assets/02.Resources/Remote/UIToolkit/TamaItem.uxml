@@ -1,8 +1,10 @@
-<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" xsi="http://www.w3.org/2001/XMLSchema-instance" engine="UnityEngine.UIElements" editor="UnityEditor.UIElements" noNamespaceSchemaLocation="../../../../../UIElementsSchema/UIElements.xsd" editor-extension-mode="False">
-    <ui:VisualElement class="tama-item" style="width: 100%; background-color: rgb(40, 60, 100); border-radius: 30px; padding: 25px; align-items: center; border-width: 4px; border-color: rgb(70, 100, 150);">
-        <ui:Label text="SSS" name="label-grade" style="position: absolute; top: 15px; right: 15px; background-color: rgba(255, 215, 0, 0.8); color: black; padding: 5px 15px; border-radius: 10px; font-size: 24px; -unity-font-style: bold;" />
-        <ui:VisualElement name="img-icon" style="width: 180px; height: 180px; background-color: rgb(20, 30, 50); border-radius: 20px; margin-bottom: 20px;" />
-        <ui:Label text="Lv.1 Tama Name" name="label-name" style="font-size: 32px; -unity-font-style: bold; color: white;" />
-        <ui:Label text="Grade Info" name="label-level" style="font-size: 24px; color: rgb(180, 200, 230); margin-top: 5px;" />
+<ui:UXML xmlns:ui="UnityEngine.UIElements" xmlns:uie="UnityEditor.UIElements" editor-extension-mode="False">
+    <ui:VisualElement class="tama-item">
+        <ui:Label text="SSS" name="label-grade" class="grade-badge" />
+        <ui:VisualElement name="img-icon" class="icon-area" />
+        <ui:VisualElement class="info-area">
+            <ui:Label text="Lv.1 Name" name="label-name" class="name-label" />
+            <ui:Label text="Grade Info" name="label-level" class="level-label" />
+        </ui:VisualElement>
     </ui:VisualElement>
 </ui:UXML>
