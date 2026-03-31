@@ -1,3 +1,4 @@
+using CD.Core;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -80,28 +81,12 @@ public enum PersonalityType
 
 public static class PersonalityExtensions
 {
-    public static string GetKoreanName(this PersonalityType type)
+    /// <summary>
+    /// 성격 유형에 따른 로컬라이징된 이름을 반환합니다.
+    /// </summary>
+    public static string GetLocalizedName(this PersonalityType type)
     {
-        return type switch
-        {
-            PersonalityType.BSLO => "당당한 리더",
-            PersonalityType.BSLP => "냉철한 전략가",
-            PersonalityType.BSIO => "거침없는 개척자",
-            PersonalityType.BSIP => "고독한 완벽주의자",
-            PersonalityType.BTLO => "열정적인 활동가",
-            PersonalityType.BTLP => "신중한 중재자",
-            PersonalityType.BTIO => "묵직한 장인",
-            PersonalityType.BTIP => "날카로운 분석가",
-            PersonalityType.CSLO => "다정한 사교가",
-            PersonalityType.CSLP => "사려 깊은 조언자",
-            PersonalityType.CSIO => "호기심 많은 탐구가",
-            PersonalityType.CSIP => "조용한 사색가",
-            PersonalityType.CTLO => "온화한 평화주의자",
-            PersonalityType.CTLP => "듬직한 동반자",
-            PersonalityType.CTIO => "차분한 관찰자",
-            PersonalityType.CTIP => "신비로운 은둔자",
-            _ => "알 수 없음"
-        };
+        return LocalizingManager.Instance.GetText("PersonalityType", type.ToString());
     }
 }
 

@@ -49,10 +49,11 @@ public class TamaDetailPopup : BasePopup
             m_OverallGradeText.text = m_Data.OverallGrade.ToString();
         }
 
-        // 성격 코드(T-Code) 표시
+        // 성격 코드 및 로컬라이징된 이름 표시
         if (m_TCodeText != null)
         {
-            m_TCodeText.text = $"[ {m_Data.Tendency.GetPersonalityType().ToString()} ]";
+            var pType = m_Data.Tendency.GetPersonalityType();
+            m_TCodeText.text = $"[ {pType.GetLocalizedName()} ] ({pType.ToString()})";
         }
         UpdateStatChart();
 
