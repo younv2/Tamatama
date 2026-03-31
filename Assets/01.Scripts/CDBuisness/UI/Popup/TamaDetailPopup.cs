@@ -61,17 +61,32 @@ public class TamaDetailPopup : BasePopup
     }
     private void UpdateStatChart()
     {
-        m_StatChart.UpdateGridLevels((int)StatGrade.MaxGrade);
+        if (m_StatChart == null) return;
 
-        Array statType = Enum.GetValues(typeof(StatType));
-        float[] stats = new float[statType.Length];
-        string[] statsName = new string[statType.Length];
-        int i = 0;
-        foreach(StatType type in statType)
+        int maxGradeVal = (int)StatGrade.MaxGrade; 
+        m_StatChart.UpdateGridLevels(maxGradeVal);
+
+        var statTypes = (StatType[])Enum.GetValues(typeof(StatType));
+        float[] stats = new float[statTypes.Length];
+        string[] statsName = new string[statTypes.Length];
+        
+        for (int i = 0; i < statTypes.Length; i++)
         {
+            StatType type = statTypes[i];
             statsName[i] = type.ToString();
-            stats[i++] = (int)(m_Data.Stats[type].Grade+1)/ (float)StatGrade.MaxGrade;
+            
+            if (m_Data.Stats != null && m_Data.Stats.AllStats.TryGetValue(type, out var stat))
+            {
+                stats[i] = (int)(stat.Grade + 1) / (float)(maxGradeVal);
+            }
+            else
+            {
+                // 데이터가 없는 경우 최소치 표시
+                stats[i] = 0.1f;
+                CDLogger.LogWarning($"[TamaDetailPopup] 스탯 데이터 누락: {type}");
+            }
         }
+
         m_StatChart.UpdateElements(stats, statsName);
     }
     private void UpdateSkillUI()

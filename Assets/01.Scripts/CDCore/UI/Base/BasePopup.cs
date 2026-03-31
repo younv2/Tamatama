@@ -42,7 +42,6 @@ namespace CD.Core
             {
                 string category = GetType().Name;
                 m_TitleTxt.SetCategoryAndKey(category, "Title");
-                CDLogger.Log($"[BasePopup] {category} 타이틀 설정 시도 (TextLocalizer 사용)", CDLogType.UI);
             }
             
             OnPopupInit();

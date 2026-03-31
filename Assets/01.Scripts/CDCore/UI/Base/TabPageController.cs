@@ -52,6 +52,11 @@ namespace CD.Core
             {
                 OnToggleChanged(null, m_ToggleGroup.SelectedToggle);
             }
+            // 아무것도 선택되어 있지 않다면 강제로 0번째 페이지 활성화
+            else if (m_TabPageInfo.Count > 0)
+            {
+                SetPage(0);
+            }
         }
 
         /// <summary>
