@@ -15,10 +15,9 @@ MonoBehaviour:
   m_DefaultGroup: fdff4b820416f5540b649f00f5919709
   m_currentHash:
     serializedVersion: 2
-    Hash: 259cd1874cf47d8336c307f006043044
+    Hash: d222e03d8f53b0cee2ec1f5b11a03a66
   m_OptimizeCatalogSize: 0
   m_BuildRemoteCatalog: 0
-  m_BundleLocalCatalog: 0
   m_CatalogRequestsTimeout: 0
   m_DisableCatalogUpdateOnStart: 0
   m_InternalIdNamingMode: 0
@@ -63,6 +62,7 @@ MonoBehaviour:
   m_GroupAssets:
   - {fileID: 11400000, guid: 04d45d58f461cea4f96ea2418a85129c, type: 2}
   - {fileID: 11400000, guid: 65d5e650e75fc754cbf13cc2b72a6573, type: 2}
+  - {fileID: 11400000, guid: b1d8b9e65b2ffc34bb94ffd4e90cb323, type: 2}
   - {fileID: 11400000, guid: 4e85456d347a0c340b3a7beead48cb66, type: 2}
   - {fileID: 11400000, guid: 63dbeb4483307e24f99b41ed5e4b41cc, type: 2}
   - {fileID: 11400000, guid: f512d745e97d6e14dabb7cdad669ac35, type: 2}
@@ -110,6 +110,7 @@ MonoBehaviour:
     - prefabs_builtin
     - data_remote
     - customsettings_builtin
+    - images_builtin
   m_SchemaTemplates: []
   m_GroupTemplateObjects:
   - {fileID: 11400000, guid: 999e9ae86ca5b204bb624e719e5431ce, type: 2}

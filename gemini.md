@@ -84,6 +84,11 @@ Search and read only within these folders:
 - **Data Integration**: `DungeonSettingData` is now fully integrated into the `DataManager` boot sequence.
 - **Room-Based Exploration**: Dungeons consist of `RoomCount` rooms.
   - Each room has `EventChance` for lucky/unlucky events and `BranchChance` for map splitting.
+- **Exploration Energy System**: 
+  - Limits the number of rooms a party can explore per run.
+  - **Max Energy Formula**: `(Party Average VIT * 2) + (Party Average END * 1)`.
+  - **Consumption**: `EnergyCostPerRoom` (from `Dungeon.json`) per room move. Bonus consumption for traps or difficult battles.
+  - **Exhaustion**: Reaching 0 energy leads to forced retreat.
 - **6-Stat Role Definitions (Combat vs Collection)**:
   - **STR (Strength)**: [Combat] Phys ATK / [Collection] Weight & Inventory Capacity.
   - **AGI (Agility)**: [Combat] Attack Speed & Evasion / [Collection] Trap Evasion & Faster exploration.

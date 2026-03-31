@@ -26,6 +26,12 @@ public class DungeonListPopup : BasePopup
     {
         m_DungeonSlotPool.ReleaseAll();
 
+        var dungeons = DungeonManager.Instance.GetAllDungeons();
+        foreach (var data in dungeons)
+        {
+            var slot = m_DungeonSlotPool.Get();
+            slot.SetData(data);
+        }
     }
     
     public override void OnClose()
