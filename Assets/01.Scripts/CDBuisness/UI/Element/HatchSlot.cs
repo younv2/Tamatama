@@ -73,7 +73,7 @@ public class HatchSlot : BaseSlot, IPoolable
             case HatchState.Empty:
                 break;
             case HatchState.Locked:
-                UIManager.Instance.ShowToastMessage($"{LocalizingManager.Instance.GetText("HatchStationPopup", "NeedUpgradeHatchStation")}");
+                UIManager.Instance.ShowToastMessage($"{LocalizingManager.Instance.GetText("ToastMessage", "NeedUpgradeHatchStation")}");
                 break;
             case HatchState.Hatching:
                 var popup = UIManager.Instance.ShowPopup<HatchDetailPopup>(CanvasType.HUD_Overlay);

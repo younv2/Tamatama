@@ -27,37 +27,25 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
             return;
         }
 
-        CheckAndResumeHatchingTimers();
+        CheckAllHatchingProgress();
+        
+        // 글로벌 부화 업데이트 루프 시작
+        StartGlobalHatchUpdateLoop().Forget();
         
         m_IsInit = true; // 초기화 완료 표시
-        CDLogger.Log("HatchSystem 초기화 완료", CDLogType.System);
+        CDLogger.Log("HatchSystem 초기화 완료 (글로벌 타이머 시작)", CDLogType.System);
     }
 
-    private void CheckAndResumeHatchingTimers()
+    private async UniTaskVoid StartGlobalHatchUpdateLoop()
     {
-        var nests = DataManager.Instance.PlayerData.HatchData.Nests;
-        for (int i = 0; i < nests.Count; i++)
+        while (!m_Cts.IsCancellationRequested)
         {
-            for (int j = 0; j < nests[i].Eggs.Count; j++)
-            {
-                var egg = nests[i].Eggs[j];
-                if (egg.State == HatchState.Hatching)
-                {
-                    // 이미 완료 시간이 지났다면 즉시 상태 업데이트
-                    if (TimeManager.Instance.GetRealTime() >= egg.EndTime)
-                    {
-                        egg.State = HatchState.EndHatch;
-                        EventBus.Publish(new HatchCompleteEvent { NestIdx = i, EggIdx = j });
-                    }
-                    else
-                    {
-                        // 아직 진행 중이면 타이머 다시 태움
-                        StartHatchTimer(i, j, egg.EndTime).Forget();
-                    }
-                }
-            }
+            CheckAllHatchingProgress();
+            
+            await UniTask.Delay(1000, cancellationToken: m_Cts.Token);
         }
     }
+
 
     // 부화 시작 (성공 여부 반환)
     public bool StartHatch(string _originalItemId, EggSettingDataElement _eggDetail, int _nestIdx = -1, int _eggIdx = -1)
@@ -80,11 +68,7 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
 
         double duration = UnityEngine.Random.Range((float)_eggDetail.MinHatchTime, (float)_eggDetail.MaxHatchTime);
         
-        if (!Enum.TryParse(_eggDetail.RaceId, out slotData.RaceType))
-        {
-            CDLogger.LogError($"[HatchSystem] EggDetail의 RaceId를 파싱할 수 없습니다: {_eggDetail.RaceId}");
-            slotData.RaceType = RaceType.Human;
-        }
+        slotData.RaceType = _eggDetail.RaceId; // RaceId가 이제 RaceType(Enum)이므로 직접 할당
 
         slotData.ItemId = _originalItemId; // 원본 아이템 ID 저장 (UI에서 인벤토리 정보 참조용)
         slotData.State = HatchState.Hatching;
@@ -93,33 +77,8 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
         slotData.TotalHatchTime = duration;
 
         CDLogger.Log($"{_originalItemId} 부화 시작! 종족: {slotData.RaceType}, Nest[{_nestIdx}] Slot[{_eggIdx}], 완료 예정: {slotData.EndTime}", CDLogType.Gameplay);
-
-        // 타이머 시작
-        StartHatchTimer(_nestIdx, _eggIdx, slotData.EndTime).Forget();
         
         return true; // 성공 반환
-    }
-
-    private async UniTaskVoid StartHatchTimer(int _nestIdx, int _eggIdx, DateTime _endTime)
-    {
-        var remain = _endTime - TimeManager.Instance.GetRealTime();
-        if (remain.TotalMilliseconds > 0)
-        {
-            // 남은 시간만큼 대기 (Update 없이 한 번만!)
-            await UniTask.Delay(remain, cancellationToken: m_Cts.Token);
-        }
-
-        // 상태 변경 및 저장
-        var egg = DataManager.Instance.PlayerData.HatchData.Nests[_nestIdx].Eggs[_eggIdx];
-        if (egg.State == HatchState.Hatching)
-        {
-            egg.State = HatchState.EndHatch;
-            
-            CDLogger.Log($"알 부화 완료! Nest[{_nestIdx}], Egg[{_eggIdx}]", CDLogType.Gameplay);
-            
-            // 완료 이벤트 발행 (DataManager가 감지하여 저장 + UI 갱신)
-            EventBus.Publish(new HatchCompleteEvent { NestIdx = _nestIdx, EggIdx = _eggIdx });
-        }
     }
 
     // 빈 슬롯 찾기 도우미
@@ -143,30 +102,78 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
         return false;
     }
 
-    // 모든 슬롯의 부화 완료 여부 체크 (수동 호출용 유지)
+    // 모든 슬롯의 부화 완료 여부 체크 (글로벌 루프 및 초기화 시 사용)
     public void CheckAllHatchingProgress()
     {
-        // 초기화되지 않았거나 데이터가 아직 로드되지 않은 경우 실행 차단
-        if (!m_IsInit || DataManager.Instance?.PlayerData?.HatchData?.Nests == null)
+        if (DataManager.Instance?.PlayerData?.HatchData?.Nests == null)
             return;
 
         var nests = DataManager.Instance.PlayerData.HatchData.Nests;
+        var now = TimeManager.Instance.GetRealTime();
 
         for (int i = 0; i < nests.Count; i++)
         {
-            if (nests[i].Eggs == null) continue;
-
             for (int j = 0; j < nests[i].Eggs.Count; j++)
             {
                 var egg = nests[i].Eggs[j];
-                if (egg != null && egg.State == HatchState.Hatching && TimeManager.Instance.GetRealTime() >= egg.EndTime)
+                
+                // 부화 중인데 시간이 다 됐으면 완료 상태로 변경
+                if (egg.State == HatchState.Hatching && now >= egg.EndTime)
                 {
                     egg.State = HatchState.EndHatch;
                     CDLogger.Log($"알 부화 완료! Nest[{i}], Egg[{j}]", CDLogType.Gameplay);
+                    
+                    // UI와 데이터 저장을 위해 이벤트 발행
                     EventBus.Publish(new HatchCompleteEvent { NestIdx = i, EggIdx = j });
                 }
             }
         }
+    }
+
+    public void ReduceHatchTime(int _nestIdx, int _eggIdx, float _time)
+    {
+        var nest = DataManager.Instance.PlayerData.HatchData.Nests[_nestIdx];
+        var egg = nest.Eggs[_eggIdx];
+
+        if (egg.State != HatchState.Hatching) return;
+
+        egg.EndTime = egg.EndTime.AddSeconds(-_time);
+        if(GetRemainingTime(_nestIdx,_eggIdx).TotalSeconds <= 0)
+        {
+        
+            egg.State = HatchState.EndHatch;
+        }
+    }
+
+    public void InstanceHatch(int _nestIdx, int _eggIdx)
+    {
+        var nest = DataManager.Instance.PlayerData.HatchData.Nests[_nestIdx];
+        var egg = nest.Eggs[_eggIdx];
+
+        if (egg.State != HatchState.Hatching) return;
+
+        egg.EndTime = egg.StartTime;
+        egg.State = HatchState.EndHatch;
+    }
+
+
+    public void CancelHatch(int _nestIdx, int _eggIdx)
+    {
+        var nest = DataManager.Instance.PlayerData.HatchData.Nests[_nestIdx];
+        var egg = nest.Eggs[_eggIdx];
+
+        if (egg.State != HatchState.Hatching) return;
+
+        CDLogger.Log($"부화 취소됨: {egg.ItemId} (Nest: {_nestIdx}, Slot: {_eggIdx})", CDLogType.Gameplay);
+
+        // 데이터 초기화
+        egg.State = HatchState.Empty;
+        egg.ItemId = string.Empty;
+        egg.RaceType = RaceType.None;
+        egg.TotalHatchTime = 0;
+
+        // UI 갱신을 위해 이벤트 발행
+        EventBus.Publish(new HatchCompleteEvent { NestIdx = _nestIdx, EggIdx = _eggIdx });
     }
 
     public void ClaimHatchResult(int _nestIdx, int _eggIdx)

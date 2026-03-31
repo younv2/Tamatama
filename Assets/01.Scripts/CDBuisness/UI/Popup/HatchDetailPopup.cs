@@ -12,12 +12,14 @@ public class HatchDetailPopup : BasePopup
     [SerializeField] private TextUI m_TimeText; // 추가된 시간 텍스트
     [SerializeField] private GaugeBar m_TimeBar;
 
-    [SerializeField] private CDButton m_HatchingBtn;
+    [SerializeField] private CDButton m_DestroyBtn; // 원래대로 복구
     [SerializeField] private CDButton m_InstantBtn;
     [SerializeField] private CDButton m_AdBtn;
 
     private BaseInventoryItemData m_ItemData;
     private HatchEggData m_HatchEggData;
+    private int m_NestIdx;
+    private int m_EggIdx;
 
     private CancellationTokenSource m_LoopCts;
     private int m_LastSecond = -1;
@@ -29,16 +31,19 @@ public class HatchDetailPopup : BasePopup
             m_ItemSlot.SetOnClickCallback(null);
             m_ItemSlot.SetOnLongClickCallback(null);
         }
-
-        if (m_HatchingBtn != null) m_HatchingBtn.SetOnClickCallback(OnClickHatchingBtn);
+        if (m_DestroyBtn != null) m_DestroyBtn.SetOnClickCallback(OnClickDestroyBtn);
         if (m_InstantBtn != null) m_InstantBtn.SetOnClickCallback(OnClickInstantBtn);
         if (m_AdBtn != null) m_AdBtn.SetOnClickCallback(OnClickAdBtn);
+
+        m_AdBtn.SetText(LocalizingManager.Instance.GetText("HatchDetailPopup","AdReduce",DataManager.Instance.GameData.GlobalConfigSettingData.AdHatchReduceTime/60));
     }
 
     public void SetHatchData(int _nestIdx, int _eggIdx)
     {
+        m_NestIdx = _nestIdx;
+        m_EggIdx = _eggIdx;
         m_HatchEggData = DataManager.Instance.PlayerData.HatchData.Nests[_nestIdx].Eggs[_eggIdx];
-        
+
         UpdateUI();
 
         // 부화 중일 때만 루프 시작
@@ -47,6 +52,7 @@ public class HatchDetailPopup : BasePopup
             StartUpdateLoop().Forget();
         }
     }
+
 
     public override void UpdateUI()
     {
@@ -131,21 +137,21 @@ public class HatchDetailPopup : BasePopup
         if (m_HatchEggData == null) return 0;
         return (m_HatchEggData.EndTime - TimeManager.Instance.GetRealTime()).TotalSeconds;
     }
-    public void OnClickHatchingBtn(CDButton _btn)
+    public void OnClickDestroyBtn(CDButton _btn)
     {
-        CDLogger.Log("부화시키자!");
-
+        HatchSystem.Instance.CancelHatch(m_NestIdx, m_EggIdx);
+        UIManager.Instance.ShowToastMessage($"{LocalizingManager.Instance.GetText("ToastMessage", "EggDestroied")}");
         OnClose();
     }
     public void OnClickInstantBtn(CDButton _btn)
     {
-        CDLogger.Log("재화 깎고 즉시 부화시키자!");
+        HatchSystem.Instance.InstanceHatch(m_NestIdx, m_EggIdx);
 
         OnClose();
     }
     public void OnClickAdBtn(CDButton _btn)
     {
-        CDLogger.Log("광고 보여주고 반절 단축시켜주자!(1회만)");
+        HatchSystem.Instance.ReduceHatchTime(m_NestIdx,m_EggIdx,DataManager.Instance.GameData.GlobalConfigSettingData.AdHatchReduceTime);
 
         OnClose();
     }

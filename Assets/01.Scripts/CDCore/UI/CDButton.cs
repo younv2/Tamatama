@@ -20,6 +20,7 @@ namespace CD.Core
         private Action<CDButton> m_OnClick;
         private Action<CDButton> m_OnClicking;
 
+        [SerializeField] private TextUI m_Text;
         public float cooldownTime = 0.2f;
         private float m_LastClickTime = 0f;
         private Coroutine m_HoldCoroutine;
@@ -31,8 +32,19 @@ namespace CD.Core
             base.Awake();
 
             this.onClick.AddListener(HandleClick);
+            if (m_Text == null)
+            {
+                m_Text = GetComponentInChildren<TextUI>(true);
+            }
         }
 
+        public void SetText(string _text)
+        {
+            if (m_Text != null)
+            {
+                m_Text.SetTextOverride(_text);
+            }
+        }
         #region Callback Setting
         public void AddOnClickCallback(Action<CDButton> _callback)
         {

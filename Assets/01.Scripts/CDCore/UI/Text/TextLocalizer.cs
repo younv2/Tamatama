@@ -64,7 +64,7 @@ namespace CD.Core
         private void Refresh()
         {
             if (m_IsIgnore || m_Mgr == null || m_Target == null) return;
-
+            if(m_Key == null || m_Category ==null) return;
             // 텍스트 교체
             m_Target.text = m_Mgr.GetText(m_Category,m_Key);
 

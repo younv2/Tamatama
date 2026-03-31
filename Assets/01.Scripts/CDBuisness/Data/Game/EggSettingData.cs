@@ -12,7 +12,7 @@ public class EggSettingData
 public class EggSettingDataElement
 {
     public string Id;           
-    public string RaceId;       
+    public RaceType RaceId;       
     public double MinHatchTime; 
     public double MaxHatchTime; 
 }
