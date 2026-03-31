@@ -18,10 +18,32 @@ public class TouchManager : MonoSingleton<TouchManager>
     public GameInputMode CurrentMode => m_InputMode;
 
     private Camera m_MainCam;
+    
+    // 카메라 드래그 관련 변수
+    private Vector3 m_DragStartPos;
+    private Vector3 m_CamStartPos;
+    private bool m_IsDragging = false;
+
+    [Header("Camera Move Settings")]
+    public float DragSpeed = 1.0f;
+    public Vector2 MinBounds = new Vector2(-50, -50);
+    public Vector2 MaxBounds = new Vector2(50, 50);
+
+    [Header("Camera Zoom Settings")]
+    public float ZoomSpeed = 5.0f;
+    public float MinZoom = 3.0f;
+    public float MaxZoom = 15.0f;
+    private float m_TargetZoom;
 
     private void Start()
     {
         m_MainCam = Camera.main;
+        if (m_MainCam == null)
+        {
+            CDLogger.LogError("메인 카메라를 찾을 수 없습니다.");
+            return;
+        }
+        m_TargetZoom = m_MainCam.orthographicSize;
     }
 
     public void SetInputMode(GameInputMode _mode)
@@ -32,12 +54,10 @@ public class TouchManager : MonoSingleton<TouchManager>
 
     private void Update()
     {
-        // 1. UI 위를 터치 중이라면 맵 터치 로직 무시
-        if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
-        {
-            // 모바일 환경에서는 Input.GetTouch(0).fingerId를 넘겨줘야 할 수도 있음
-            return;
-        }
+        if (m_MainCam == null) return;
+
+        // 1. 줌 처리 (모든 모드에서 공통으로 지원하는 것이 편함)
+        HandleZoom();
 
         // 2. 현재 모드에 따른 분기 처리
         switch (m_InputMode)
@@ -51,26 +71,100 @@ public class TouchManager : MonoSingleton<TouchManager>
         }
     }
 
+    private void HandleZoom()
+    {
+        // PC: 마우스 휠 줌
+        float scroll = Input.GetAxis("Mouse ScrollWheel");
+        if (Mathf.Abs(scroll) > 0.01f)
+        {
+            m_TargetZoom -= scroll * ZoomSpeed * 2f;
+        }
+
+        // 모바일: 핀치 줌 (두 손가락)
+        if (Input.touchCount == 2)
+        {
+            Touch touchZero = Input.GetTouch(0);
+            Touch touchOne = Input.GetTouch(1);
+
+            Vector2 touchZeroPrevPos = touchZero.position - touchZero.deltaPosition;
+            Vector2 touchOnePrevPos = touchOne.position - touchOne.deltaPosition;
+
+            float prevTouchDeltaMag = (touchZeroPrevPos - touchOnePrevPos).magnitude;
+            float touchDeltaMag = (touchZero.position - touchOne.position).magnitude;
+
+            float deltaMagnitudeDiff = prevTouchDeltaMag - touchDeltaMag;
+            m_TargetZoom += deltaMagnitudeDiff * 0.01f * ZoomSpeed;
+        }
+
+        // 줌 범위 제한 및 부드러운 적용
+        m_TargetZoom = Mathf.Clamp(m_TargetZoom, MinZoom, MaxZoom);
+        m_MainCam.orthographicSize = Mathf.Lerp(m_MainCam.orthographicSize, m_TargetZoom, Time.deltaTime * 10f);
+    }
+
     private void HandleNormalMode()
     {
+        // 1. 드래그 시작 (UI 위가 아닐 때만)
         if (Input.GetMouseButtonDown(0))
         {
-            // 타마 클릭이나 맵 상호작용 체크
-            Vector3 worldPos = GetMouseWorldPos();
-            CDLogger.Log($"맵 터치됨: {worldPos}", CDLogType.Gameplay);
+            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+                return;
+
+            m_IsDragging = true;
+            m_DragStartPos = Input.mousePosition;
+            m_CamStartPos = m_MainCam.transform.position;
         }
+
+        // 2. 드래그 중
+        if (m_IsDragging && Input.GetMouseButton(0))
+        {
+            Vector3 currentMousePos = Input.mousePosition;
+            Vector3 diff = currentMousePos - m_DragStartPos;
+
+            float camSize = m_MainCam.orthographicSize;
+            float screenHeight = Screen.height;
+            
+            Vector3 move = new Vector3(diff.x / screenHeight * camSize * 2 * m_MainCam.aspect, 
+                                       diff.y / screenHeight * camSize * 2, 0);
+
+            Vector3 targetPos = m_CamStartPos - move;
+
+            targetPos.x = Mathf.Clamp(targetPos.x, MinBounds.x, MaxBounds.x);
+            targetPos.y = Mathf.Clamp(targetPos.y, MinBounds.y, MaxBounds.y);
+            targetPos.z = -10f;
+
+            m_MainCam.transform.position = targetPos;
+        }
+
+        // 3. 드래그 종료
+        if (Input.GetMouseButtonUp(0))
+        {
+            if (m_IsDragging)
+            {
+                if (Vector3.Distance(m_DragStartPos, Input.mousePosition) < 10f)
+                {
+                    OnMapClick();
+                }
+                m_IsDragging = false;
+            }
+        }
+    }
+
+    private void OnMapClick()
+    {
+        Vector3 worldPos = GetMouseWorldPos();
+        CDLogger.Log($"맵 클릭됨: {worldPos}", CDLogType.Gameplay);
     }
 
     private void HandlePlacementMode()
     {
         Vector3 worldPos = GetMouseWorldPos();
-        
-        // 배치 매니저에게 현재 마우스 좌표 전달 (프리뷰 이동용)
         PlacementManager.Instance.OnUpdatePlacement(worldPos);
 
         if (Input.GetMouseButtonDown(0))
         {
-            // 클릭 시 배치 시도
+            if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
+                return;
+
             PlacementManager.Instance.OnConfirmPlacement();
         }
     }
@@ -78,7 +172,7 @@ public class TouchManager : MonoSingleton<TouchManager>
     private Vector3 GetMouseWorldPos()
     {
         Vector3 mousePos = Input.mousePosition;
-        mousePos.z = 10f; // 카메라와의 거리
+        mousePos.z = 10f;
         return m_MainCam.ScreenToWorldPoint(mousePos);
     }
 }

@@ -2308,6 +2308,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eb4e112514a49a2478fdad0301d74c89, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TouchManager
+  DragSpeed: 1
+  MinBounds: {x: -10, y: -10}
+  MaxBounds: {x: 10, y: 10}
+  ZoomSpeed: 5
+  MinZoom: 5
+  MaxZoom: 15
 --- !u!4 &1935495122
 Transform:
   m_ObjectHideFlags: 0
