@@ -1,0 +1,41 @@
+using CD.Core;
+using UnityEngine;
+
+public class DungeonListPopup : BasePopup
+{
+    [SerializeField] private DungeonSlot m_DungeonSlotPrefab;
+    [SerializeField] private Transform m_DungeonSlotContainer;
+
+    private SimpleObjectPool<DungeonSlot> m_DungeonSlotPool = new();
+
+    public override void OnPopupInit()
+    {
+        m_DungeonSlotPool.Init(m_DungeonSlotPrefab, m_DungeonSlotContainer);
+
+        m_DungeonSlotPrefab.gameObject.SetActive(false);
+    }
+
+    public override void Show()
+    {
+        base.Show();
+        // 팝업이 열릴 때마다 목록 갱신
+        UpdateUI();
+    }
+
+    public override void UpdateUI()
+    {
+        m_DungeonSlotPool.ReleaseAll();
+
+    }
+    
+    public override void OnClose()
+    {
+        base.OnClose();
+    }
+
+    public override void Hide()
+    {
+        m_DungeonSlotPool.ReleaseAll();
+        base.Hide();
+    }
+}

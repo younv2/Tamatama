@@ -141,6 +141,7 @@ MonoBehaviour:
     m_Category: 
     m_Key: 
     m_FontPolicy: 0
+    m_IsIgnore: 0
 --- !u!1 &1046672097076916383
 GameObject:
   m_ObjectHideFlags: 0
@@ -206,7 +207,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: '[::]'
+  m_text: '[DungeonListPopup::TItle]'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 28c974967ceb38e4aa4affcafc1d4028, type: 2}
   m_sharedMaterial: {fileID: -5876338173598151039, guid: 28c974967ceb38e4aa4affcafc1d4028, type: 2}
@@ -279,9 +280,10 @@ MonoBehaviour:
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
   m_Localizer:
-    m_Category: 
-    m_Key: 
+    m_Category: DungeonListPopup
+    m_Key: Title
     m_FontPolicy: 0
+    m_IsIgnore: 0
 --- !u!1 &1751041824557278913
 GameObject:
   m_ObjectHideFlags: 0
@@ -423,6 +425,7 @@ MonoBehaviour:
     m_Category: 
     m_Key: 
     m_FontPolicy: 0
+    m_IsIgnore: 0
 --- !u!1 &3470265705427726192
 GameObject:
   m_ObjectHideFlags: 0
@@ -436,7 +439,7 @@ GameObject:
   - component: {fileID: 6055551981520497745}
   - component: {fileID: 4882552220156264977}
   m_Layer: 5
-  m_Name: ShowBtnContainerBtn
+  m_Name: DungeonBtn
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -544,6 +547,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+  m_Text: {fileID: 5200328134278996770}
   cooldownTime: 0.2
 --- !u!1 &3888429674376356172
 GameObject:
@@ -606,7 +610,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c90c0b78ce7a07543acf2ae57a338f21, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HUD
-  m_HatchStationBtn: {fileID: 0}
+  m_DungeonBtn: {fileID: 4882552220156264977}
 --- !u!1 &4156344746554215273
 GameObject:
   m_ObjectHideFlags: 0
@@ -941,6 +945,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+  m_Text: {fileID: 5211562670032607823}
   cooldownTime: 0.2
 --- !u!1 &8896043760000515842
 GameObject:
@@ -1063,4 +1068,5 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
+  m_Text: {fileID: 6224565959573269422}
   cooldownTime: 0.2
