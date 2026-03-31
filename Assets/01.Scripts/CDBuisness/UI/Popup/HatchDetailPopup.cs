@@ -39,16 +39,10 @@ public class HatchDetailPopup : BasePopup
     {
         m_HatchEggData = DataManager.Instance.PlayerData.HatchData.Nests[_nestIdx].Eggs[_eggIdx];
         
-        m_ItemData = null;
-        if (!string.IsNullOrEmpty(m_HatchEggData.ItemId))
-        {
-            m_ItemData = PlayerInventoryUtil.GetItemDataById(m_HatchEggData.ItemId);
-        }
-        
         UpdateUI();
 
         // 부화 중일 때만 루프 시작
-        if (m_HatchEggData.State == HatchState.Hatching)
+        if (m_HatchEggData != null && m_HatchEggData.State == HatchState.Hatching)
         {
             StartUpdateLoop().Forget();
         }
@@ -56,11 +50,16 @@ public class HatchDetailPopup : BasePopup
 
     public override void UpdateUI()
     {
-        if (m_ItemData == null)
+        if (m_HatchEggData == null || string.IsNullOrEmpty(m_HatchEggData.ItemId))
             return;
 
-        m_ItemSlot.SetItem(m_ItemData);
-        m_ItemName.text = LocalizingManager.Instance.GetText("ItemName", m_ItemData.Id);
+        // 인벤토리에 없어도 메타데이터는 가져올 수 있음
+        var meta = ItemMetaDataUtil.GetItemMetaData(m_HatchEggData.ItemId);
+        if (meta != null)
+        {
+            m_ItemSlot.SetItem(new BaseInventoryItemData { Id = meta.Id, Count = 1 }); // 시각적 표시용 임시 데이터
+            m_ItemName.text = LocalizingManager.Instance.GetText("ItemName", meta.Id);
+        }
         
         RefreshTimeUI();
     }

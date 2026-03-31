@@ -60,16 +60,11 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
     }
 
     // 부화 시작 (성공 여부 반환)
-    public bool StartHatch(string _itemId, int _nestIdx = -1, int _eggIdx = -1)
+    public bool StartHatch(string _originalItemId, EggSettingDataElement _eggDetail, int _nestIdx = -1, int _eggIdx = -1)
     {
-        var playerData = DataManager.Instance.PlayerData;
-        var eggDetail = DataManager.Instance.GameData.GetEggDetail(_itemId);
+        if (_eggDetail == null) return false;
 
-        if (eggDetail == null)
-        {
-            CDLogger.LogError($"알 상세 정보를 찾을 수 없습니다: {_itemId}");
-            return false;
-        }
+        var playerData = DataManager.Instance.PlayerData;
 
         // 슬롯 자동 찾기 로직
         if (_nestIdx == -1 || _eggIdx == -1)
@@ -83,27 +78,24 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
 
         var slotData = playerData.HatchData.Nests[_nestIdx].Eggs[_eggIdx];
 
-        double duration = UnityEngine.Random.Range((float)eggDetail.MinHatchTime, (float)eggDetail.MaxHatchTime);
+        double duration = UnityEngine.Random.Range((float)_eggDetail.MinHatchTime, (float)_eggDetail.MaxHatchTime);
         
-        if (!Enum.TryParse(eggDetail.RaceId, out slotData.RaceType))
+        if (!Enum.TryParse(_eggDetail.RaceId, out slotData.RaceType))
         {
-            CDLogger.LogError($"[HatchSystem] EggDetail의 RaceId를 파싱할 수 없습니다: {eggDetail.RaceId}");
+            CDLogger.LogError($"[HatchSystem] EggDetail의 RaceId를 파싱할 수 없습니다: {_eggDetail.RaceId}");
             slotData.RaceType = RaceType.Human;
         }
 
-        slotData.ItemId = _itemId; // 아이템 ID 저장
+        slotData.ItemId = _originalItemId; // 원본 아이템 ID 저장 (UI에서 인벤토리 정보 참조용)
         slotData.State = HatchState.Hatching;
         slotData.StartTime = TimeManager.Instance.GetRealTime();
         slotData.EndTime = slotData.StartTime.AddSeconds(duration);
         slotData.TotalHatchTime = duration;
 
-        CDLogger.Log($"{_itemId} 부화 시작! 종족: {slotData.RaceType}, Nest[{_nestIdx}] Slot[{_eggIdx}], 완료 예정: {slotData.EndTime}", CDLogType.Gameplay);
+        CDLogger.Log($"{_originalItemId} 부화 시작! 종족: {slotData.RaceType}, Nest[{_nestIdx}] Slot[{_eggIdx}], 완료 예정: {slotData.EndTime}", CDLogType.Gameplay);
 
         // 타이머 시작
         StartHatchTimer(_nestIdx, _eggIdx, slotData.EndTime).Forget();
-        
-        // 아이템 소모를 위해 인벤토리 갱신 이벤트 발행
-        EventBus.Publish(new InventoryUpdateEvent { UpdatedItemId = _itemId });
         
         return true; // 성공 반환
     }

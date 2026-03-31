@@ -27,10 +27,28 @@ public class ItemSlot : BaseSlot
     public override void UpdateUI()
     {
         if (m_ItemData == null)
+        {
+            ClearSlot();
             return;
+        }
 
-        m_CountText.text = m_ItemData.Count > 1 ? m_ItemData.Count.ToString() : string.Empty;
+        var meta = ItemMetaDataUtil.GetItemMetaData(m_ItemData.Id);
+        if (meta != null)
+        {
+            if (m_ItemIcon != null && !string.IsNullOrEmpty(meta.SpriteName))
+            {
+                // ResourcesSystem을 통해 아이콘 로드 (Addressables 권장되지만 현재 구조에 따름)
+                m_ItemIcon.sprite = ResourcesSystem.Instance.LoadResource<Sprite>(meta.SpriteName);
+            }
+            
+            // 등급별 테두리 설정 (추후 확장 가능)
+            // if (m_ItemEdge != null) m_ItemEdge.color = GetColorByGrade(meta.Grade);
+        }
 
+        if (m_CountText != null)
+        {
+            m_CountText.text = m_ItemData.Count > 1 ? m_ItemData.Count.ToString() : string.Empty;
+        }
     }
     private void SetClickEvent()
     {

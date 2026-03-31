@@ -351,7 +351,8 @@ namespace CD.Core
             if (string.IsNullOrEmpty(_val)) return "string";
             if (_val.ToLower() == "true" || _val.ToLower() == "false") return "bool";
             if (int.TryParse(_val, out _)) return "int";
-            if (float.TryParse(_val.Replace("f", ""), out _)) return "float";
+            if (long.TryParse(_val, out _)) return "long";
+            if (double.TryParse(_val.Replace("f", ""), out _)) return "double";
             return "string";
         }
 
@@ -404,7 +405,8 @@ namespace CD.Core
 
             string type = InferType(_val);
             if (type == "int" && int.TryParse(_val, out int i)) return i;
-            if (type == "float" && float.TryParse(_val.Replace("f", ""), out float f)) return f;
+            if (type == "long" && long.TryParse(_val, out long l)) return l;
+            if (type == "double" && double.TryParse(_val.Replace("f", ""), out double d)) return d;
             if (type == "bool" && bool.TryParse(_val, out bool b)) return b;
             return _val; // 그 외는 문자열 반환
         }
