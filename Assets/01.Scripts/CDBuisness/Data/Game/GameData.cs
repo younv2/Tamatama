@@ -14,6 +14,7 @@ public class GameData
     public SkillSettingData SkillSettingData = new(); // 스킬 데이터 추가
     public VisualPartsSettingData VisualPartsSettingData = new(); // 외형 파츠 데이터 추가
     public BuildingSettingData BuildingSettingData = new(); // 건물 데이터 추가
+    public DungeonSettingData DungeonSettingData = new(); // 던전 데이터 추가
     
     public void Init()
     {
@@ -27,6 +28,7 @@ public class GameData
         InitSkillData(); // 스킬 데이터 초기화 추가
         InitVisualPartsData(); // 외형 파츠 데이터 초기화 추가
         InitBuildingData(); // 건물 데이터 초기화 추가
+        InitDungeonData(); // 던전 데이터 초기화 추가
 
         CDLogger.Log("게임 데이터 초기화 완료", CDLogType.System);
     }
@@ -145,6 +147,19 @@ public class GameData
             foreach (var data in BuildingSettingData.BuildingDatas)
             {
                 BuildingSettingData.BuildingDataDic.TryAdd(data.Id, data);
+            }
+        }
+    }
+    private void InitDungeonData()
+    {
+        string dataPath = $"{DataPath}/Dungeon.json";
+        var dungeonList = JsonParser.ParseJsonToObjectByPath<List<DungeonSettingDataElement>>(dataPath);
+        if (dungeonList != null)
+        {
+            DungeonSettingData.DungeonDatas = dungeonList;
+            foreach (var data in DungeonSettingData.DungeonDatas)
+            {
+                DungeonSettingData.DungeonDataDic.TryAdd(data.Id, data);
             }
         }
     }

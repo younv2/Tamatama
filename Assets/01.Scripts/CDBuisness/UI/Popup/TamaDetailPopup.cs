@@ -21,14 +21,14 @@ public class TamaDetailPopup : BasePopup
     [SerializeField] private SkillSlot m_SkillSlotPrefab;
     [SerializeField] private Transform m_SkillContainer;
     
-    private CharacterData m_Data;
+    private TamaData m_Data;
     private List<SkillSlot> m_SkillSlots = new();
 
     public override void OnPopupInit()
     {
     }
 
-    public void SetData(CharacterData _data)
+    public void SetData(TamaData _data)
     {
         m_Data = _data;
         UpdateUI();

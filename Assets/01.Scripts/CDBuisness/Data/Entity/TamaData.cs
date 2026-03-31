@@ -25,7 +25,7 @@ public enum StatType
     AGI,
     INT,
     LUK,
-    STA,
+    VIT,
     END
 }
 
@@ -141,9 +141,9 @@ public class TendencyData
 }
 
 [Serializable]
-public class CharacterData
+public class TamaData
 {
-    public string CharacterId;
+    public string TamaId;
     public string Name;
     public RaceType RaceType;
 
@@ -163,9 +163,17 @@ public class CharacterData
     public int Level = 1;
     public float Exp;
 
-    public CharacterData()
+    // 편의용 스탯 접근 프로퍼티 (시뮬레이터 등에서 사용)
+    public float STR => Stats[StatType.STR].Value;
+    public float AGI => Stats[StatType.AGI].Value;
+    public float INT => Stats[StatType.INT].Value;
+    public float LUK => Stats[StatType.LUK].Value;
+    public float VIT => Stats[StatType.VIT].Value;
+    public float END => Stats[StatType.END].Value;
+
+    public TamaData()
     {
-        CharacterId = Guid.NewGuid().ToString();
+        TamaId = Guid.NewGuid().ToString();
     }
 }
 

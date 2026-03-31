@@ -56,36 +56,49 @@ Search and read only within these folders:
   - 16 Personality types with Korean localized names via `PersonalityExtensions`.
   - Data-driven initial ranges from `Personality.json`.
 
-### Map & Building System (New)
-- **Grid-based Placement**:
-  - Centralized `GridManager` (Singleton) for occupancy and coordinate conversion.
-  - `PlacementManager` (Singleton) for building ghost previews and placement logic.
-  - No rotation support for stability.
-- **Centralized Input**:
-  - `TouchManager` (MonoSingleton) manages all mouse/touch inputs.
-  - `GameInputMode` (Normal, Placement) prevents input overlap with UI.
-- **Tama Navigation**:
-  - Grid-aware wandering logic: Tamas detect non-walkable cells and obstacles.
-  - Real-time Y-sorting for natural visual layering.
-
-### UI Architecture Improvements
-- **GNB Refactoring**: Dictionary-based mapping for `GNBType` to `BasePopup` Types.
-- **UIManager Enhancement**: Added non-generic `ShowPopup(Type)` and `ClosePopup(Type)` for cleaner management of dynamic UI.
-
-### Data & Item Management Rules (Refined)
+### Data & Item Management Rules (Refined 2026-03-31)
+- **Centralized Game Data**: All static game data (JSON) must be loaded and managed through `DataManager.Instance.GameData`. Specific managers (e.g., `DungeonManager`) should reference `GameData` instead of loading files directly.
+- **Naming Convention**: 
+  - Use `DataElement` suffix for individual items within a data list (e.g., `DungeonSettingDataElement`).
+  - The container class should use the base name (e.g., `DungeonSettingData`).
+- **Stat System**: `STA` (Stamina) has been renamed to **`VIT` (Vitality)** across the system to better reflect its role in Max HP and survival.
 - **ID Convention (Unique Slug)**:
   - ID serves only as a unique identifier (e.g., `human_egg_01`, `gold_coin`, `bench_wood_01`).
   - No logic should depend on the internal structure of the ID string.
-- **Explicit Attribute Fields**:
-  - All attributes (Type, Grade, TargetId) are explicitly defined in `ItemSettingData`.
-  - Use `ItemMetaDataUtil` to access these attributes (Data-Driven approach).
-- **Extensibility**:
-  - Use `TargetId` to link items with other systems (e.g., Building ID, Skill ID).
-- **Currency & Quantity Management**:
-  - Use `long` type for item counts (`Count`) and maximum stacks (`MaxStack`) to ensure precision and support high currency values.
-- **Save & Tools**:
-  - Added `BuildingSettingData` for data-driven building attributes (Size, Costs, InteractionType).
-  - Supported multi-currency costs via array fields in JSON (`CostTypes`, `Costs`).
+
+### Map & Tilemap System (Updated 2026-03-31)
+- **Multi-Layer Tilemap Support**: `GridManager` now supports `Ground` and `Obstacles` layers.
+  - **Walkability Rules**: A cell is walkable only if it has a `Ground` tile AND no `Obstacles` tile (or `GridEntity` blocking it).
+- **Sorting Logic**: All environment objects and Tamas now use Y-axis based `sortingOrder` for natural visual depth.
+- **Improved Wandering**: Tamas now accurately avoid terrain obstacles and cliffs using the updated `GridManager.IsWalkable`.
+
+### Camera & Touch System (New)
+- **Advanced TouchManager**: Centralized input handling for both PC and Mobile.
+- **Camera Pan (Drag)**: Drag to pan the camera with screen-to-world coordinate mapping for a "sticky" feel.
+- **Camera Zoom**: 
+  - Supports Mouse Wheel (PC) and Pinch-to-Zoom (Mobile).
+  - Smooth zooming using `Lerp` with `MinZoom` and `MaxZoom` constraints.
+- **Bounds Control**: Prevents camera from moving outside the designated map area (`MinBounds`, `MaxBounds`).
+
+### Dungeon & Party System (Phase 1-2 Implemented)
+- **Data Integration**: `DungeonSettingData` is now fully integrated into the `DataManager` boot sequence.
+- **Room-Based Exploration**: Dungeons consist of `RoomCount` rooms.
+  - Each room has `EventChance` for lucky/unlucky events and `BranchChance` for map splitting.
+- **6-Stat Role Definitions (Combat vs Collection)**:
+  - **STR (Strength)**: [Combat] Phys ATK / [Collection] Weight & Inventory Capacity.
+  - **AGI (Agility)**: [Combat] Attack Speed & Evasion / [Collection] Trap Evasion & Faster exploration.
+  - **INT (Intelligence)**: [Combat] Magic ATK & MP / [Collection] Hidden Room discovery & Item count.
+  - **LUK (Luck)**: [Combat] Critical chance / [Collection] Rare Item discovery & Curse evasion.
+  - **VIT (Vitality)**: [Common] Max HP for the whole party.
+  - **END (Endurance)**: [Common] Physical/Magic DEF & Environmental Resistance.
+- **Dungeon Simulator 2.0**: 
+  - Uses official `TamaData` properties for real-time stat calculation.
+  - Calculates exploration results (Combat, Treasure, Traps) based on party-wide stat totals.
+  - **Test Command**: Press `D` in Editor to simulate a 3-Tama party expedition.
+
+### UI Architecture Improvements
+- **Dungeon UI Preparation**: `DungeonSlot` and `DungeonSettingData` added to support dynamic dungeon lists.
+- **Initialization**: `DungeonManager` added to the `GameSystem` boot sequence.
 
 
 ---

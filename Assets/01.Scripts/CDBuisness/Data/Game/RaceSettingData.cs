@@ -34,7 +34,7 @@ public struct StatGroup
     public float AGI;
     public float INT;
     public float LUK;
-    public float STA;
+    public float VIT;
     public float END;
 
     // 인덱서 추가로 루프에서 사용 가능하게 함
@@ -48,7 +48,7 @@ public struct StatGroup
                 StatType.AGI => AGI,
                 StatType.INT => INT,
                 StatType.LUK => LUK,
-                StatType.STA => STA,
+                StatType.VIT => VIT,
                 StatType.END => END,
                 _ => 0f
             };

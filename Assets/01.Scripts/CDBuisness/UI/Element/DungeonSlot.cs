@@ -13,9 +13,9 @@ public class DungeonSlot : BaseSlot
     [SerializeField] private TextUI m_NameText; 
     [SerializeField] private TextUI m_GradeText; // 종합 등급 표시용
 
-    private CharacterData m_CharacterData;
+    private TamaData m_CharacterData;
 
-    public void SetData(CharacterData _data)
+    public void SetData(TamaData _data)
     {
         m_CharacterData = _data;
         SetClickEvent();

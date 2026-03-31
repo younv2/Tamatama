@@ -6,7 +6,7 @@ using System.Collections.Generic;
 [Serializable]
 public class PlayerData
 {
-    public List<CharacterData> Characters = new();
+    public List<TamaData> Characters = new();
     public HatchData HatchData { get; private set; } = new();
     public InventoryData InventoryData { get; private set; } = new();
 

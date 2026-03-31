@@ -35,7 +35,7 @@ public class TamaManager : Singleton<TamaManager>, IInitializable
         }
     }
 
-    public void SpawnTama(CharacterData _data)
+    public void SpawnTama(TamaData _data)
     {
         GameObject go = new GameObject($"Tama_{_data.Name}");
         go.transform.SetParent(m_TamaRoot);

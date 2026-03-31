@@ -29,8 +29,9 @@ public class GameSystem : MonoSingleton<GameSystem>
         // HatchSystem은 DataManager가 완료된 후에 안전하게 실행
         await HatchSystem.Instance.InitAsync();
         
-        // 맵 및 그리드 시스템 초기화
+        // 맵, 그리드, 던전 시스템 초기화
         await GridManager.Instance.InitAsync();
+        await DungeonManager.Instance.InitAsync();
         
         // Tama들을 맵에 소환
         await TamaManager.Instance.InitAsync();
@@ -44,6 +45,27 @@ public class GameSystem : MonoSingleton<GameSystem>
             // 인간 알 추가 (테스트용)
             PlayerInventoryUtil.AddItem("human_egg_01", 1);
             CDLogger.Log("인간 알(human_egg_01) 1개가 추가되었습니다. (Space Bar)", CDLogType.Gameplay);
+        }
+
+        if (Input.GetKeyDown(KeyCode.D))
+        {
+            // 던전 시뮬레이션 테스트
+            var dungeons = DungeonManager.Instance.GetAllDungeons();
+            if (dungeons.Count > 0)
+            {
+                var party = DataManager.Instance.PlayerData.Characters;
+                if (party.Count > 0)
+                {
+                    // 최대 3명까지만 파티 구성
+                    var testParty = party.GetRange(0, Mathf.Min(3, party.Count));
+                    var simulator = new DungeonSimulator(dungeons[0], testParty);
+                    simulator.StartSimulation();
+                }
+                else
+                {
+                    CDLogger.LogWarning("던전에 보낼 타마가 없습니다!");
+                }
+            }
         }
 #endif
     }

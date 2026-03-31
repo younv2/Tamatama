@@ -48,6 +48,7 @@ MonoBehaviour:
     - Personality
     - VisualParts
     - Building
+    - Dungeon
     IsSplitFiles: 1
     GroupByColumn: 
     KeyColumn: 

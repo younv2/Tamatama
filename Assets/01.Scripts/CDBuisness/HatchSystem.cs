@@ -194,7 +194,7 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
         }
 
         // 2. 캐릭터 기본 생성
-        CharacterData newChar = new CharacterData();
+        TamaData newChar = new TamaData();
         newChar.RaceType = egg.RaceType;
         newChar.Name = $"{egg.RaceType}_{UnityEngine.Random.Range(100, 999)}"; // 임시 이름
         newChar.BaseBodyId = raceData.BaseBodyId;
@@ -279,7 +279,7 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
         return (StatGrade)finalScore;
     }
 
-    private void GenerateVisualDNA(CharacterData _char, RaceSettingDataElement _race)
+    private void GenerateVisualDNA(TamaData _char, RaceSettingDataElement _race)
     {
         if (_race.ReqParts == null || _race.ReqParts.Count == 0) return;
 

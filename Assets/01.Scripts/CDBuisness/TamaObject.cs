@@ -6,14 +6,14 @@ using Unity.VisualScripting;
 
 public class TamaObject : MonoBehaviour
 {
-    private CharacterData m_Data;
+    private TamaData m_Data;
     private SpriteRenderer m_Renderer;
     private CancellationTokenSource m_Cts;
 
     private Vector2 m_TargetPos;
     private float m_MoveSpeed = 2f;
 
-    public void Init(CharacterData _data)
+    public void Init(TamaData _data)
     {
         m_Data = _data;
         m_Renderer = gameObject.GetOrAddComponent<SpriteRenderer>();
