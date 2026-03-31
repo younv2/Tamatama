@@ -12,10 +12,10 @@ public static class ItemEffectHandler
         switch (type)
         {
             case ItemType.Egg:
-                return ProcessEggEffect(_itemId);
+                return ProcessEggEffect(ItemMetaDataUtil.GetItemTargetIdInId(_itemId));
 
             case ItemType.Goods:
-                return ProcessGoodsEffect(_itemId);
+                return ProcessGoodsEffect(ItemMetaDataUtil.GetItemTargetIdInId(_itemId));
 
             default:
                 CDLogger.LogWarning($"아이템 타입({type})에 대한 효과 로직이 정의되지 않았습니다.");

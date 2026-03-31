@@ -36,6 +36,16 @@ public static class ItemMetaDataUtil
         }
         return data.Type;
     }
+    public static string GetItemTargetIdInId(string _itemId)
+    {
+        var data = GetItemMetaData(_itemId);
+        if (data == null)
+        {
+            CDLogger.LogError($"[ItemMetaDataUtil] 아이템 데이터를 찾을 수 없어 타입을 알 수 없습니다: {_itemId}");
+            return null;
+        }
+        return data.TargetId;
+    }
 
     // ID에서 등급 추출 (데이터 필드 기반으로 변경)
     public static ItemGrade GetItemGradeInId(string _itemId)

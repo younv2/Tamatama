@@ -36,7 +36,7 @@ public class PlayerData
     }
     private void GiveStarterItems()
     {
-        PlayerInventoryUtil.AddItem("Egg_Normal_Human_1", 3);
+        PlayerInventoryUtil.AddItem("human_egg_01", 3);
     }
 
 }

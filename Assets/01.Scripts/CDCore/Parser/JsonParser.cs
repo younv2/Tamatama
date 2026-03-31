@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Newtonsoft.Json;
 using UnityEngine;
 
@@ -5,6 +6,11 @@ namespace CD.Core
 {
     public static class JsonParser
     {
+        private static readonly JsonSerializerSettings m_DefaultSettings = new JsonSerializerSettings
+        {
+            Converters = new List<JsonConverter> { new UniversalSingleOrArrayConverter() }
+        };
+
         public static T ParseJsonToObjectByPath<T>(string _path) where T: new()
         {
             string json = ParseToStringByPath(_path);
@@ -15,7 +21,7 @@ namespace CD.Core
             }
             try
             {
-                var raw = JsonConvert.DeserializeObject<T>(json);
+                var raw = JsonConvert.DeserializeObject<T>(json, m_DefaultSettings);
 
                 if (raw != null)
                 {

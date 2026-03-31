@@ -35,6 +35,11 @@ public class BasePopupEditor : Editor
             // 2. 찾은 클래스가 BasePopup을 상속받은 자식 클래스일 때만 선을 긋습니다.
             if (declaringType != null && declaringType.IsSubclassOf(typeof(BasePopup)) && !hasDrawnDivider)
             {
+                EditorGUILayout.Space(15);
+                if (GUILayout.Button("Base팝업 컴포넌트 세팅", GUILayout.Height(30)))
+                {
+                    AssignBaseProperties();
+                }
                 EditorGUILayout.Space(10);
                 EditorGUILayout.LabelField("[Derived Property]", EditorStyles.boldLabel);
                 EditorGUILayout.LabelField("", GUI.skin.horizontalSlider);
@@ -44,11 +49,7 @@ public class BasePopupEditor : Editor
             EditorGUILayout.PropertyField(iterator, true);
         }
 
-        EditorGUILayout.Space(15);
-        if (GUILayout.Button("Base팝업 컴포넌트 세팅", GUILayout.Height(30)))
-        {
-            AssignBaseProperties();
-        }
+        
 
         serializedObject.ApplyModifiedProperties();
     }
