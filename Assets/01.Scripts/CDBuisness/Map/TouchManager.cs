@@ -99,11 +99,14 @@ public class TouchManager : MonoSingleton<TouchManager>
         // 줌 범위 제한 및 부드러운 적용
         m_TargetZoom = Mathf.Clamp(m_TargetZoom, MinZoom, MaxZoom);
         m_MainCam.orthographicSize = Mathf.Lerp(m_MainCam.orthographicSize, m_TargetZoom, Time.deltaTime * 10f);
+
+        // [중요] 줌 변경 후에도 즉시 카메라 위치 보정 (화면 밖으로 나가지 않게)
+        ClampCameraPosition();
     }
 
     private void HandleNormalMode()
     {
-        // 1. 드래그 시작 (UI 위가 아닐 때만)
+        // 1. 드래그 시작
         if (Input.GetMouseButtonDown(0))
         {
             if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
@@ -127,12 +130,10 @@ public class TouchManager : MonoSingleton<TouchManager>
                                        diff.y / screenHeight * camSize * 2, 0);
 
             Vector3 targetPos = m_CamStartPos - move;
-
-            targetPos.x = Mathf.Clamp(targetPos.x, MinBounds.x, MaxBounds.x);
-            targetPos.y = Mathf.Clamp(targetPos.y, MinBounds.y, MaxBounds.y);
-            targetPos.z = -10f;
-
             m_MainCam.transform.position = targetPos;
+            
+            // 드래그 중에도 실시간으로 경계 제한 적용
+            ClampCameraPosition();
         }
 
         // 3. 드래그 종료
@@ -147,6 +148,35 @@ public class TouchManager : MonoSingleton<TouchManager>
                 m_IsDragging = false;
             }
         }
+    }
+
+    /// <summary>
+    /// 카메라의 현재 줌 상태와 화면 비율을 계산하여 맵 밖으로 나가지 않도록 고정합니다.
+    /// </summary>
+    private void ClampCameraPosition()
+    {
+        if (m_MainCam == null) return;
+
+        float camHeight = m_MainCam.orthographicSize;
+        float camWidth = camHeight * m_MainCam.aspect;
+
+        // 카메라가 움직일 수 있는 실제 범위 계산
+        float minX = MinBounds.x + camWidth;
+        float maxX = MaxBounds.x - camWidth;
+        float minY = MinBounds.y + camHeight;
+        float maxY = MaxBounds.y - camHeight;
+
+        Vector3 targetPos = m_MainCam.transform.position;
+
+        // 만약 줌을 너무 많이 해서 화면 크기가 맵보다 크다면 중앙에 고정
+        if (minX > maxX) targetPos.x = (MinBounds.x + MaxBounds.x) / 2f;
+        else targetPos.x = Mathf.Clamp(targetPos.x, minX, maxX);
+
+        if (minY > maxY) targetPos.y = (MinBounds.y + MaxBounds.y) / 2f;
+        else targetPos.y = Mathf.Clamp(targetPos.y, minY, maxY);
+
+        targetPos.z = -10f;
+        m_MainCam.transform.position = targetPos;
     }
 
     private void OnMapClick()

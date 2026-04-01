@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13b75c95f34a00d4e8c04f76b73312e6, type: 3}
+  m_Name: Portal
+  m_EditorClassIdentifier: Unity.2D.Tilemap.Extras::UnityEngine.Tilemaps.AnimatedTile
+  m_AnimatedSprites:
+  - {fileID: 1638570053593548551, guid: b89c0aeaa973ee743bb041759f5576c5, type: 3}
+  - {fileID: 8582892094758232409, guid: b89c0aeaa973ee743bb041759f5576c5, type: 3}
+  - {fileID: -7432140700664573134, guid: b89c0aeaa973ee743bb041759f5576c5, type: 3}
+  - {fileID: 767127773040511604, guid: b89c0aeaa973ee743bb041759f5576c5, type: 3}
+  - {fileID: -3381600584621083677, guid: b89c0aeaa973ee743bb041759f5576c5, type: 3}
+  - {fileID: 3709752167898754751, guid: b89c0aeaa973ee743bb041759f5576c5, type: 3}
+  - {fileID: -1591782096905244998, guid: b89c0aeaa973ee743bb041759f5576c5, type: 3}
+  - {fileID: 5484877621636173922, guid: b89c0aeaa973ee743bb041759f5576c5, type: 3}
+  m_MinSpeed: 10
+  m_MaxSpeed: 10
+  m_AnimationStartTime: 0
+  m_AnimationStartFrame: 0
+  m_TileColliderType: 0
+  m_TileAnimationFlags: 0
