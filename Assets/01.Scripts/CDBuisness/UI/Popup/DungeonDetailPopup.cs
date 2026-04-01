@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using CD.Core;
 using UnityEngine.UI;
+using Cysharp.Threading.Tasks;
 
 public class DungeonDetailPopup : BasePopup
 {
@@ -109,8 +110,7 @@ public class DungeonDetailPopup : BasePopup
         UIManager.Instance.ClosePopup<DungeonDetailPopup>();
         UIManager.Instance.ClosePopup<DungeonListPopup>();
 
-        // 2. 시뮬레이터 가동 (나중에 실제 연출 씬으로 전환 가능)
-        var simulator = new DungeonSimulator(m_Data, m_SelectedParty);
-        simulator.StartSimulation();
+        // 2. 파견 연출 및 시뮬레이션 시작 (비동기)
+        DungeonManager.Instance.StartExpeditionAsync(m_Data, m_SelectedParty).Forget();
     }
 }

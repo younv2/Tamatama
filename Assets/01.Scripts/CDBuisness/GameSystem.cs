@@ -56,10 +56,12 @@ public class GameSystem : MonoSingleton<GameSystem>
                 var party = DataManager.Instance.PlayerData.Characters;
                 if (party.Count > 0)
                 {
-                    // 최대 3명까지만 파티 구성
-                    var testParty = party.GetRange(0, Mathf.Min(3, party.Count));
-                    var simulator = new DungeonSimulator(dungeons[0], testParty);
-                    simulator.StartSimulation();
+                    // 최대 4명까지만 파티 구성 (글로벌 설정 반영)
+                    int maxSize = DataManager.Instance.GameData.GlobalConfigSettingData.MaxDungeonPartySize;
+                    var testParty = party.GetRange(0, Mathf.Min(maxSize, party.Count));
+                    
+                    // 연출 포함 탐험 시작
+                    DungeonManager.Instance.StartExpeditionAsync(dungeons[0], testParty).Forget();
                 }
                 else
                 {

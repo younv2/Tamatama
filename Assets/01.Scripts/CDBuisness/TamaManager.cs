@@ -2,6 +2,8 @@ using UnityEngine;
 using CD.Core;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
+using System.Linq;
+using System.Threading;
 
 public class TamaManager : Singleton<TamaManager>, IInitializable
 {
@@ -9,6 +11,8 @@ public class TamaManager : Singleton<TamaManager>, IInitializable
     private Transform m_TamaRoot;
     private bool m_IsInit = false;
     public bool IsInit => m_IsInit;
+
+    private CancellationTokenSource m_Cts = new();
 
     public async UniTask InitAsync()
     {
@@ -40,13 +44,45 @@ public class TamaManager : Singleton<TamaManager>, IInitializable
         GameObject go = new GameObject($"Tama_{_data.Name}");
         go.transform.SetParent(m_TamaRoot);
         
-        // 랜덤한 시작 위치 (0~3 범위 내)
-        go.transform.position = new Vector3(Random.Range(-3f, 3f), Random.Range(-3f, 3f), 0);
+        // [수정] 안전한 스폰 위치 찾기
+        go.transform.position = GetRandomWalkablePos();
         
         TamaObject tama = go.AddComponent<TamaObject>();
         tama.Init(_data);
         
         m_TamaList.Add(tama);
+    }
+
+    private Vector3 GetRandomWalkablePos()
+    {
+        int retryLimit = 20;
+        while (retryLimit > 0)
+        {
+            Vector3 randomPos = new Vector3(Random.Range(-5f, 5f), Random.Range(-5f, 5f), 0);
+            Vector2Int cell = GridManager.Instance.WorldToCell(randomPos);
+            
+            if (GridManager.Instance.IsWalkable(cell))
+            {
+                return GridManager.Instance.CellToWorld(cell);
+            }
+            retryLimit--;
+        }
+        return Vector3.zero; // 최후의 수단으로 중앙 반환
+    }
+
+    public List<TamaObject> GetTamaObjects(List<TamaData> _dataList)
+    {
+        var ids = _dataList.Select(d => d.TamaId).ToList();
+        return m_TamaList.Where(t => ids.Contains(t.Data.TamaId)).ToList();
+    }
+
+    /// <summary>
+    /// 여러 타마를 동시에 특정 위치로 이동시킵니다.
+    /// </summary>
+    public async UniTask MoveTamasToAsync(List<TamaObject> _tamas, Vector3 _targetPos)
+    {
+        var tasks = _tamas.Select(t => t.MoveToAsync(_targetPos, m_Cts.Token));
+        await UniTask.WhenAll(tasks);
     }
 
     public void ClearAll()
