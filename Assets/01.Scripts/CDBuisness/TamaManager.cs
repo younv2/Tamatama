@@ -85,6 +85,31 @@ public class TamaManager : Singleton<TamaManager>, IInitializable
         await UniTask.WhenAll(tasks);
     }
 
+    /// <summary>
+    /// 특정 좌표 근처에 있는 가장 가까운 타마를 반환합니다. (물리 콜라이더 미사용)
+    /// </summary>
+    public TamaObject GetTamaAtPosition(Vector3 _worldPos, float _radius = 0.5f)
+    {
+        TamaObject closest = null;
+        float minDistance = _radius;
+
+        foreach (var tama in m_TamaList)
+        {
+            if (tama == null || !tama.gameObject.activeInHierarchy) continue;
+
+            float dist = Vector2.Distance(_worldPos, tama.transform.position);
+            if (dist < minDistance)
+            {
+                minDistance = dist;
+                closest = tama;
+
+                // 아주 가까운 타마를 찾았다면 즉시 반환 (최적화)
+                if (minDistance < 0.1f) break;
+            }
+        }
+        return closest;
+    }
+
     public void ClearAll()
     {
         foreach (var tama in m_TamaList)

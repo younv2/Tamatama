@@ -182,7 +182,29 @@ public class TouchManager : MonoSingleton<TouchManager>
     private void OnMapClick()
     {
         Vector3 worldPos = GetMouseWorldPos();
-        CDLogger.Log($"맵 클릭됨: {worldPos}", CDLogType.Gameplay);
+        
+        // 1. 타마 감지 (거리 기반)
+        var tama = TamaManager.Instance.GetTamaAtPosition(worldPos, 0.5f);
+        if (tama != null)
+        {
+            CDLogger.Log($"타마 클릭됨: {tama.Data.Name}", CDLogType.UI);
+            var popup = UIManager.Instance.ShowPopup<TamaDetailPopup>(CanvasType.HUD_Overlay);
+            if (popup != null) popup.SetData(tama.Data);
+            return;
+        }
+
+        // 2. 건물 감지 (그리드 기반)
+        Vector2Int cellPos = GridManager.Instance.WorldToCell(worldPos);
+        var entity = GridManager.Instance.GetEntityAt(cellPos);
+        if (entity != null)
+        {
+            CDLogger.Log($"건물 클릭됨: {entity.EntityId}", CDLogType.UI);
+            // 여기에 건물의 종류에 따른 팝업 호출 로직 추가 가능
+            // 예: entity.OnClicked();
+            return;
+        }
+
+        CDLogger.Log($"맵 빈 공간 클릭됨: {worldPos} (Cell: {cellPos})", CDLogType.Gameplay);
     }
 
     private void HandlePlacementMode()

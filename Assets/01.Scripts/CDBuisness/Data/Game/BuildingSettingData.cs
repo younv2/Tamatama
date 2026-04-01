@@ -42,7 +42,7 @@ public class BuildingSettingDataElement
     [JsonConverter(typeof(SingleOrArrayConverter<int>))]
     public List<int> Costs = new();
 
-    public string PrefabId;
+    public string SpritePath; // [수정] PrefabId -> SpritePath
     public BuildingInteractionType InteractionType; // None, Rest, Work, Play
 
     public Vector2Int GetSize()

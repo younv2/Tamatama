@@ -12,7 +12,7 @@ public class ItemSettingData
 public class ItemSettingDataElement
 {
     public string Id;
-    public string SpriteName;
+    public string IconImagePath; // [수정] SpriteName -> IconImagePath
     public long MaxStack;   // long으로 변경
     
     // 명시적 속성 필드

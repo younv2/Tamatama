@@ -1,5 +1,6 @@
 using UnityEngine;
 using CD.Core;
+using Cysharp.Threading.Tasks;
 
 /// <summary>
 /// 건물을 그리드에 배치하는 논리 로직을 담당하는 순수 클래스 싱글톤
@@ -12,7 +13,7 @@ public class PlacementManager : Singleton<PlacementManager>
     /// <summary>
     /// 외부에서 호출하여 배치 모드 시작
     /// </summary>
-    public void StartPlacement(string _buildingId, Vector2Int _size)
+    public void StartPlacement(string _buildingId, Vector2Int _size, string _spritePath)
     {
         // 1. 기존 프리뷰 제거
         if (m_CurrentPreview != null) Object.Destroy(m_CurrentPreview.gameObject);
@@ -22,18 +23,31 @@ public class PlacementManager : Singleton<PlacementManager>
         m_CurrentPreview = go.AddComponent<BuildingObject>();
         m_CurrentPreview.EntityId = _buildingId;
         m_CurrentPreview.Size = _size;
-        
-        var sr = go.GetComponent<SpriteRenderer>();
-        sr.sprite = CreatePlaceholderSprite();
-        go.transform.localScale = new Vector3(_size.x, _size.y, 1f); 
+
+        // [수정] 풀 경로를 사용하여 실제 스프라이트 로드
+        LoadBuildingSpriteAsync(go, _spritePath).Forget();
 
         m_IsPlacementMode = true;
-        
+
         // 터치 매니저 모드 변경
         TouchManager.Instance.SetInputMode(GameInputMode.Placement);
-        
-        CDLogger.Log($"배치 모드 시작: {_buildingId}", CDLogType.Gameplay);
+
+        CDLogger.Log($"배치 모드 시작: {_buildingId} (Size: {_size})", CDLogType.Gameplay);
     }
+
+    private async UniTaskVoid LoadBuildingSpriteAsync(GameObject _go, string _spritePath)
+    {
+        var sr = _go.GetComponent<SpriteRenderer>();
+        if (sr == null) sr = _go.AddComponent<SpriteRenderer>();
+
+        // 시트의 풀 어드레서블 경로로 로드
+        var sprite = await ResourcesSystem.Instance.LoadResourceAsync<Sprite>(_spritePath);
+        if (sprite != null && sr != null)
+        {
+            sr.sprite = sprite;
+        }
+    }
+
 
     /// <summary>
     /// TouchManager에 의해 매 프레임 호출됨
