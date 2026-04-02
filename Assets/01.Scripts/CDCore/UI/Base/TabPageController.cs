@@ -22,6 +22,7 @@ namespace CD.Core
 
         public int PageIndex => m_PageIndex;
         public TabPage CurrentPage => (m_PageIndex >= 0 && m_PageIndex < m_TabPageInfo.Count) ? m_TabPageInfo[m_PageIndex].PageObject : null;
+        public IReadOnlyList<TabPageInfo> TabPageInfos => m_TabPageInfo;
 
         private void Awake()
         {

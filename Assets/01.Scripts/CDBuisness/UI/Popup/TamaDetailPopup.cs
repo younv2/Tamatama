@@ -1,42 +1,46 @@
 using CD.Core;
-using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
-using Cysharp.Threading.Tasks;
 
 public class TamaDetailPopup : BasePopup
 {
     [Header("[Common Info]")]
     [SerializeField] private TextUI m_NameText;
     [SerializeField] private TextUI m_LevelText;
-    [SerializeField] private TextUI m_TCodeText; // 성격 이름 표시용
-    [SerializeField] private Image m_PortraitImg; // 캐릭터 전신 샷
+    [SerializeField] private TextUI m_TCodeText; 
+    [SerializeField] private Image m_PortraitImg; 
 
-    [Header("[Tab 1: Adventure & Equipment]")]
-    [SerializeField] private GameObject m_AdventurePage;
-    [SerializeField] private Image[] m_EquipSlots; // 무기, 갑옷, 반지, 목걸이 등
+    [Header("[Equipment Area (Top)]")]
+    [SerializeField] private Image[] m_EquipSlots; 
 
-    [Header("[Tab 2: Capability & Skills]")]
-    [SerializeField] private GameObject m_CapabilityPage;
-    [SerializeField] private RadarChart m_StatChart;
-    [SerializeField] private TextUI[] m_StatGradeTexts; // STR, AGI... 등급 텍스트
-    [SerializeField] private TextUI[] m_StatValueTexts; // STR, AGI... 수치 텍스트
-    [SerializeField] private SkillSlot m_SkillSlotPrefab;
-    [SerializeField] private Transform m_SkillContainer;
+    [Header("[Sub Interaction Area]")]
+    [SerializeField] private TabPageController m_TabController;
 
     private TamaData m_Data;
-    private SimpleObjectPool<SkillSlot> m_SkillPool = new();
 
-    public override void OnPopupInit()
-    {
-        m_SkillPool.Init(m_SkillSlotPrefab, m_SkillContainer);
-        m_SkillSlotPrefab.gameObject.SetActive(false);
-    }
+    public override void OnPopupInit() { }
 
     public void SetData(TamaData _data)
     {
         m_Data = _data;
+
+        // TabPageController가 관리하는 모든 페이지를 순회하며 데이터 주입 및 갱신
+        if (m_TabController != null)
+        {
+            foreach (var info in m_TabController.TabPageInfos)
+            {
+                if (info.PageObject == null) continue;
+
+                // 1. 스탯 페이지
+                if (info.PageObject is TamaStatPage statPage) statPage.SetData(m_Data);
+                // 2. 상세 정보 페이지
+                else if (info.PageObject is TamaDetailPage detailPage) detailPage.SetData(m_Data);
+                // 3. 메뉴 페이지
+                else if (info.PageObject is TamaMenuPage menuPage) menuPage.SetData(m_Data);
+            }
+        }
+
         UpdateUI();
     }
 
@@ -45,90 +49,27 @@ public class TamaDetailPopup : BasePopup
         if (m_Data == null) return;
 
         // 1. 공통 정보 갱신
-        m_NameText.text = m_Data.Name;
-        m_LevelText.text = $"Lv.{m_Data.Level}";
+        if (m_NameText != null) m_NameText.text = m_Data.Name;
+        if (m_LevelText != null) m_LevelText.text = $"Lv.{m_Data.Level}";
         
         var pType = m_Data.Tendency.GetPersonalityType();
-        m_TCodeText.text = $"[ {pType.GetLocalizedName()} ]";
+        if (m_TCodeText != null) m_TCodeText.text = $"[ {pType.GetLocalizedName()} ]";
 
-        // 2. 캐릭터 외형 로드 (DNA 기반 - 현재는 간단히 색상/스프라이트 처리)
-        // LoadPortraitAsync().Forget();
-
-        // 3. 탭 데이터 갱신
-        UpdateAdventureTab();
-        UpdateCapabilityTab();
-    }
-
-    private void UpdateAdventureTab()
-    {
-        // 장비 아이콘 로드 로직 (나중에 인벤토리와 연동)
-        foreach (var slot in m_EquipSlots)
-        {
-            // 빈 슬롯 처리
-            // slot.sprite = null; 
-        }
-    }
-
-    private void UpdateCapabilityTab()
-    {
-        // 레이더 차트 갱신
-        UpdateStatChart();
-
-        // 스탯 등급 및 수치 텍스트 갱신
-        UpdateStatTexts();
-
-        // 스킬 목록 갱신
-        m_SkillPool.ReleaseAll();
-        foreach (var skillId in m_Data.FixedSkills)
-        {
-            var slot = m_SkillPool.Get();
-            slot.SetData(skillId); // 스킬 데이터 연결
-        }
-    }
-
-    private void UpdateStatChart()
-    {
-        if (m_StatChart == null) return;
-
-        int maxGradeVal = (int)StatGrade.SSS; 
-        m_StatChart.UpdateGridLevels(maxGradeVal);
-
-        StatType[] mainTypes = { StatType.STR, StatType.AGI, StatType.INT, StatType.LUK, StatType.VIT, StatType.END };
-        float[] stats = new float[mainTypes.Length];
-        string[] statsName = new string[mainTypes.Length];
+        // 2. 장비 영역 갱신
+        UpdateEquipmentUI();
         
-        for (int i = 0; i < mainTypes.Length; i++)
+        // 3. 현재 열려있는 하위 페이지 강제 갱신 (이미 SetData에서 호출했을 수 있으나 확실히 함)
+        if (m_TabController != null && m_TabController.CurrentPage != null)
         {
-            StatType type = mainTypes[i];
-            statsName[i] = type.ToString();
-            
-            // [수정] GetStat을 통해 데이터 안전하게 접근
-            var stat = m_Data.GetStat(type);
-            stats[i] = (int)(stat.Grade + 1) / (float)(maxGradeVal + 1);
-        }
-        m_StatChart.UpdateElements(stats, statsName);
-    }
-
-    private void UpdateStatTexts()
-    {
-        StatType[] order = { StatType.STR, StatType.AGI, StatType.INT, StatType.LUK, StatType.VIT, StatType.END };
-        
-        for (int i = 0; i < order.Length; i++)
-        {
-            if (i >= m_StatGradeTexts.Length) break;
-            
-            var stat = m_Data.GetStat(order[i]);
-            if (stat != null)
-            {
-                m_StatGradeTexts[i].text = stat.Grade.ToString();
-                m_StatValueTexts[i].text = stat.MaxValue.ToString("F0");
-            }
+            // 각 페이지 타입별로 RefreshUI() 호출 (동일한 인터페이스를 쓰면 더 깔끔하나 현재는 명시적으로 수행)
+            if (m_TabController.CurrentPage is TamaStatPage statPage) statPage.RefreshUI();
+            else if (m_TabController.CurrentPage is TamaDetailPage detailPage) detailPage.RefreshUI();
         }
     }
 
-    public override void Hide()
+    private void UpdateEquipmentUI()
     {
-        m_SkillPool.ReleaseAll();
-        base.Hide();
+        if (m_EquipSlots == null) return;
+        // TODO: 장착 데이터 바인딩 로직 구현 예정
     }
 }

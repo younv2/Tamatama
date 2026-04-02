@@ -19,8 +19,6 @@ public static class Pathfinder
         Vector2Int start = GridManager.Instance.WorldToCell(_start);
         Vector2Int target = GridManager.Instance.WorldToCell(_target);
 
-        CDLogger.Log($"[Pathfinder] 검색 시작: {start} -> {target}", CDLogType.System);
-
         if (start == target) return null;
         if (!GridManager.Instance.IsWalkable(target))
         {
@@ -39,7 +37,6 @@ public static class Pathfinder
             if (current.Pos == target)
             {
                 var path = ReconstructPath(current);
-                CDLogger.Log($"[Pathfinder] 경로 발견! (방 개수: {path.Count})", CDLogType.System);
                 return path;
             }
 

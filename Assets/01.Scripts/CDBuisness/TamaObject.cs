@@ -190,7 +190,6 @@ public class TamaObject : MonoBehaviour
         StopCurrentAction(); 
         var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(_token, m_ActionCts.Token);
         
-        CDLogger.Log($"[Wandering] '{m_Data.Name}' 새로운 목적지 탐색: {target}", CDLogType.Gameplay);
         List<Vector3> path = Pathfinder.FindPath(transform.position, target);
 
         if (path != null) {
