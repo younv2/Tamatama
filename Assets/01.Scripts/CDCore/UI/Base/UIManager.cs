@@ -16,6 +16,7 @@ using Cysharp.Threading.Tasks;
 using System;
 using System.Collections.Generic;
 using System.Threading;
+using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -36,8 +37,11 @@ namespace CD.Core
 
         public Action<BasePopup> OnPopupClosed;
 
-        public UniTask InitAsync()
+        public async Task<UniTask> InitAsync()
         {
+            await CameraManager.Instance.InitAsync();
+            await SafeAreaManager.Instance.InitAsync();
+
             var canvasTypes = Enum.GetValues(typeof(CanvasType));
             foreach (CanvasType type in canvasTypes)
             {
@@ -49,8 +53,6 @@ namespace CD.Core
             m_TooltipHandler.Init();
 
             IsInit = true;
-            CameraManager.Instance.InitAsync();
-            SafeAreaManager.Instance.InitAsync();
 
             return UniTask.CompletedTask;
         }
@@ -355,6 +357,11 @@ namespace CD.Core
         public void ShowToastMessage(string _str, float _duration = 1f, CancellationToken _token = default)
         {
             m_ToastHandler.ShowToastMsg(_str,_duration,_token);
+        }
+
+        UniTask IInitializable.InitAsync()
+        {
+            throw new NotImplementedException();
         }
         #endregion
 
