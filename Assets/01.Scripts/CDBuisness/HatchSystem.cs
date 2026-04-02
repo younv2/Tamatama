@@ -5,35 +5,24 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 using UnityEngine;
+using System.Linq;
 
 public class HatchSystem : Singleton<HatchSystem>, IInitializable
 {
     private CancellationTokenSource m_Cts;
-
     private bool m_IsInit = false;
-
     public bool IsInit => m_IsInit;
 
     public async UniTask InitAsync()
     {
         m_Cts = new CancellationTokenSource();
-        
-        // DataManager가 초기화될 때까지 대기
         await UniTask.WaitUntil(() => DataManager.Instance != null && DataManager.Instance.IsInit);
-        
-        if (DataManager.Instance.PlayerData == null)
-        {
-            CDLogger.LogError("[HatchSystem] PlayerData가 Null입니다. 타이머를 재개할 수 없습니다.");
-            return;
-        }
+        if (DataManager.Instance.PlayerData == null) return;
 
         CheckAllHatchingProgress();
-        
-        // 글로벌 부화 업데이트 루프 시작
         StartGlobalHatchUpdateLoop().Forget();
-        
-        m_IsInit = true; // 초기화 완료 표시
-        CDLogger.Log("HatchSystem 초기화 완료 (글로벌 타이머 시작)", CDLogType.System);
+        m_IsInit = true;
+        CDLogger.Log("HatchSystem 초기화 완료", CDLogType.System);
     }
 
     private async UniTaskVoid StartGlobalHatchUpdateLoop()
@@ -41,47 +30,36 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
         while (!m_Cts.IsCancellationRequested)
         {
             CheckAllHatchingProgress();
-            
             await UniTask.Delay(1000, cancellationToken: m_Cts.Token);
         }
     }
 
-
-    // 부화 시작 (성공 여부 반환)
     public bool StartHatch(string _originalItemId, EggSettingDataElement _eggDetail, int _nestIdx = -1, int _eggIdx = -1)
     {
         if (_eggDetail == null) return false;
-
-        var playerData = DataManager.Instance.PlayerData;
-
-        // 슬롯 자동 찾기 로직
         if (_nestIdx == -1 || _eggIdx == -1)
         {
             if (!FindFirstEmptySlot(out _nestIdx, out _eggIdx))
             {
                 UIManager.Instance.ShowToastMessage("사용 가능한 빈 둥지가 없습니다!");
-                return false; // 실패 반환
+                return false;
             }
         }
 
-        var slotData = playerData.HatchData.Nests[_nestIdx].Eggs[_eggIdx];
-
+        var slotData = DataManager.Instance.PlayerData.HatchData.Nests[_nestIdx].Eggs[_eggIdx];
         double duration = UnityEngine.Random.Range((float)_eggDetail.MinHatchTime, (float)_eggDetail.MaxHatchTime);
         
-        slotData.RaceType = _eggDetail.RaceId; // RaceId가 이제 RaceType(Enum)이므로 직접 할당
-
-        slotData.ItemId = _originalItemId; // 원본 아이템 ID 저장 (UI에서 인벤토리 정보 참조용)
+        slotData.RaceType = _eggDetail.RaceId;
+        slotData.ItemId = _originalItemId;
         slotData.State = HatchState.Hatching;
         slotData.StartTime = TimeManager.Instance.GetRealTime();
         slotData.EndTime = slotData.StartTime.AddSeconds(duration);
         slotData.TotalHatchTime = duration;
 
-        CDLogger.Log($"{_originalItemId} 부화 시작! 종족: {slotData.RaceType}, Nest[{_nestIdx}] Slot[{_eggIdx}], 완료 예정: {slotData.EndTime}", CDLogType.Gameplay);
-        
-        return true; // 성공 반환
+        CDLogger.Log($"{_originalItemId} 부화 시작!", CDLogType.Gameplay);
+        return true;
     }
 
-    // 빈 슬롯 찾기 도우미
     private bool FindFirstEmptySlot(out int _nestIdx, out int _eggIdx)
     {
         var nests = DataManager.Instance.PlayerData.HatchData.Nests;
@@ -91,23 +69,16 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
             {
                 if (nests[i].Eggs[j].State == HatchState.Empty)
                 {
-                    _nestIdx = i;
-                    _eggIdx = j;
-                    return true;
+                    _nestIdx = i; _eggIdx = j; return true;
                 }
             }
         }
-        _nestIdx = -1;
-        _eggIdx = -1;
-        return false;
+        _nestIdx = -1; _eggIdx = -1; return false;
     }
 
-    // 모든 슬롯의 부화 완료 여부 체크 (글로벌 루프 및 초기화 시 사용)
     public void CheckAllHatchingProgress()
     {
-        if (DataManager.Instance?.PlayerData?.HatchData?.Nests == null)
-            return;
-
+        if (DataManager.Instance?.PlayerData?.HatchData?.Nests == null) return;
         var nests = DataManager.Instance.PlayerData.HatchData.Nests;
         var now = TimeManager.Instance.GetRealTime();
 
@@ -116,14 +87,9 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
             for (int j = 0; j < nests[i].Eggs.Count; j++)
             {
                 var egg = nests[i].Eggs[j];
-                
-                // 부화 중인데 시간이 다 됐으면 완료 상태로 변경
                 if (egg.State == HatchState.Hatching && now >= egg.EndTime)
                 {
                     egg.State = HatchState.EndHatch;
-                    CDLogger.Log($"알 부화 완료! Nest[{i}], Egg[{j}]", CDLogType.Gameplay);
-                    
-                    // UI와 데이터 저장을 위해 이벤트 발행
                     EventBus.Publish(new HatchCompleteEvent { NestIdx = i, EggIdx = j });
                 }
             }
@@ -134,13 +100,11 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
     {
         var nest = DataManager.Instance.PlayerData.HatchData.Nests[_nestIdx];
         var egg = nest.Eggs[_eggIdx];
-
         if (egg.State != HatchState.Hatching) return;
 
         egg.EndTime = egg.EndTime.AddSeconds(-_time);
-        if(GetRemainingTime(_nestIdx,_eggIdx).TotalSeconds <= 0)
+        if (GetRemainingTime(_nestIdx, _eggIdx).TotalSeconds <= 0)
         {
-        
             egg.State = HatchState.EndHatch;
         }
     }
@@ -149,30 +113,25 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
     {
         var nest = DataManager.Instance.PlayerData.HatchData.Nests[_nestIdx];
         var egg = nest.Eggs[_eggIdx];
-
         if (egg.State != HatchState.Hatching) return;
 
         egg.EndTime = egg.StartTime;
         egg.State = HatchState.EndHatch;
     }
 
-
     public void CancelHatch(int _nestIdx, int _eggIdx)
     {
         var nest = DataManager.Instance.PlayerData.HatchData.Nests[_nestIdx];
         var egg = nest.Eggs[_eggIdx];
-
         if (egg.State != HatchState.Hatching) return;
 
         CDLogger.Log($"부화 취소됨: {egg.ItemId} (Nest: {_nestIdx}, Slot: {_eggIdx})", CDLogType.Gameplay);
 
-        // 데이터 초기화
         egg.State = HatchState.Empty;
         egg.ItemId = string.Empty;
         egg.RaceType = RaceType.None;
         egg.TotalHatchTime = 0;
 
-        // UI 갱신을 위해 이벤트 발행
         EventBus.Publish(new HatchCompleteEvent { NestIdx = _nestIdx, EggIdx = _eggIdx });
     }
 
@@ -180,161 +139,69 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
     {
         var nests = DataManager.Instance.PlayerData.HatchData.Nests;
         var egg = nests[_nestIdx].Eggs[_eggIdx];
-
         if (egg.State != HatchState.EndHatch) return;
 
-        // 1. 데이터 가져오기
         var raceData = DataManager.Instance.GameData.GetRaceData(egg.RaceType);
         var statGrades = DataManager.Instance.GameData.StatGradeSettingData.GradeDatas;
+        if (raceData == null) return;
 
-        if (raceData == null)
-        {
-            CDLogger.LogError($"종족 정보를 찾을 수 없습니다: {egg.RaceType}");
-            return;
-        }
-
-        // 2. 캐릭터 기본 생성
         TamaData newChar = new TamaData();
         newChar.RaceType = egg.RaceType;
-        newChar.Name = $"{egg.RaceType}_{UnityEngine.Random.Range(100, 999)}"; // 임시 이름
+        newChar.Name = $"{egg.RaceType}_{UnityEngine.Random.Range(100, 999)}";
         newChar.BaseBodyId = raceData.BaseBodyId;
 
-        // 2.5 성향 초기화 (JSON 데이터 기반 랜덤 부여)
+        // 성향 초기화
         var pData = DataManager.Instance.GameData.PersonalitySettingData.PersonalityDataDic;
         newChar.Tendency.Boldness = GetRandomPersonality(pData, "Boldness");
         newChar.Tendency.Efficiency = GetRandomPersonality(pData, "Efficiency");
         newChar.Tendency.Sociability = GetRandomPersonality(pData, "Sociability");
         newChar.Tendency.Mindset = GetRandomPersonality(pData, "Mindset");
 
-        // 3. 스탯 등급 및 수치 결정
-        // 모든 스탯(STR~END)을 루프로 처리
-        foreach (StatType statType in Enum.GetValues(typeof(StatType)))
+        // [수정] 모든 주스탯 초기화
+        StatType[] mainStats = { StatType.STR, StatType.AGI, StatType.INT, StatType.LUK, StatType.VIT, StatType.END };
+        foreach (StatType type in mainStats)
         {
-            float baseValue = raceData.GetBaseStat(statType);
-            newChar.Stats[statType] = GenerateStat(baseValue, egg.TotalHatchTime, statGrades);
+            float baseVal = raceData.GetBaseStat(type);
+            newChar.AllStats[type] = GenerateStatBase(type, baseVal, egg.TotalHatchTime, statGrades);
         }
 
-        // 3.5 종합 등급 계산
-        newChar.OverallGrade = CalculateOverallGrade(newChar.Stats);
+        newChar.OverallGrade = CalculateOverallGrade(newChar.AllStats);
+        newChar.RefreshDerivedStats();
+        newChar.HP.Refresh(true);
+        newChar.Energy.Refresh(true);
 
-        // 4. 적성 및 외형 DNA 결정
         newChar.Aptitude = (AptitudeType)UnityEngine.Random.Range(0, 3);
         GenerateVisualDNA(newChar, raceData);
 
-        // 5. 스킬 할당
         if (!string.IsNullOrEmpty(raceData.FixedSkill1)) newChar.FixedSkills.Add(raceData.FixedSkill1);
         
-        // 전역 스킬 풀에서 랜덤 스킬 2개 추첨
+        // 랜덤 스킬 부여
         var allSkills = DataManager.Instance.GameData.SkillSettingData.SkillDatas;
         var randomSkillPool = allSkills.FindAll(x => x.IsRandomGetWhenHatch);
-        
         if (randomSkillPool.Count > 0)
         {
-            // 중복 없이 2개 추첨
-            int count = Mathf.Min(2, randomSkillPool.Count);
-            List<SkillSettingDataElement> tempPool = new List<SkillSettingDataElement>(randomSkillPool);
-            
-            for (int i = 0; i < count; i++)
-            {
-                int randIdx = UnityEngine.Random.Range(0, tempPool.Count);
-                newChar.RandomSkills.Add(tempPool[randIdx].Id);
-                tempPool.RemoveAt(randIdx);
-            }
+            var selected = randomSkillPool.OrderBy(x => UnityEngine.Random.value).Take(2);
+            foreach(var s in selected) newChar.RandomSkills.Add(s.Id);
         }
 
-        // 6. 플레이어 데이터에 추가
         DataManager.Instance.PlayerData.Characters.Add(newChar);
-        CDLogger.Log($"새로운 타마 탄생! 이름: {newChar.Name}, 종합 등급: {newChar.OverallGrade}", CDLogType.Gameplay);
-
-        // 맵에 즉시 소환
         TamaManager.Instance.SpawnTama(newChar);
 
-        // 7. 슬롯 초기화
         egg.State = HatchState.Empty;
-        egg.RaceType = RaceType.None;
-        egg.ItemId = string.Empty;
-        egg.TotalHatchTime = 0;
-
         EventBus.Publish(new HatchCompleteEvent { NestIdx = _nestIdx, EggIdx = _eggIdx });
-        
-        // 데이터 저장 트리거 (DataManager 등에서 처리한다고 가정)
     }
 
-    private StatGrade CalculateOverallGrade(StatData _stats)
+    private StatBase GenerateStatBase(StatType _type, float _baseVal, double _hatchTime, List<StatGradeSettingDataElement> _grades)
     {
-        // SSS=8 ~ F=0 점수 합산
-        int totalScore = 0;
-        int statCount = 0;
-
-        foreach (StatType type in Enum.GetValues(typeof(StatType)))
-        {
-            totalScore += (int)_stats[type].Grade;
-            statCount++;
-        }
-
-        // 평균 계산 (관대한 반올림을 위해 RoundToInt 사용)
-        float avg = totalScore / (float)statCount;
-        int finalScore = Mathf.Clamp(Mathf.RoundToInt(avg), 0, 8);
-
-        return (StatGrade)finalScore;
-    }
-
-    private void GenerateVisualDNA(TamaData _char, RaceSettingDataElement _race)
-    {
-        if (_race.ReqParts == null || _race.ReqParts.Count == 0) return;
-
-        var allPartsDic = DataManager.Instance.GameData.VisualPartsSettingData.PartsByCategoryDic;
-
-        foreach (VisualPartType category in _race.ReqParts)
-        {
-            if (allPartsDic.TryGetValue(category, out var partsPool))
-            {
-                // 조건에 맞는 파츠 필터링: 등급 범위 내 + 종족 제한
-                var candidates = partsPool.FindAll(p => 
-                    _char.OverallGrade >= p.MinGrade && 
-                    _char.OverallGrade <= p.MaxGrade &&
-                    p.IsRaceAllowed(_race.Id)
-                );
-
-                if (candidates.Count > 0)
-                {
-                    // Weight 기반 랜덤 선택
-                    int totalWeight = 0;
-                    foreach (var c in candidates) totalWeight += c.Weight;
-
-                    int randVal = UnityEngine.Random.Range(0, totalWeight);
-                    int currentWeight = 0;
-                    foreach (var c in candidates)
-                    {
-                        currentWeight += c.Weight;
-                        if (randVal < currentWeight)
-                        {
-                            _char.VisualDNA[category] = c.Id;
-                            break;
-                        }
-                    }
-                }
-            }
-        }
-    }
-
-    private Stat GenerateStat(float _baseValue, double _hatchTime, List<StatGradeSettingDataElement> _grades)
-    {
-        // 1. 등급 결정 (상위 등급부터 판정)
         StatGrade finalGrade = StatGrade.F;
-        
-        // SSS부터 역순으로 정렬되어 있다고 가정 (또는 직접 정렬)
-        var sortedGrades = new List<StatGradeSettingDataElement>(_grades);
-        sortedGrades.Sort((a, b) => {
-            // SSS가 가장 먼저 오도록
+        var sortedGrades = _grades.OrderBy(g => {
             List<string> order = new List<string> { "SSS", "SS", "S", "A", "B", "C", "D", "E", "F" };
-            return order.IndexOf(a.Grade).CompareTo(order.IndexOf(b.Grade));
-        });
+            return order.IndexOf(g.Grade);
+        }).ToList();
 
         foreach (var gradeInfo in sortedGrades)
         {
             if (gradeInfo.Grade == "F") continue;
-
             float prob = (float)(_hatchTime * gradeInfo.GradeFactor);
             if (UnityEngine.Random.value < prob)
             {
@@ -343,22 +210,55 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
             }
         }
 
-        // 2. 최종 수치 계산 (공식: 종족 베이스 * 초기 보정치)
         var selectedGradeInfo = DataManager.Instance.GameData.StatGradeSettingData.GradeDataDic[finalGrade.ToString()];
-        float finalValue = _baseValue * selectedGradeInfo.InitialMultiplier;
+        float finalValue = _baseVal * selectedGradeInfo.InitialMultiplier;
 
-        return new Stat { Grade = finalGrade, Value = finalValue };
+        return new StatBase(_type, finalValue, finalGrade);
+    }
+
+    private StatGrade CalculateOverallGrade(Dictionary<StatType, StatBase> _stats)
+    {
+        int totalScore = 0;
+        int count = 0;
+        foreach (var stat in _stats.Values)
+        {
+            totalScore += (int)stat.Grade;
+            count++;
+        }
+        return (StatGrade)Mathf.Clamp(Mathf.RoundToInt(totalScore / (float)count), 0, 8);
+    }
+
+    private void GenerateVisualDNA(TamaData _char, RaceSettingDataElement _race)
+    {
+        if (_race.ReqParts == null || _race.ReqParts.Count == 0) return;
+        var allPartsDic = DataManager.Instance.GameData.VisualPartsSettingData.PartsByCategoryDic;
+
+        foreach (VisualPartType category in _race.ReqParts)
+        {
+            if (allPartsDic.TryGetValue(category, out var partsPool))
+            {
+                var candidates = partsPool.FindAll(p => 
+                    _char.OverallGrade >= p.MinGrade && _char.OverallGrade <= p.MaxGrade && p.IsRaceAllowed(_race.Id)
+                );
+
+                if (candidates.Count > 0)
+                {
+                    int totalWeight = candidates.Sum(p => p.Weight);
+                    int randVal = UnityEngine.Random.Range(0, totalWeight);
+                    int currentWeight = 0;
+                    foreach (var c in candidates)
+                    {
+                        currentWeight += c.Weight;
+                        if (randVal < currentWeight) { _char.VisualDNA[category] = c.Id; break; }
+                    }
+                }
+            }
+        }
     }
 
     private float GetRandomPersonality(Dictionary<string, PersonalitySettingDataElement> _dic, string _id)
     {
-        if (_dic.TryGetValue(_id, out var data))
-        {
-            return UnityEngine.Random.Range(data.MinValue, data.MaxValue);
-        }
-        
-        // 데이터가 아예 없을 경우에만 최후의 수단으로 중립 범위 반환
-        CDLogger.LogWarning($"[HatchSystem] 성향 데이터({_id})를 찾을 수 없습니다. 기본 범위를 사용합니다.");
+        if (_dic.TryGetValue(_id, out var data)) return UnityEngine.Random.Range(data.MinValue, data.MaxValue);
         return UnityEngine.Random.Range(40f, 60f); 
     }
 
@@ -366,14 +266,9 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
     {
         var egg = DataManager.Instance.PlayerData.HatchData.Nests[_nestIdx].Eggs[_eggIdx];
         if (egg.State != HatchState.Hatching) return TimeSpan.Zero;
-
         var remain = egg.EndTime - TimeManager.Instance.GetRealTime();
         return remain.TotalSeconds > 0 ? remain : TimeSpan.Zero;
     }
 
-    public void OnDestroy()
-    {
-        m_Cts?.Cancel();
-        m_Cts?.Dispose();
-    }
+    public void OnDestroy() { m_Cts?.Cancel(); m_Cts?.Dispose(); }
 }

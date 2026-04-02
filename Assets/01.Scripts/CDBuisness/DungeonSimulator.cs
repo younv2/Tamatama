@@ -6,7 +6,7 @@ using System.Linq;
 
 /// <summary>
 /// 던전 탐험 로직을 시뮬레이션하는 클래스
-/// 개별 지구력, 성향 기반 AI 선택, 보상 패널티 로직 포함
+/// 개별 타마의 StatBase(HP, Energy)를 직접 수정하여 결과를 반영합니다.
 /// </summary>
 public class DungeonSimulator
 {
@@ -14,14 +14,10 @@ public class DungeonSimulator
     private List<TamaData> m_Party;
     private DungeonMap m_Map;
 
-    // 파티원별 개별 지구력 관리
-    private Dictionary<string, float> m_CurrentEnergies = new();
-    private Dictionary<string, float> m_MaxEnergies = new();
-
-    // 파티 합산 스탯
+    // 파티 전체 합산 스탯 (계산용)
     private float m_TotalSTR, m_TotalAGI, m_TotalINT, m_TotalLUK, m_TotalVIT, m_TotalEND;
-    private float m_PartyHP;
-    private float m_MaxPartyHP;
+    private float m_PartyHP => m_Party.Sum(t => t.HP.CurrentValue);
+    private float m_MaxPartyHP => m_Party.Sum(t => t.HP.MaxValue);
 
     // 보상 관련
     private List<string> m_LootItems = new();
@@ -48,14 +44,9 @@ public class DungeonSimulator
             m_TotalVIT += tama.VIT;
             m_TotalEND += tama.END;
 
-            // 개별 지구력: VIT * 2 + END
-            float maxE = tama.VIT * 2f + tama.END;
-            m_MaxEnergies[tama.TamaId] = maxE;
-            m_CurrentEnergies[tama.TamaId] = maxE;
+            // 주스탯 기반 상세 수치 갱신
+            tama.RefreshDerivedStats();
         }
-
-        m_MaxPartyHP = (m_TotalVIT * 20) + (m_TotalEND * 10);
-        m_PartyHP = m_MaxPartyHP;
     }
 
     public void StartSimulation()
@@ -79,8 +70,8 @@ public class DungeonSimulator
             currentRoom = ChooseNextRoomAI(currentRoom);
             step++;
 
-            // 유저의 중도 퇴각 시뮬레이션 (예: HP가 30% 이하일 때 50% 확률로 퇴각 결정)
-            if (m_PartyHP < m_MaxPartyHP * 0.3f && Random.value > 0.5f)
+            // 유저/AI의 중도 퇴각 판단 (HP가 20% 이하일 때)
+            if (m_PartyHP < m_MaxPartyHP * 0.2f)
             {
                 m_IsManualRetreat = true;
                 break;
@@ -92,8 +83,8 @@ public class DungeonSimulator
 
     private bool IsPartyHealthy()
     {
-        // 한 명이라도 지구력 0이면 탈진 (실패)
-        bool isExhausted = m_CurrentEnergies.Values.Any(e => e <= 0);
+        // 한 명이라도 지구력이 0이거나, 파티 전체 HP가 0이면 실패
+        bool isExhausted = m_Party.Any(t => t.Energy.CurrentValue <= 0);
         return m_PartyHP > 0 && !isExhausted;
     }
 
@@ -102,9 +93,9 @@ public class DungeonSimulator
         _room.IsExplored = true;
         
         // 이동 시 전원 지구력 소모
-        foreach (var id in m_CurrentEnergies.Keys.ToList())
+        foreach (var tama in m_Party)
         {
-            m_CurrentEnergies[id] -= m_DungeonData.EnergyCostPerRoom;
+            tama.Energy.ChangeCurrentValue(-m_DungeonData.EnergyCostPerRoom);
         }
 
         StringBuilder log = new StringBuilder();
@@ -145,11 +136,13 @@ public class DungeonSimulator
         }
         else
         {
-            float dmg = Mathf.Max(10, diff * 5 - (m_TotalEND * 1.5f));
-            m_PartyHP -= dmg;
+            float totalDmg = Mathf.Max(10, diff * 5 - (m_TotalEND * 1.5f));
+            DistributeDamage(totalDmg); // 파티원에게 데미지 분배
+            
             // 고전 시 전원 추가 지구력 소모
-            foreach (var id in m_CurrentEnergies.Keys.ToList()) m_CurrentEnergies[id] -= 0.5f;
-            _log.Append($"고전했습니다. (피해: {dmg:F1})");
+            foreach (var tama in m_Party) tama.Energy.ChangeCurrentValue(-0.5f);
+            
+            _log.Append($"고전했습니다. (파티 피해: {totalDmg:F1})");
         }
     }
 
@@ -157,7 +150,6 @@ public class DungeonSimulator
     {
         _log.Append("❓ 이벤트! ");
         
-        // LUK 비중에 따라 Lucky 확률 결정 (기본 50% + LUK 보너스)
         float luckyChance = 0.5f + (m_TotalLUK * 0.02f);
         
         if (Random.value < luckyChance)
@@ -168,8 +160,17 @@ public class DungeonSimulator
         else
         {
             _log.Append("⚠️ [Unlucky] 함정에 걸렸습니다!");
-            m_PartyHP -= 20f;
-            foreach (var id in m_CurrentEnergies.Keys.ToList()) m_CurrentEnergies[id] -= 1.0f;
+            DistributeDamage(20f);
+            foreach (var tama in m_Party) tama.Energy.ChangeCurrentValue(-1.0f);
+        }
+    }
+
+    private void DistributeDamage(float _totalDmg)
+    {
+        float dmgPerTama = _totalDmg / m_Party.Count;
+        foreach (var tama in m_Party)
+        {
+            tama.HP.ChangeCurrentValue(-dmgPerTama);
         }
     }
 
@@ -178,15 +179,13 @@ public class DungeonSimulator
         var candidates = _current.Neighbors.FindAll(r => !r.IsExplored);
         if (candidates.Count == 0) return null;
 
-        // 파티의 평균 성향 계산
         float avgBold = m_Party.Average(t => t.Tendency.Boldness);
         float avgEffi = m_Party.Average(t => t.Tendency.Efficiency);
 
-        // 성향에 따른 가중치 정렬
         candidates.Sort((a, b) => {
             float scoreA = GetRoomPreferenceScore(a, avgBold, avgEffi);
             float scoreB = GetRoomPreferenceScore(b, avgBold, avgEffi);
-            return scoreB.CompareTo(scoreA); // 점수 높은 쪽 우선
+            return scoreB.CompareTo(scoreA);
         });
 
         return candidates[0];
@@ -197,15 +196,9 @@ public class DungeonSimulator
         float score = 0;
         switch (_room.Type)
         {
-            case DungeonRoomType.Boss:
-                score += (_bold >= 50) ? 50 : -20; // 용감하면 보스 선호
-                break;
-            case DungeonRoomType.Combat:
-                score += (_bold >= 50) ? 20 : 0;  // 용감하면 전투 선호
-                break;
-            case DungeonRoomType.UnknownEvent:
-                score += (_effi >= 50) ? 30 : 10; // 효율적이면 이벤트(?) 선호
-                break;
+            case DungeonRoomType.Boss: score += (_bold >= 50) ? 50 : -20; break;
+            case DungeonRoomType.Combat: score += (_bold >= 50) ? 20 : 0; break;
+            case DungeonRoomType.UnknownEvent: score += (_effi >= 50) ? 30 : 10; break;
         }
         return score;
     }
@@ -223,13 +216,12 @@ public class DungeonSimulator
         else
         {
             int penaltyCount = Mathf.RoundToInt(m_LootItems.Count * 0.3f);
-            CDLogger.LogWarning($"[탐험 실패] 탈진 또는 전멸! 전리품 중 {penaltyCount}개만 겨우 챙겼습니다. (나머지는 유실)");
+            CDLogger.LogWarning($"[탐험 실패] 탈진 또는 전멸! {penaltyCount}개만 겨우 챙겼습니다.");
         }
 
-        // 개별 남은 지구력 상태 보고
         foreach (var tama in m_Party)
         {
-            CDLogger.Log($"{tama.Name}의 남은 지구력: {m_CurrentEnergies[tama.TamaId]:F1}", CDLogType.Gameplay);
+            CDLogger.Log($"{tama.Name} 최종 상태 - HP: {tama.HP.CurrentValue:F0}, Energy: {tama.Energy.CurrentValue:F1}", CDLogType.Gameplay);
         }
     }
 }

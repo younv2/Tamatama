@@ -8,10 +8,11 @@ public class TamaSlot : BaseSlot
 {
     [Header("[UI Components]")]
     [SerializeField] private Image m_Background;
-    [SerializeField] private Image m_TamaIcon;
-    [SerializeField] private Image m_TamaEdge;
-    [SerializeField] private TextUI m_NameText; 
-    [SerializeField] private TextUI m_GradeText; // 종합 등급 표시용
+    [SerializeField] private Image m_ItemIcon;
+    [SerializeField] private Image m_ItemEdge;
+    [SerializeField] private TextUI m_NameText;
+    [SerializeField] private TextUI m_LevelText;
+    [SerializeField] private TextUI m_GradeText;
 
     private TamaData m_CharacterData;
 
@@ -22,64 +23,36 @@ public class TamaSlot : BaseSlot
         Init();
     }
 
-    public override void OnInit()
-    {
-    }
+    public override void OnInit() { }
+
     public override void UpdateUI()
     {
         if (m_CharacterData == null)
+        {
+            ClearSlot();
             return;
-
-        if (m_NameText != null)
-        {
-            m_NameText.text = $"Lv.{m_CharacterData.Level} {m_CharacterData.Name}";
         }
 
-        if (m_GradeText != null)
-        {
-            m_GradeText.text = m_CharacterData.OverallGrade.ToString();
-            // 등급별 색상 지정 (간단 예시)
-            m_GradeText.color = GetGradeColor(m_CharacterData.OverallGrade);
-        }
+        if (m_NameText != null) m_NameText.text = m_CharacterData.Name;
+        if (m_LevelText != null) m_LevelText.text = $"Lv.{m_CharacterData.Level}";
+        if (m_GradeText != null) m_GradeText.text = m_CharacterData.OverallGrade.ToString();
         
-        // TODO: 종족(RaceId)이나 BodyId에 맞는 아이콘(m_TamaIcon) 로드 로직 추가
+        // 종족별/등급별 테두리 색상 설정 가능
+        // if (m_ItemEdge != null) m_ItemEdge.color = ...;
     }
 
-    private Color GetGradeColor(StatGrade _grade)
-    {
-        return _grade switch
-        {
-            StatGrade.SSS => new Color(1f, 0.8f, 0f), // 금색
-            StatGrade.SS => new Color(1f, 0.4f, 0f),  // 주황
-            StatGrade.S => new Color(0.8f, 0.2f, 1f), // 보라
-            StatGrade.A => new Color(1f, 0.2f, 0.2f), // 빨강
-            StatGrade.B => new Color(0.2f, 0.2f, 1f), // 파랑
-            _ => Color.white
-        };
-    }
     private void SetClickEvent()
     {
         SetOnClickCallback(OnClick);
-        SetOnLongClickCallback(OnLongClick);
     }
 
     private void OnClick(BaseSlot _slot)
     {
         if (m_CharacterData == null) return;
-        
+
+        CDLogger.Log($"타마 상세 정보 팝업 열기: {m_CharacterData.Name}", CDLogType.UI);
         var popup = UIManager.Instance.ShowPopup<TamaDetailPopup>(CanvasType.HUD_Overlay);
-        if (popup != null)
-        {
-            popup.SetData(m_CharacterData);
-        }
-    }
-
-    private void OnLongClick(BaseSlot _slot)
-    {
-        if (m_CharacterData == null)
-            return;
-
-        CDLogger.Log("타마 상세 속성 보여주기", CDLogType.UI);
+        if (popup != null) popup.SetData(m_CharacterData);
     }
 
     public void OnRelease()
@@ -88,4 +61,3 @@ public class TamaSlot : BaseSlot
         ClearSlot();
     }
 }
-

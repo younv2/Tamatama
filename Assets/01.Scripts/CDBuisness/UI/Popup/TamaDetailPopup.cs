@@ -93,37 +93,35 @@ public class TamaDetailPopup : BasePopup
         int maxGradeVal = (int)StatGrade.SSS; 
         m_StatChart.UpdateGridLevels(maxGradeVal);
 
-        var statTypes = (StatType[])Enum.GetValues(typeof(StatType));
-        float[] stats = new float[statTypes.Length];
-        string[] statsName = new string[statTypes.Length];
+        StatType[] mainTypes = { StatType.STR, StatType.AGI, StatType.INT, StatType.LUK, StatType.VIT, StatType.END };
+        float[] stats = new float[mainTypes.Length];
+        string[] statsName = new string[mainTypes.Length];
         
-        for (int i = 0; i < statTypes.Length; i++)
+        for (int i = 0; i < mainTypes.Length; i++)
         {
-            StatType type = statTypes[i];
+            StatType type = mainTypes[i];
             statsName[i] = type.ToString();
             
-            if (m_Data.Stats != null && m_Data.Stats.AllStats.TryGetValue(type, out var stat))
-            {
-                stats[i] = (int)(stat.Grade + 1) / (float)(maxGradeVal + 1);
-            }
-            else stats[i] = 0.1f;
+            // [수정] GetStat을 통해 데이터 안전하게 접근
+            var stat = m_Data.GetStat(type);
+            stats[i] = (int)(stat.Grade + 1) / (float)(maxGradeVal + 1);
         }
         m_StatChart.UpdateElements(stats, statsName);
     }
 
     private void UpdateStatTexts()
     {
-        // 인스펙터에서 STR, AGI, INT, LUK, VIT, END 순서대로 배열에 넣었다고 가정
         StatType[] order = { StatType.STR, StatType.AGI, StatType.INT, StatType.LUK, StatType.VIT, StatType.END };
         
         for (int i = 0; i < order.Length; i++)
         {
             if (i >= m_StatGradeTexts.Length) break;
             
-            if (m_Data.Stats.AllStats.TryGetValue(order[i], out var stat))
+            var stat = m_Data.GetStat(order[i]);
+            if (stat != null)
             {
                 m_StatGradeTexts[i].text = stat.Grade.ToString();
-                m_StatValueTexts[i].text = stat.Value.ToString("F0");
+                m_StatValueTexts[i].text = stat.MaxValue.ToString("F0");
             }
         }
     }
