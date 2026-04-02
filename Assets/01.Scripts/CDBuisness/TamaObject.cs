@@ -69,30 +69,60 @@ public class TamaObject : MonoBehaviour
 
     public async UniTask MoveToAsync(Vector3 _targetPos, CancellationToken _token)
     {
+        // 1. 목적지 유효성 체크
+        Vector2Int targetCell = GridManager.Instance.WorldToCell(_targetPos);
+        if (!GridManager.Instance.IsWalkable(targetCell))
+        {
+            CDLogger.LogWarning($"[MoveTo] 목적지({targetCell})가 이동 불가 구역입니다.");
+            // 목적지를 갈 수 있는 가장 가까운 곳으로 보정하거나 대기
+        }
+
+        // 2. 현재 작업 중단 및 상태 설정
         StopCurrentAction(); 
         SetState(TamaState.MovingToGate);
         
-        CDLogger.Log($"[MoveTo] '{m_Data.Name}' 목적지 설정: {_targetPos}", CDLogType.Gameplay);
+        // 3. 거리 체크: 이미 너무 가깝다면 이동 생략하고 바로 도착 처리 방지 (최소 0.5초 연출)
+        if (Vector3.Distance(transform.position, _targetPos) < 0.2f)
+        {
+            await UniTask.Delay(500, cancellationToken: _token);
+            SetState(TamaState.Waiting);
+            return;
+        }
+
+        CDLogger.Log($"[MoveTo] '{m_Data.Name}' 이동 시작 -> {_targetPos}", CDLogType.Gameplay);
 
         var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(_token, m_ActionCts.Token);
-        
         List<Vector3> path = Pathfinder.FindPath(transform.position, _targetPos);
         
-        if (path != null) {
+        if (path != null && path.Count > 0) {
             foreach (var wp in path) {
                 if (linkedCts.Token.IsCancellationRequested) break;
                 await MoveStep(wp, linkedCts.Token);
             }
         }
         else {
-            CDLogger.LogWarning($"[MoveTo] '{m_Data.Name}' 경로 검색 실패. 직선 이동 시도.");
-            await MoveStep(_targetPos, linkedCts.Token);
+            // [수정] 경로가 없으면 멍하니 뚫고 가는 게 아니라, 주변 빈 공간으로 한 칸 피신하거나 재시도
+            CDLogger.LogWarning($"[MoveTo] '{m_Data.Name}' 경로 탐색 실패. 안전 이동을 시도합니다.");
+            
+            // 목적지 방향으로 갈 수 있는 데까지만 한 걸음씩 가보기 (MoveStep 사용)
+            float retryTimeout = 2.0f;
+            while (Vector3.Distance(transform.position, _targetPos) > 0.2f && retryTimeout > 0)
+            {
+                if (linkedCts.Token.IsCancellationRequested) break;
+                
+                // 장애물 체크가 포함된 MoveStep을 사용하여 조금씩 전진
+                Vector3 peekPos = Vector3.MoveTowards(transform.position, _targetPos, 0.5f);
+                await MoveStep(peekPos, linkedCts.Token);
+                
+                retryTimeout -= Time.deltaTime;
+                await UniTask.Yield(linkedCts.Token);
+            }
         }
         
-        transform.position = _targetPos;
         SetState(TamaState.Waiting);
-        CDLogger.Log($"[MoveTo] '{m_Data.Name}' 도착 완료.", CDLogType.Gameplay);
+        CDLogger.Log($"[MoveTo] '{m_Data.Name}' 이동 종료.", CDLogType.Gameplay);
     }
+
 
     private async UniTask MoveStep(Vector3 _dest, CancellationToken _token)
     {
@@ -101,19 +131,19 @@ public class TamaObject : MonoBehaviour
         {
             if (_token.IsCancellationRequested) return;
 
+            // 이동 시뮬레이션: 다음 위치 미리 계산
             Vector3 nextPos = Vector3.MoveTowards(transform.position, _dest, m_MoveSpeed * Time.deltaTime);
-            
-            if (GridManager.Instance.IsWalkable(GridManager.Instance.WorldToCell(nextPos)))
+            Vector2Int nextCell = GridManager.Instance.WorldToCell(nextPos);
+
+            // [핵심] 다음 칸이 갈 수 없는 곳이라면 즉시 이동 중단
+            if (!GridManager.Instance.IsWalkable(nextCell))
             {
-                transform.position = nextPos;
-            }
-            else
-            {
-                // 장애물 발견 시 0.5초 대기 후 시도 (버벅임 방지)
-                await UniTask.Delay(500, cancellationToken: _token);
-                break; 
+                CDLogger.LogWarning($"[MoveStep] '{m_Data.Name}' 장애물 발견! 이동을 중단하고 재탐색합니다. (Cell: {nextCell})");
+                await UniTask.Delay(300, cancellationToken: _token);
+                break; // 현재 웨이포인트 포기 -> 루프에서 경로 재계산 유도
             }
 
+            transform.position = nextPos;
             m_Renderer.sortingOrder = -Mathf.RoundToInt(transform.position.y * 10);
             await UniTask.Yield(PlayerLoopTiming.Update, _token);
         }

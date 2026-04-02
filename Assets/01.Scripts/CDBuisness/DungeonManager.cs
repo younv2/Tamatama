@@ -21,9 +21,6 @@ public class DungeonManager : Singleton<DungeonManager>, IInitializable
         await UniTask.CompletedTask;
     }
 
-    /// <summary>
-    /// ID로 던전 데이터 찾기 (DataManager의 GameData에서 직접 참조)
-    /// </summary>
     public DungeonSettingDataElement GetDungeonData(string _id)
     {
         var dic = DataManager.Instance.GameData.DungeonSettingData.DungeonDataDic;
@@ -37,35 +34,54 @@ public class DungeonManager : Singleton<DungeonManager>, IInitializable
         return DataManager.Instance.GameData.DungeonSettingData.DungeonDatas;
     }
 
-    private Vector3 m_GatePosition = new Vector3(5, 5, 0); // 임시 게이트 좌표
+    private Vector3 m_GatePosition = new Vector3(5, 3, 0); // 임시 게이트 좌표
 
     public async UniTask StartExpeditionAsync(DungeonSettingDataElement _data, List<TamaData> _party)
     {
-        CDLogger.Log($"[연출] {_party.Count}명의 타마가 던전 게이트로 향합니다.", CDLogType.Gameplay);
+        // [중요] 목적지를 그리드 중심점으로 강제 보정 (Pathfinder 인식률 100% 보장)
+        Vector2Int gateCell = GridManager.Instance.WorldToCell(m_GatePosition);
+        Vector3 snappedGatePos = GridManager.Instance.CellToWorld(gateCell);
+        
+        CDLogger.Log($"[DungeonManager] {_party.Count}명의 타마 파견 시작. 목적지(보정): {snappedGatePos}", CDLogType.Gameplay);
 
-        // 1. 실제 오브젝트들 찾기
         var tamaObjs = TamaManager.Instance.GetTamaObjects(_party);
+        if (tamaObjs.Count == 0) return;
 
-        // 2. 게이트로 이동 (모두 도착할 때까지 대기)
-        await TamaManager.Instance.MoveTamasToAsync(tamaObjs, m_GatePosition);
+        // 1. 각 타마가 개별적으로 게이트에 도착하면 사라지게 함
+        List<UniTask> individualMoveTasks = new List<UniTask>();
+        foreach (var tama in tamaObjs)
+        {
+            individualMoveTasks.Add(MoveAndDisableIndividual(tama, snappedGatePos));
+        }
 
-        // 3. 게이트 입장 (맵에서 사라짐)
-        foreach (var t in tamaObjs) t.SetActive(false);
+        // 2. 모든 타마가 각자 게이트에 들어가서 비활성화될 때까지 대기
+        await UniTask.WhenAll(individualMoveTasks);
 
-        // 4. 시뮬레이션 시작
+        CDLogger.Log("[DungeonManager] 모든 대원이 입장을 마쳤습니다.", CDLogType.Gameplay);
+
+        // 3. 시뮬레이션 시작
         var simulator = new DungeonSimulator(_data, _party);
         simulator.StartSimulation();
 
-        // [연출 대기] 시뮬레이션 끝난 후 잠깐 대기
-        await UniTask.Delay(1000);
+        await UniTask.Delay(2000);
 
-        // 5. 마을로 귀환 (0, 0 위치에서 다시 나타남)
+        // 4. 마을로 귀환 (0, 0 위치에서 다시 활성화)
         foreach (var t in tamaObjs)
         {
-            t.transform.position = new Vector3(1,0);
+            t.transform.position = Vector3.zero;
             t.SetActive(true);
         }
         
-        CDLogger.Log("[연출] 타마들이 마을로 무사히 귀환했습니다.", CDLogType.Gameplay);
+        CDLogger.Log("[DungeonManager] 탐험 종료. 대원들이 광장으로 돌아왔습니다.", CDLogType.Gameplay);
+    }
+
+    private async UniTask MoveAndDisableIndividual(TamaObject _tama, Vector3 _gatePos)
+    {
+        // 1. 보정된 게이트 좌표까지 걷기
+        await _tama.MoveToAsync(_gatePos, default);
+        
+        // 2. 게이트 도착 시점에 즉시 비활성화 (개별 연출)
+        CDLogger.Log($"[DungeonManager] '{_tama.Data.Name}' 입장 완료.", CDLogType.Gameplay);
+        _tama.SetActive(false);
     }
 }

@@ -57,28 +57,30 @@ Search and read only within these folders:
   - Data-driven initial ranges from `Personality.json`.
 
 ### Data & Item Management Rules (Refined 2026-03-31)
-- **Centralized Game Data**: All static game data (JSON) must be loaded and managed through `DataManager.Instance.GameData`. Specific managers (e.g., `DungeonManager`) should reference `GameData` instead of loading files directly.
-- **Naming Convention**: 
-  - Use `DataElement` suffix for individual items within a data list (e.g., `DungeonSettingDataElement`).
-  - The container class should use the base name (e.g., `DungeonSettingData`).
-- **Stat System**: `STA` (Stamina) has been renamed to **`VIT` (Vitality)** across the system to better reflect its role in Max HP and survival.
-- **ID Convention (Unique Slug)**:
-  - ID serves only as a unique identifier (e.g., `human_egg_01`, `gold_coin`, `bench_wood_01`).
-  - No logic should depend on the internal structure of the ID string.
+- **Centralized Game Data**: All static game data (JSON) must be loaded and managed through `DataManager.Instance.GameData`.
+- **Resource Loading (Addressables)**:
+  - Items and Buildings use **Full Addressable Paths** defined in the sheet for resources.
+  - **Items**: Use `IconImagePath` column (e.g., `Images/Items/Egg/Normal.png`).
+  - **Buildings**: Use `SpritePath` column (e.g., `Images/Buildings/House01.png`).
+- **Naming Convention**: Use `DataElement` suffix for individual items (e.g., `BuildingSettingDataElement`).
+- **Stat System**: `STA` (Stamina) has been renamed to **`VIT` (Vitality)** across the system.
 
-### Map & Tilemap System (Updated 2026-03-31)
-- **Multi-Layer Tilemap Support**: `GridManager` now supports `Ground` and `Obstacles` layers.
-  - **Walkability Rules**: A cell is walkable only if it has a `Ground` tile AND no `Obstacles` tile (or `GridEntity` blocking it).
-- **Sorting Logic**: All environment objects and Tamas now use Y-axis based `sortingOrder` for natural visual depth.
-- **Improved Wandering**: Tamas now accurately avoid terrain obstacles and cliffs using the updated `GridManager.IsWalkable`.
+### Map & Building System (Updated 2026-03-31)
+- **Grid-based Placement**: 
+  - `PlacementManager` now loads actual building sprites dynamically using `SpritePath`.
+  - Supports data-driven sizes (e.g., `2,2`) from the `Building` sheet.
+- **Advanced Touch Interaction**:
+  - **Tamas**: Detected via mathematical distance check (`GetTamaAtPosition`) to avoid collider overhead.
+  - **Buildings**: Detected via Grid occupancy data (`GetEntityAt`).
+  - No Physics2D colliders required for standard map interactions.
 
-### Camera & Touch System (New)
-- **Advanced TouchManager**: Centralized input handling for both PC and Mobile.
-- **Camera Pan (Drag)**: Drag to pan the camera with screen-to-world coordinate mapping for a "sticky" feel.
-- **Camera Zoom**: 
-  - Supports Mouse Wheel (PC) and Pinch-to-Zoom (Mobile).
-  - Smooth zooming using `Lerp` with `MinZoom` and `MaxZoom` constraints.
-- **Bounds Control**: Prevents camera from moving outside the designated map area (`MinBounds`, `MaxBounds`).
+### Tama Navigation & AI (Advanced)
+- **Pathfinding (A-Star)**: 
+  - Robust A* implementation with diagonal move validation to prevent wall clipping.
+  - Smooth waypoint-to-waypoint movement with per-frame collision validation.
+- **State-Driven AI**:
+  - `TamaObject` uses explicit states (`Wandering`, `MovingToGate`, `InDungeon`).
+  - **Loop Management**: Async loops are automatically cancelled on `SetActive(false)` and restarted on `SetActive(true)`, ensuring AI consistency after dungeon returns.
 
 ### Dungeon & Party System (Phase 1-2 Implemented)
 - **Data Integration**: `DungeonSettingData` is now fully integrated into the `DataManager` boot sequence.
