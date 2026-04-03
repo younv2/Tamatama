@@ -107,6 +107,14 @@ Search and read only within these folders:
 - **Dungeon UI Preparation**: `DungeonSlot` and `DungeonSettingData` added to support dynamic dungeon lists.
 - **Initialization**: `DungeonManager` added to the `GameSystem` boot sequence.
 
+### Tama Detail UI Refactoring (Updated 2026-04-03)
+- **Flat 3-Tab Structure**: Optimized UI depth for mobile portrait view by replacing nested tabs with a single-level 3-tab system:
+    - **[Status]**: Visual-centric page featuring a large **Hexagonal Radar Chart** for 6 core stats and 4-axis **Personality (T-Code)** bars.
+    - **[Detail]**: Comprehensive list of derived combat/collection stats calculated from core attributes.
+    - **[Equip]**: Dedicated management area for equipment slots and integration.
+- **Portrait Optimization**: Strategic vertical stacking of character visuals, radar charts, and stat bars to maximize information density on mobile screens.
+- **Technical Sync**: UI labels and calculations fully synchronized with the `STA` -> `VIT` (Vitality) terminology change.
+
 
 ---
 
