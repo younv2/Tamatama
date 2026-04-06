@@ -2,6 +2,9 @@ using CD.Core;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Newtonsoft.Json;
+using System.Runtime.Serialization;
+using System.Linq;
 
 [Serializable]
 public enum AptitudeType
@@ -90,45 +93,124 @@ public class TendencyData
     }
 }
 
+/// <summary>
+/// 세이브 데이터 용량 절약을 위한 핵심 유전자 정보 (등급만 저장!)
+/// </summary>
+[Serializable]
+public struct StatGene
+{
+    public StatType Type;
+    public StatGrade Grade;
+}
+
 [Serializable]
 public class TamaData
 {
-    public string TamaId;
-    public string Name;
-    public RaceType RaceType;
+    [JsonProperty] public string TamaId;
+    [JsonProperty] public string Name;
+    [JsonProperty] public RaceType RaceType;
 
-    // [핵심] 모든 스탯을 관리하는 단 하나의 딕셔너리
-    public Dictionary<StatType, StatBase> AllStats = new();
+    // --- [저장 데이터 슬림화] ---
+    // 등급(Grade)과 소모성 현재값만 저장합니다. 수치(Value)는 로딩 시 계산됩니다.
+    [JsonProperty] public List<StatGene> CoreGenes = new();
+    [JsonProperty] public float CurrentHP;
+    [JsonProperty] public float CurrentEnergy;
+    [JsonProperty] public float CurrentStress;
 
-    public TendencyData Tendency = new();
-    public AptitudeType Aptitude;
-    public StatGrade OverallGrade;
+    // 런타임에만 사용하는 모든 스탯 딕셔너리 (저장 제외)
+    [JsonIgnore] public Dictionary<StatType, StatBase> AllStats = new();
 
-    public List<string> FixedSkills = new();
-    public List<string> RandomSkills = new();
-    public List<string> ElectiveSkills = new(); 
+    [JsonProperty] public TendencyData Tendency = new();
+    [JsonProperty] public AptitudeType Aptitude;
+    [JsonProperty] public StatGrade OverallGrade;
 
-    public string BaseBodyId;
-    public Dictionary<VisualPartType, string> VisualDNA = new();
+    [JsonProperty] public List<string> FixedSkills = new();
+    [JsonProperty] public List<string> RandomSkills = new();
+    [JsonProperty] public List<string> ElectiveSkills = new();
 
-    public int Level = 1;
-    public float Exp;
+    [JsonProperty] public string BaseBodyId;
+    [JsonProperty] public Dictionary<VisualPartType, string> VisualDNA = new();
+
+    [JsonProperty] public int Level = 1;
+    [JsonProperty] public float Exp;
 
     // 편의용 스탯 접근 프로퍼티 (기존 코드 호환 유지)
-    public float STR => GetStatValue(StatType.STR);
-    public float AGI => GetStatValue(StatType.AGI);
-    public float INT => GetStatValue(StatType.INT);
-    public float LUK => GetStatValue(StatType.LUK);
-    public float VIT => GetStatValue(StatType.VIT);
-    public float END => GetStatValue(StatType.END);
+    [JsonIgnore] public float STR => GetStatValue(StatType.STR);
+    [JsonIgnore] public float AGI => GetStatValue(StatType.AGI);
+    [JsonIgnore] public float INT => GetStatValue(StatType.INT);
+    [JsonIgnore] public float LUK => GetStatValue(StatType.LUK);
+    [JsonIgnore] public float VIT => GetStatValue(StatType.VIT);
+    [JsonIgnore] public float END => GetStatValue(StatType.END);
 
     // 소모성 스탯 접근 (HP, Energy 등)
-    public StatBase HP => GetStat(StatType.HP);
-    public StatBase Energy => GetStat(StatType.Energy);
+    [JsonIgnore] public StatBase HP => GetStat(StatType.HP);
+    [JsonIgnore] public StatBase Energy => GetStat(StatType.Energy);
 
     public TamaData()
     {
         TamaId = Guid.NewGuid().ToString();
+    }
+
+    /// <summary>
+    /// 저장 전 필수 데이터를 Gene 리스트로 동기화
+    /// </summary>
+    [OnSerializing]
+    internal void OnSerializingMethod(StreamingContext context)
+    {
+        CoreGenes.Clear();
+        // 6대 주스탯의 등급만 저장
+        StatType[] coreTypes = { StatType.STR, StatType.AGI, StatType.INT, StatType.LUK, StatType.VIT, StatType.END };
+        foreach (var type in coreTypes)
+        {
+            var stat = GetStat(type);
+            CoreGenes.Add(new StatGene { Type = type, Grade = stat.Grade });
+        }
+
+        // 소모성 스탯 현재치 저장
+        CurrentHP = GetStat(StatType.HP).CurrentValue;
+        CurrentEnergy = GetStat(StatType.Energy).CurrentValue;
+        CurrentStress = GetStat(StatType.Stress).CurrentValue;
+    }
+
+    /// <summary>
+    /// 로드 후 Gene 데이터를 바탕으로 AllStats 복구 및 파생 스탯 계산
+    /// </summary>
+    [OnDeserialized]
+    internal void OnDeserializedMethod(StreamingContext context)
+    {
+        AllStats.Clear();
+
+        // 1. 게임 데이터 로드 확인
+        var gameData = DataManager.Instance?.GameData;
+        if (gameData == null)
+        {
+            CDLogger.LogWarning("TamaData 로드 중 GameData를 찾을 수 없습니다. 수치 복구 실패.");
+            return;
+        }
+
+        var raceData = gameData.GetRaceData(RaceType);
+        var gradeDic = gameData.StatGradeSettingData.GradeDataDic;
+
+        // 2. 유전자 데이터로부터 주스탯 수치 복구
+        foreach (var gene in CoreGenes)
+        {
+            var stat = GetStat(gene.Type);
+            stat.Grade = gene.Grade;
+
+            // 공식: 종족 기본치 * 등급 배수
+            if (raceData != null && gradeDic.TryGetValue(gene.Grade.ToString(), out var gradeInfo))
+            {
+                stat.BaseValue = raceData.GetBaseStat(gene.Type) * gradeInfo.InitialMultiplier;
+            }
+        }
+
+        // 3. 파생 스탯 재계산 (공식 적용)
+        RefreshDerivedStats();
+
+        // 4. 소모성 현재치 복구
+        GetStat(StatType.HP).CurrentValue = CurrentHP;
+        GetStat(StatType.Energy).CurrentValue = CurrentEnergy;
+        GetStat(StatType.Stress).CurrentValue = CurrentStress;
     }
 
     public StatBase GetStat(StatType _type)
@@ -144,15 +226,27 @@ public class TamaData
     /// </summary>
     public void RefreshDerivedStats()
     {
-        // 예시 공식 (추후 시트나 기획에 맞게 수정 가능)
-        GetStat(StatType.HP).BaseValue = (VIT * 20) + (END * 10);
-        GetStat(StatType.Energy).BaseValue = (VIT * 2) + END;
-        
-        GetStat(StatType.ATK_Phys).BaseValue = STR * 5;
-        GetStat(StatType.DEF_Phys).BaseValue = END * 3;
+        // 주스탯 값 확인을 위한 편의성
+        float str = STR, agi = AGI, _int = INT, luk = LUK, vit = VIT, end = END;
 
-        // 소모성 스탯들의 최대치 보정 (필요시 꽉 채움)
-        GetStat(StatType.HP).Refresh();
-        GetStat(StatType.Energy).Refresh();
+        // 예시 공식 (추후 시트나 기획에 맞게 수정 가능)
+        GetStat(StatType.HP).BaseValue = (vit * 20) + (end * 10);
+        GetStat(StatType.Energy).BaseValue = (vit * 2) + end;
+        GetStat(StatType.Stress).BaseValue = 100f; // 기본 스트레스 상한선
+        
+        GetStat(StatType.ATK_Phys).BaseValue = str * 5;
+        GetStat(StatType.DEF_Phys).BaseValue = end * 3;
+
+        // 기타 파생 스탯 초기화 (필요시 추가)
+        GetStat(StatType.ATK_Mag).BaseValue = _int * 5;
+        GetStat(StatType.DEF_Mag).BaseValue = _int * 2;
+        GetStat(StatType.Crit_Rate).BaseValue = luk * 0.1f;
+        GetStat(StatType.Crit_Dmg).BaseValue = 1.5f + (luk * 0.01f);
+        GetStat(StatType.MoveSpeed).BaseValue = 100f + (agi * 0.5f);
+        GetStat(StatType.ActionSpeed).BaseValue = 1.0f + (agi * 0.01f);
+        GetStat(StatType.WeightCapacity).BaseValue = 50f + (str * 2);
+        GetStat(StatType.SearchRange).BaseValue = 5f + (_int * 0.1f);
+
+        // 로드 시점이 아닌 '최초 생성' 시점에만 HP를 가득 채워야 한다면 이 아래 로직을 HatchSystem으로 옮깁니다.
     }
 }
