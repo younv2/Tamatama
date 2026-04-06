@@ -13,6 +13,7 @@ public class TamaManager : Singleton<TamaManager>, IInitializable
     public bool IsInit => m_IsInit;
 
     private CancellationTokenSource m_Cts = new();
+    private GameObject m_TamaPrefab;
 
     public async UniTask InitAsync()
     {
@@ -26,6 +27,7 @@ public class TamaManager : Singleton<TamaManager>, IInitializable
         m_IsInit = true;
         CDLogger.Log("TamaManager 초기화 완료", CDLogType.System);
         await UniTask.CompletedTask;
+        m_TamaPrefab = ResourcesSystem.Instance.LoadResource<GameObject>("Prefabs/CharacterBase/Base.prefab");
     }
 
     public void SpawnAllCharacters()
@@ -41,7 +43,8 @@ public class TamaManager : Singleton<TamaManager>, IInitializable
 
     public void SpawnTama(TamaData _data)
     {
-        GameObject go = new GameObject($"Tama_{_data.Name}");
+        
+        GameObject go = GameObject.Instantiate(m_TamaPrefab);
         go.transform.SetParent(m_TamaRoot);
         
         // [수정] 안전한 스폰 위치 찾기
