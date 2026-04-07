@@ -11,8 +11,6 @@ public class TamaObject : MonoBehaviour
 {
     private TamaData m_Data;
     public TamaData Data => m_Data;
-
-    private SpriteRenderer m_Renderer;
     private CancellationTokenSource m_LoopCts;   // 메인 루프용
     private CancellationTokenSource m_ActionCts; // 개별 이동/대기 액션용
 
@@ -22,10 +20,6 @@ public class TamaObject : MonoBehaviour
     public void Init(TamaData _data)
     {
         m_Data = _data;
-        m_Renderer = gameObject.GetOrAddComponent<SpriteRenderer>();
-        m_Renderer.sprite = CreatePlaceholderSprite();
-        m_Renderer.color = GetColorByRace(_data.RaceType);
-        transform.localScale = Vector3.one * 50f;
 
         // 초기 루프 시작
         RestartMainLoop();
@@ -33,10 +27,7 @@ public class TamaObject : MonoBehaviour
         CDLogger.Log($"[TamaObject] '{m_Data.Name}' 초기화 완료. 위치: {transform.position}", CDLogType.System);
     }
 
-    private Sprite CreatePlaceholderSprite() {
-        Texture2D tex = new Texture2D(1, 1); tex.SetPixel(0, 0, Color.white); tex.Apply();
-        return Sprite.Create(tex, new Rect(0, 0, 1, 1), new Vector2(0.5f, 0.5f));
-    }
+
 
     private Color GetColorByRace(RaceType _race) => _race switch {
         RaceType.Human => Color.white, RaceType.Devil => Color.red, RaceType.Golem => Color.gray, _ => Color.green
@@ -144,7 +135,6 @@ public class TamaObject : MonoBehaviour
             }
 
             transform.position = nextPos;
-            m_Renderer.sortingOrder = -Mathf.RoundToInt(transform.position.y * 10);
             await UniTask.Yield(PlayerLoopTiming.Update, _token);
         }
     }
