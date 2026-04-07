@@ -62,6 +62,42 @@ namespace CD.Core
             }
         }
 
+        public async UniTask<IList<Sprite>> LoadSpritesAsync(string _path)
+        {
+            if (m_Handles.TryGetValue(_path, out var handle))
+            {
+                if (!handle.IsDone)
+                    await handle.ToUniTask();
+
+                return handle.Result as IList<Sprite>;
+            }
+
+            var h = Addressables.LoadAssetAsync<IList<Sprite>>(_path);
+            m_Handles[_path] = h;
+
+            try
+            {
+                await h.ToUniTask();
+
+                if (h.Status == AsyncOperationStatus.Succeeded)
+                {
+                    return h.Result;
+                }
+                else
+                {
+                    CDLogger.LogError($"[ResourcesSystem] 스프라이트 리스트 로드 실패: {_path}");
+                    m_Handles.Remove(_path);
+                    return null;
+                }
+            }
+            catch (Exception e)
+            {
+                CDLogger.LogError($"[ResourcesSystem] 스프라이트 리스트 예외 발생: {e.Message}");
+                m_Handles.Remove(_path);
+                return null;
+            }
+        }
+
         public void LoadResourceAsync<T>(string _path, Action<T> _finishCallback) where T : Object
         {
             LoadResourceAsync<T>(_path).ContinueWith(result => _finishCallback?.Invoke(result)).Forget();

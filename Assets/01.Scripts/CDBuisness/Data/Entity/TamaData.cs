@@ -57,7 +57,17 @@ public enum RaceType
 [Serializable]
 public enum VisualPartType
 {
-    None = 0, BaseBody, Eyes, Hair, Mouth, Horns, Wings, Clothes, Accessory, Aura
+    None = 0,
+    Body,       // 피부 (기본 몸체)
+    Eyes,       // 눈
+    Hair,       // 머리카락
+    FaceHair,   // 수염
+    Helmet,     // 투구/모자
+    Cloth,      // 의상 (몸통 + 팔 세트)
+    Armor,      // 갑옷 (몸통 + 팔 세트)
+    Pants,      // 바지 (다리 좌/우 세트)
+    Back,       // 망토/날개
+    Weapon      // 무기
 }
 
 public enum PersonalityType
