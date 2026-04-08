@@ -504,6 +504,7 @@ GameObject:
   m_Component:
   - component: {fileID: 5822588984527482967}
   - component: {fileID: 542623752160003507}
+  - component: {fileID: 7647962101485243820}
   m_Layer: 5
   m_Name: Base
   m_TagString: Untagged
@@ -3562,6 +3563,35 @@ MonoBehaviour:
   - {fileID: 7400000, guid: 4c70df3312bb83346a1bf065b30d3467, type: 2}
   - {fileID: 7400000, guid: 1ef525d53ae254f7d82ef364ced85490, type: 2}
   - {fileID: 7400000, guid: fabe4f140fdb9cb448bc941c7c93e8b6, type: 2}
+--- !u!114 &7647962101485243820
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1228679797335290215}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c981719920f0be54b9ac15c85e302b4d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SPUM_Costume
+  EyePart:
+    L_B_Eye: {fileID: 8432211171322936275}
+    R_B_Eye: {fileID: 2836862663264131808}
+    L_F_Eye: {fileID: 4623814526809082197}
+    R_F_Eye: {fileID: 560159195222453196}
+  HeadPart:
+    Hair: {fileID: 1737750580076525722}
+    FaceHair: {fileID: 6210163484720956777}
+    Helmet: {fileID: 7895688492875571772}
+  BodyPart:
+    Back: {fileID: 4496384742950388073}
+    Cloth: {fileID: 8340802835189514443}
+    BodyArmor: {fileID: 7623927925656745577}
+    L_Arm: {fileID: 8194079934054767057}
+    R_Arm: {fileID: 4801173625464095196}
+    L_Foot: {fileID: 7284798193000567614}
+    R_Foot: {fileID: 6579448741321561386}
 --- !u!1 &1288789068199300061
 GameObject:
   m_ObjectHideFlags: 0

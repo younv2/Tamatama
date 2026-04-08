@@ -54,17 +54,24 @@ public class SPUM_Costume : MonoBehaviour
         await UniTask.WhenAll(tasks);
     }
 
-    public async UniTask ApplyPartAsync(VisualPartType _type, string _address)
+    public async UniTask ApplyPartAsync(VisualPartType _type, string _partId)
     {
-        if (string.IsNullOrEmpty(_address)) 
+        if (string.IsNullOrEmpty(_partId)) 
         {
             ResetPart(_type);
             return;
         }
 
+        // [수정] ID 기반 자동 경로 생성 규칙 적용: Images/Character/Costume/{Category}/{Id}.png
+        string address = $"Images/Character/Costume/{_type}/{_partId}.png";
+
         // 1. 스프라이트 리스트 로드 (SPUM은 시트 형태)
-        var sprites = await ResourcesSystem.Instance.LoadSpritesAsync(_address);
-        if (sprites == null || sprites.Count == 0) return;
+        var sprites = await ResourcesSystem.Instance.LoadSpritesAsync(address);
+        if (sprites == null || sprites.Count == 0) 
+        {
+            CDLogger.LogWarning($"[SPUM_Costume] 리소스를 찾을 수 없습니다: {address}");
+            return;
+        }
 
         // 2. 부위별 할당 로직 (SPUM 구조 대응)
         switch (_type)
@@ -131,13 +138,24 @@ public class SPUM_Costume : MonoBehaviour
         {
             if (_renderers[i] == null) continue;
 
-            // 1. 이름으로 찾기
-            var sp = _sprites.FirstOrDefault(s => s.name.Contains(_names[i]));
+            // 1. 이름으로 찾기 (대소문자 무시)
+            var sp = _sprites.FirstOrDefault(s => s.name.IndexOf(_names[i], System.StringComparison.OrdinalIgnoreCase) >= 0);
             
-            // 2. 이름으로 못 찾으면 인덱스로 할당
-            if (sp == null && i < _sprites.Count) sp = _sprites[i];
+            // 2. 이름으로 못 찾으면 인덱스로 할당 (최후의 수단)
+            if (sp == null && i < _sprites.Count) 
+            {
+                sp = _sprites[i];
+                CDLogger.Log($"[SPUM_Costume] 이름 매칭 실패하여 인덱스 {i}로 할당: {sp.name} -> {_renderers[i].name}", CDLogType.System);
+            }
 
-            _renderers[i].sprite = sp;
+            if (sp != null)
+            {
+                _renderers[i].sprite = sp;
+            }
+            else
+            {
+                CDLogger.LogWarning($"[SPUM_Costume] '{_names[i]}'에 해당하는 스프라이트를 찾을 수 없습니다.");
+            }
         }
     }
 

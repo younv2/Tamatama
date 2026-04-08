@@ -11,6 +11,8 @@ public class TamaObject : MonoBehaviour
 {
     private TamaData m_Data;
     public TamaData Data => m_Data;
+    private SPUM_Costume m_Costume;
+
     private CancellationTokenSource m_LoopCts;   // 메인 루프용
     private CancellationTokenSource m_ActionCts; // 개별 이동/대기 액션용
 
@@ -20,11 +22,22 @@ public class TamaObject : MonoBehaviour
     public void Init(TamaData _data)
     {
         m_Data = _data;
+        m_Costume = GetComponentInChildren<SPUM_Costume>();
+
+        // [진단 로그]
+        Debug.Log($"[TamaObject] Init 시작: {m_Data.Name}, DNA 개수: {m_Data.VisualDNA.Count}");
+        if (m_Costume == null) Debug.LogError("[TamaObject] 자식에서 SPUM_Costume을 찾을 수 없습니다!");
+
+        // 외형 적용 (비동기지만 Forget으로 실행)
+        if (m_Costume != null)
+        {
+            m_Costume.SetVisualDNA(m_Data.VisualDNA).Forget();
+        }
 
         // 초기 루프 시작
         RestartMainLoop();
         
-        CDLogger.Log($"[TamaObject] '{m_Data.Name}' 초기화 완료. 위치: {transform.position}", CDLogType.System);
+        CDLogger.Log($"[TamaObject] '{m_Data.Name}' 초기화 완료 및 외형 적용 시작.", CDLogType.System);
     }
 
 
@@ -165,7 +178,6 @@ public class TamaObject : MonoBehaviour
                 await UniTask.Yield(_token);
             }
         } catch (System.OperationCanceledException) { }
-        CDLogger.Log($"[TamaObject] '{m_Data.Name}' 메인 루프가 정상 종료되었습니다.", CDLogType.System);
     }
 
     private async UniTask HandleWandering(CancellationToken _token)
