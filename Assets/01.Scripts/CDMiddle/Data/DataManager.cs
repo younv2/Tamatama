@@ -18,6 +18,16 @@ public class DataManager : Singleton<DataManager>, IInitializable
         m_PlayerData = SaveManager.Instance.LoadData<PlayerData>("PlayerData");
 
         m_GameData.Init();
+        
+        // [중요] 게임 데이터가 로드된 후 모든 캐릭터 스탯 강제 리프레시
+        if (m_PlayerData != null && m_PlayerData.Characters != null)
+        {
+            foreach (var tama in m_PlayerData.Characters)
+            {
+                tama.RefreshAfterLoad(); // 새로운 복구 메서드 호출
+            }
+        }
+
         m_PlayerData.Init();
         
         // 주요 데이터 변경 이벤트들을 구독하여 자동 저장 트리거

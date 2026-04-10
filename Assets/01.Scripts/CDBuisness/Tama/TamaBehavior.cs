@@ -99,7 +99,9 @@ public class TamaBehavior
         {
             while (!_token.IsCancellationRequested)
             {
-                if (m_Owner != null && m_Owner.State != TamaState.InDungeon)
+                // [수정] 오직 Wandering 상태일 때만 BT가 자율적인 판단을 내림
+                // MovingToGate, InDungeon, Interacting 상태일 때는 외부 명령을 따르도록 BT 정지
+                if (m_Owner != null && m_Owner.State == TamaState.Wandering)
                 {
                     m_BtRoot?.Tick();
                 }

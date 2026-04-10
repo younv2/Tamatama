@@ -188,39 +188,48 @@ public class TamaData
     [OnDeserialized]
     internal void OnDeserializedMethod(StreamingContext context)
     {
-        AllStats.Clear();
+        // OnDeserialized는 타이밍이 불안정할 수 있으므로 최소한의 초기화만 수행
+        // 실제 복구는 DataManager에서 명시적으로 RefreshAfterLoad()를 호출하여 처리 권장
+        RefreshAfterLoad();
+    }
 
-        // 1. 게임 데이터 로드 확인
+    public void RefreshAfterLoad()
+    {
         var gameData = DataManager.Instance?.GameData;
-        if (gameData == null)
-        {
-            CDLogger.LogWarning("TamaData 로드 중 GameData를 찾을 수 없습니다. 수치 복구 실패.");
-            return;
-        }
+        if (gameData == null) return;
 
+        AllStats.Clear();
         var raceData = gameData.GetRaceData(RaceType);
         var gradeDic = gameData.StatGradeSettingData.GradeDataDic;
 
-        // 2. 유전자 데이터로부터 주스탯 수치 복구
+        if (raceData == null) return;
+
+        // 1. 유전자 데이터로부터 주스탯 수치 복구
         foreach (var gene in CoreGenes)
         {
             var stat = GetStat(gene.Type);
             stat.Grade = gene.Grade;
 
-            // 공식: 종족 기본치 * 등급 배수
-            if (raceData != null && gradeDic.TryGetValue(gene.Grade.ToString(), out var gradeInfo))
+            if (gradeDic.TryGetValue(gene.Grade.ToString(), out var gradeInfo))
             {
                 stat.BaseValue = raceData.GetBaseStat(gene.Type) * gradeInfo.InitialMultiplier;
             }
         }
 
-        // 3. 파생 스탯 재계산 (공식 적용)
+        // 2. 파생 스탯 재계산 (Energy, HP 등 최대치 결정)
         RefreshDerivedStats();
 
-        // 4. 소모성 현재치 복구
+        // 3. 소모성 현재치 복구 (최대치가 결정된 후 할당해야 Clamp에 안 걸림)
         GetStat(StatType.HP).CurrentValue = CurrentHP;
         GetStat(StatType.Energy).CurrentValue = CurrentEnergy;
         GetStat(StatType.Stress).CurrentValue = CurrentStress;
+        
+        // 만약 현재치가 0이거나 데이터가 깨졌을 경우를 대비한 보정
+        if (GetStat(StatType.Energy).MaxValue > 0 && CurrentEnergy <= 0)
+        {
+             // CDLogger.LogWarning($"[TamaData] {Name}의 에너지가 0으로 로드되어 최대치로 보정합니다.");
+             // GetStat(StatType.Energy).Refresh(true); 
+        }
     }
 
     public StatBase GetStat(StatType _type)
