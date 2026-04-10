@@ -224,12 +224,15 @@ public class TamaData
         GetStat(StatType.Energy).CurrentValue = CurrentEnergy;
         GetStat(StatType.Stress).CurrentValue = CurrentStress;
         
-        // 만약 현재치가 0이거나 데이터가 깨졌을 경우를 대비한 보정
+        // [수정] 만약 현재치가 0이거나 데이터가 깨졌을 경우를 대비한 보정
+        // 특히 로드 직후 에너지가 0이면 아무것도 못하므로, 최소치(또는 최대치)로 보정해줌
         if (GetStat(StatType.Energy).MaxValue > 0 && CurrentEnergy <= 0)
         {
-             // CDLogger.LogWarning($"[TamaData] {Name}의 에너지가 0으로 로드되어 최대치로 보정합니다.");
-             // GetStat(StatType.Energy).Refresh(true); 
+             CDLogger.Log($"[TamaData] {Name}의 에너지가 0으로 로드되어 최대치로 보정합니다.", CDLogType.Gameplay);
+             GetStat(StatType.Energy).Refresh(true); 
         }
+
+        CDLogger.Log($"[TamaData] {Name} 로드 완료 - HP: {HP.CurrentValue}/{HP.MaxValue}, Energy: {Energy.CurrentValue}/{Energy.MaxValue}", CDLogType.System);
     }
 
     public StatBase GetStat(StatType _type)

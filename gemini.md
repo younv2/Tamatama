@@ -50,14 +50,17 @@ Search and read only within these folders:
 - **BT Framework**: `CD.Core.AI.BT` 네임스페이스에 `Selector`, `Sequence`, `Action`, `Condition` 노드 구축.
 - **TamaBehavior (Pure C#)**: `TamaObject`로부터 AI 로직을 분리하여 순수 C# 클래스로 리팩토링.
 - **State-Driven Logic**: `Wandering` 상태일 때만 BT가 자율 작동하며, 던전 이동(`MovingToGate`)이나 상호작용(`Interacting`) 시에는 간섭을 방지함.
+- **Interaction Pathfinding Fix**: 건물이 이동 불가능한 셀일 경우 즉시 상호작용이 시작되던 문제를 해결하기 위해, 건물 주변의 가장 가까운 '이동 가능한' 셀을 찾아 이동한 후 상호작용을 시작하도록 개선.
 
 ### Building & Interaction System
 - **Dynamic Interaction**: 타마가 스스로 스탯을 체크하고 필요한 건물(여관, 식당, 오락실)을 찾아가 상호작용하는 로직 구현.
 - **Dummy Resource Support**: 이미지가 없어도 `NormalEgg.png` 등을 활용해 배치 및 기능 작동이 가능하도록 설계.
 - **Usage Cost**: 건물 이용 시 재화(Gold) 소모 및 효과(`EffectStat`, `EffectValue`) 적용 구조 마련.
+- **Building Persistence (New)**: 건물 배치 정보를 `PlayerData`에 저장하고 로드 시 `GridManager`에서 자동으로 복구하는 시스템 구현.
 
 ### Data Stability & Bug Fixes
 - **Stat Restoration Fix**: 데이터 로드 시 `VIT`, `END`가 0으로 잡혀 에너지가 0이 되던 타이밍 이슈 해결 (`RefreshAfterLoad` 도입).
+- **Energy 0 Recovery**: 로드 시 에너지가 0인 경우(데이터 유실 또는 완전 소모) 최대치로 자동 보정하는 안전 로직 추가.
 - **Compiliation Fix**: `StatGradeSettingData`의 필드명 불일치 및 오타 수정.
 
 ---

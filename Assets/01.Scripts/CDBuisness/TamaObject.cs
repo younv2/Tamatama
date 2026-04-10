@@ -120,19 +120,43 @@ public class TamaObject : MonoBehaviour
         StopCurrentAction();
         SetState(TamaState.Interacting);
 
-        CDLogger.Log($"[Interact] '{m_Data.Name}' : {_building.Data.Name} 이용 시작.", CDLogType.Gameplay);
+        // 1. 건물 주변의 이동 가능한 셀 찾기
+        Vector2Int buildingCell = GridManager.Instance.WorldToCell(_building.transform.position);
+        Vector2Int targetCell = GridManager.Instance.GetNearestWalkableCell(buildingCell);
+        Vector3 targetPos = GridManager.Instance.CellToWorld(targetCell);
 
-        // 1. 건물 앞으로 이동
-        await MoveToAsync(_building.transform.position, _token);
+        CDLogger.Log($"[Interact] '{m_Data.Name}' : {_building.Data.Name}으로 이동 시작. (Target: {targetCell})", CDLogType.Gameplay);
+
+        // 2. 건물 앞으로 이동
+        await MoveToAsync(targetPos, _token);
         
         if (_token.IsCancellationRequested) return;
 
-        // 2. 상호작용 연출 (IDLE 애니메이션으로 잠시 대기)
+        // 도착 후 거리 체크 (너무 멀면 실패 처리)
+        if (Vector3.Distance(transform.position, targetPos) > 0.5f)
+        {
+            CDLogger.LogWarning($"[Interact] '{m_Data.Name}' : 건물에 도달하지 못했습니다.");
+            SetState(TamaState.Wandering);
+            return;
+        }
+
+        // 3. 상호작용 연출 (IDLE 애니메이션으로 잠시 대기)
         PlayAnimation(PlayerState.IDLE);
-        // TODO: 말풍선 띄우기 ("휴식 중...", "냠냠..." 등)
+        UpdateFacing(_building.transform.position.x - transform.position.x); // 건물을 바라보게 함
+        
+        // [추가] 상호작용 종류에 따른 간단한 로그 연출
+        string interactionMsg = _building.Data.InteractionType switch
+        {
+            BuildingInteractionType.Eat => "냠냠...",
+            BuildingInteractionType.Rest => "휴식...",
+            BuildingInteractionType.Play => "룰루~",
+            _ => "상호작용 중..."
+        };
+        CDLogger.Log($"[Action] '{m_Data.Name}' : {interactionMsg}", CDLogType.Gameplay);
+
         await UniTask.Delay(2000, cancellationToken: _token);
 
-        // 3. 효과 적용
+        // 4. 효과 적용
         if (_building.Data.EffectStat != StatType.None)
         {
             var stat = m_Data.GetStat(_building.Data.EffectStat);

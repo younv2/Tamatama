@@ -2,11 +2,21 @@
 using CD.Core;
 using System;
 using System.Collections.Generic;
+using UnityEngine;
+
+[Serializable]
+public class BuildingSaveData
+{
+    public string BuildingId;
+    public Vector2Int Origin;
+    public int Level = 1;
+}
 
 [Serializable]
 public class PlayerData
 {
     public List<TamaData> Characters = new();
+    public List<BuildingSaveData> PlacedBuildings = new(); // [신규] 설치된 건물 정보
     public HatchData HatchData { get; private set; } = new();
     public InventoryData InventoryData { get; private set; } = new();
 

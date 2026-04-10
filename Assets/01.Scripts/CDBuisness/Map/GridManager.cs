@@ -42,8 +42,57 @@ public class GridManager : Singleton<GridManager>, IInitializable
         if (m_ObstacleTilemap == null) CDLogger.LogWarning("[GridManager] Obstacle 타일맵이 없습니다.");
         else CDLogger.Log($"[GridManager] Obstacle 타일맵 연결됨: {m_ObstacleTilemap.name}", CDLogType.System);
 
+        // [추가] 저장된 건물 데이터 로드
+        await LoadBuildings();
+
         m_IsInit = true;
-        await UniTask.CompletedTask;
+    }
+
+    public async UniTask LoadBuildings()
+    {
+        var playerData = DataManager.Instance?.PlayerData;
+        if (playerData == null || playerData.PlacedBuildings.Count == 0) return;
+
+        CDLogger.Log($"[GridManager] {playerData.PlacedBuildings.Count}개의 건물을 로드합니다.", CDLogType.System);
+
+        foreach (var saveInfo in playerData.PlacedBuildings)
+        {
+            if (DataManager.Instance.GameData.BuildingSettingData.BuildingDataDic.TryGetValue(saveInfo.BuildingId, out var data))
+            {
+                GameObject go = new GameObject($"Building_{data.Id}");
+                var building = go.AddComponent<BuildingObject>();
+                building.Init(data);
+                
+                // 스프라이트 로드 (PlacementManager와 중복되는 로직이지만 일단 직접 구현)
+                var sr = go.GetComponent<SpriteRenderer>();
+                var sprite = await ResourcesSystem.Instance.LoadResourceAsync<Sprite>(data.SpritePath);
+                if (sprite != null && sr != null) sr.sprite = sprite;
+
+                PlaceEntity(building, saveInfo.Origin, false); // 로드 시에는 저장하지 않음
+            }
+        }
+    }
+
+    public void SaveBuildings()
+    {
+        var playerData = DataManager.Instance?.PlayerData;
+        if (playerData == null) return;
+
+        playerData.PlacedBuildings.Clear();
+        foreach (var entity in m_PlacedEntities)
+        {
+            if (entity is BuildingObject building)
+            {
+                playerData.PlacedBuildings.Add(new BuildingSaveData
+                {
+                    BuildingId = building.EntityId,
+                    Origin = building.Origin,
+                    Level = building.Data?.Level ?? 1
+                });
+            }
+        }
+        
+        DataManager.Instance.RequestSave(); // 자동 저장 트리거
     }
 
     public bool IsWalkable(Vector2Int _cellPos)
@@ -80,7 +129,7 @@ public class GridManager : Singleton<GridManager>, IInitializable
         return true;
     }
 
-    public bool PlaceEntity(GridEntity _entity, Vector2Int _origin)
+    public bool PlaceEntity(GridEntity _entity, Vector2Int _origin, bool _shouldSave = true)
     {
         if (!CanPlace(_origin, _entity.Size)) return false;
         _entity.OnPlaced(_origin);
@@ -91,6 +140,8 @@ public class GridManager : Singleton<GridManager>, IInitializable
         }
         _entity.transform.position = CellToWorld(_origin);
         m_PlacedEntities.Add(_entity);
+
+        if (_shouldSave) SaveBuildings();
         return true;
     }
 
@@ -121,5 +172,28 @@ public class GridManager : Singleton<GridManager>, IInitializable
             }
         }
         return closest;
+    }
+
+    /// <summary>
+    /// 대상 위치 주변에서 가장 가까운 이동 가능한 셀을 찾습니다.
+    /// </summary>
+    public Vector2Int GetNearestWalkableCell(Vector2Int _target, int _radius = 2)
+    {
+        if (IsWalkable(_target)) return _target;
+
+        for (int r = 1; r <= _radius; r++)
+        {
+            for (int x = -r; x <= r; x++)
+            {
+                for (int y = -r; y <= r; y++)
+                {
+                    if (Mathf.Abs(x) != r && Mathf.Abs(y) != r) continue;
+                    
+                    Vector2Int candidate = _target + new Vector2Int(x, y);
+                    if (IsWalkable(candidate)) return candidate;
+                }
+            }
+        }
+        return _target; // 못 찾으면 자기 자신 반환 (실패 예고)
     }
 }
