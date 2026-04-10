@@ -6,11 +6,21 @@ using UnityEngine;
 public class BuildingObject : GridEntity
 {
     private SpriteRenderer m_Renderer;
+    private BuildingSettingDataElement m_Data;
+    public BuildingSettingDataElement Data => m_Data;
 
     private void Awake()
     {
         m_Renderer = GetComponentInChildren<SpriteRenderer>();
         if (m_Renderer == null) m_Renderer = gameObject.AddComponent<SpriteRenderer>();
+    }
+
+    public void Init(BuildingSettingDataElement _data)
+    {
+        m_Data = _data;
+        EntityId = _data.Id;
+        Size = _data.GetSize();
+        IsWalkable = _data.IsWalkable;
     }
 
     /// <summary>

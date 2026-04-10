@@ -1,0 +1,116 @@
+using UnityEngine;
+using CD.Core;
+using CD.Core.AI.BT;
+using Cysharp.Threading.Tasks;
+using System.Threading;
+using System.Collections.Generic;
+
+public class TamaBehavior
+{
+    private TamaObject m_Owner;
+    private TamaData m_Data;
+
+    private BTNode m_BtRoot;
+    private bool m_IsActionRunning = false;
+    private CancellationTokenSource m_LoopCts;
+
+    public TamaBehavior(TamaObject _owner, TamaData _data)
+    {
+        m_Owner = _owner;
+        m_Data = _data;
+
+        InitBT();
+        RestartLoop();
+    }
+
+    private void InitBT()
+    {
+        // 1. 조건 노드들
+        var isHungry = new BTCondition("IsHungry", () => m_Data.GetStat(StatType.Energy).Ratio < 0.3f);
+        var isTired = new BTCondition("IsTired", () => m_Data.GetStat(StatType.HP).Ratio < 0.3f);
+        var isStressed = new BTCondition("IsStressed", () => m_Data.GetStat(StatType.Stress).Ratio > 0.7f);
+
+        // 2. 액션 노드들 (건물 찾기 및 이용)
+        var goToRestaurant = new BTAction("GoToRestaurant", () => TryUseBuilding(BuildingInteractionType.Eat));
+        var goToInn = new BTAction("GoToInn", () => TryUseBuilding(BuildingInteractionType.Rest));
+        var goToPub = new BTAction("GoToPub", () => TryUseBuilding(BuildingInteractionType.Play));
+
+        var wanderAction = new BTAction("Wander", () => {
+            if (m_IsActionRunning) return BTStatus.Running;
+            ExecuteWanderAction().Forget();
+            return BTStatus.Running;
+        });
+
+        // 3. 트리 조립 (우선순위: 배고픔 > 피곤함 > 스트레스 > 방황)
+        m_BtRoot = new BTSelector("TamaRoot")
+            .AddChild(new BTSequence("EatSequence").AddChild(isHungry).AddChild(goToRestaurant))
+            .AddChild(new BTSequence("RestSequence").AddChild(isTired).AddChild(goToInn))
+            .AddChild(new BTSequence("RelaxSequence").AddChild(isStressed).AddChild(goToPub))
+            .AddChild(wanderAction);
+    }
+
+    private BTStatus TryUseBuilding(BuildingInteractionType _type)
+    {
+        if (m_IsActionRunning) return BTStatus.Running;
+
+        // 가장 가까운 건물 찾기
+        var building = GridManager.Instance.GetNearestBuilding(m_Owner.transform.position, _type);
+        if (building != null)
+        {
+            ExecuteBuildingInteraction(building).Forget();
+            return BTStatus.Running;
+        }
+
+        return BTStatus.Failure; // 건물이 없으면 실패 -> 다음 Selector 자식(방황)으로 넘어감
+    }
+
+    private async UniTaskVoid ExecuteBuildingInteraction(BuildingObject _building)
+    {
+        m_IsActionRunning = true;
+        await m_Owner.InteractWithBuilding(_building, m_LoopCts.Token);
+        m_IsActionRunning = false;
+    }
+
+    private async UniTaskVoid ExecuteWanderAction()
+    {
+        m_IsActionRunning = true;
+        await m_Owner.HandleWandering(m_LoopCts.Token);
+        m_IsActionRunning = false;
+    }
+
+    public void RestartLoop()
+    {
+        StopLoop();
+        m_LoopCts = new CancellationTokenSource();
+        UpdateLoop(m_LoopCts.Token).Forget();
+    }
+
+    public void StopLoop()
+    {
+        m_LoopCts?.Cancel();
+        m_LoopCts?.Dispose();
+        m_LoopCts = null;
+        m_IsActionRunning = false;
+    }
+
+    private async UniTaskVoid UpdateLoop(CancellationToken _token)
+    {
+        try
+        {
+            while (!_token.IsCancellationRequested)
+            {
+                if (m_Owner != null && m_Owner.State != TamaState.InDungeon)
+                {
+                    m_BtRoot?.Tick();
+                }
+                await UniTask.Delay(500, cancellationToken: _token);
+            }
+        }
+        catch (System.OperationCanceledException) { }
+    }
+
+    public void Dispose()
+    {
+        StopLoop();
+    }
+}

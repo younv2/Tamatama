@@ -28,9 +28,9 @@ public enum SkillType
 [Serializable]
 public enum StatType
 {
+    None = 0,
     // 주스탯 (Base)
     STR, AGI, INT, LUK, VIT, END,
-
     // 상세/파생 스탯 (Derived)
     ATK_Phys, ATK_Mag,
     DEF_Phys, DEF_Mag,
