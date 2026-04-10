@@ -15,4 +15,5 @@ public class EggSettingDataElement
     public RaceType RaceId;       
     public double MinHatchTime; 
     public double MaxHatchTime; 
+    public string VisualPool;   // 추가
 }

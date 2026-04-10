@@ -12,6 +12,7 @@ public class TamaObject : MonoBehaviour
     private TamaData m_Data;
     public TamaData Data => m_Data;
     private SPUM_Costume m_Costume;
+    private SPUM_Prefabs m_Prefabs;
 
     private CancellationTokenSource m_LoopCts;   // 메인 루프용
     private CancellationTokenSource m_ActionCts; // 개별 이동/대기 액션용
@@ -23,10 +24,21 @@ public class TamaObject : MonoBehaviour
     {
         m_Data = _data;
         m_Costume = GetComponentInChildren<SPUM_Costume>();
-
-        // [진단 로그]
-        Debug.Log($"[TamaObject] Init 시작: {m_Data.Name}, DNA 개수: {m_Data.VisualDNA.Count}");
+        m_Prefabs = GetComponentInChildren<SPUM_Prefabs>();
+        
         if (m_Costume == null) Debug.LogError("[TamaObject] 자식에서 SPUM_Costume을 찾을 수 없습니다!");
+        
+        // SPUM 애니메이션 시스템 초기화
+        if (m_Prefabs != null)
+        {
+            if (!m_Prefabs.allListsHaveItemsExist()) m_Prefabs.PopulateAnimationLists();
+            m_Prefabs.OverrideControllerInit();
+            PlayAnimation(PlayerState.IDLE);
+        }
+        else
+        {
+            Debug.LogError("[TamaObject] 자식에서 SPUM_Prefabs를 찾을 수 없습니다!");
+        }
 
         // 외형 적용 (비동기지만 Forget으로 실행)
         if (m_Costume != null)
@@ -36,8 +48,21 @@ public class TamaObject : MonoBehaviour
 
         // 초기 루프 시작
         RestartMainLoop();
+    }
+
+    private void PlayAnimation(PlayerState _state, int _index = 0)
+    {
+        if (m_Prefabs == null) return;
+        m_Prefabs.PlayAnimation(_state, _index);
+    }
+
+    private void UpdateFacing(float _moveX)
+    {
+        if (m_Prefabs == null || Mathf.Abs(_moveX) < 0.01f) return;
         
-        CDLogger.Log($"[TamaObject] '{m_Data.Name}' 초기화 완료 및 외형 적용 시작.", CDLogType.System);
+        // SPUM 기본: x > 0 이면 왼쪽을 보는 경우가 많아 -1로 반전 (샘플 코드 기준)
+        float scaleX = _moveX > 0 ? -1f : 1f;
+        m_Prefabs.transform.localScale = new Vector3(scaleX, 1, 1);
     }
 
 
@@ -61,7 +86,6 @@ public class TamaObject : MonoBehaviour
         m_LoopCts = new CancellationTokenSource();
 
         UpdateLoop(m_LoopCts.Token).Forget();
-        CDLogger.Log($"[TamaObject] '{m_Data.Name}' 메인 루프 (재)시작.", CDLogType.System);
     }
 
     private void StopCurrentAction()
@@ -124,6 +148,7 @@ public class TamaObject : MonoBehaviour
         }
         
         SetState(TamaState.Waiting);
+        PlayAnimation(PlayerState.IDLE);
         CDLogger.Log($"[MoveTo] '{m_Data.Name}' 이동 종료.", CDLogType.Gameplay);
     }
 
@@ -131,6 +156,11 @@ public class TamaObject : MonoBehaviour
     private async UniTask MoveStep(Vector3 _dest, CancellationToken _token)
     {
         float arrivalDist = 0.05f;
+        
+        // 이동 시작 시 MOVE 애니메이션 재생 및 방향 전환
+        UpdateFacing(_dest.x - transform.position.x);
+        PlayAnimation(PlayerState.MOVE);
+
         while (Vector3.Distance(transform.position, _dest) > arrivalDist)
         {
             if (_token.IsCancellationRequested) return;
@@ -143,6 +173,7 @@ public class TamaObject : MonoBehaviour
             if (!GridManager.Instance.IsWalkable(nextCell))
             {
                 CDLogger.LogWarning($"[MoveStep] '{m_Data.Name}' 장애물 발견! 이동을 중단하고 재탐색합니다. (Cell: {nextCell})");
+                PlayAnimation(PlayerState.IDLE);
                 await UniTask.Delay(300, cancellationToken: _token);
                 break; // 현재 웨이포인트 포기 -> 루프에서 경로 재계산 유도
             }
@@ -201,6 +232,7 @@ public class TamaObject : MonoBehaviour
             }
         }
         
+        PlayAnimation(PlayerState.IDLE);
         int waitTime = Random.Range(1000, 3000);
         await UniTask.Delay(waitTime, cancellationToken: linkedCts.Token);
     }

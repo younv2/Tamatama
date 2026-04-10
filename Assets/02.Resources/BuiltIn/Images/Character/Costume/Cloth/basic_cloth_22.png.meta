@@ -132,7 +132,7 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Righ
+      name: Right
       rect:
         serializedVersion: 2
         x: 2
@@ -213,7 +213,7 @@ TextureImporter:
     nameFileIdTable:
       Body: 9048395967253397795
       Left: 3706640285627412840
-      Righ: -2887690084137529073
+      Right: -2887690084137529073
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

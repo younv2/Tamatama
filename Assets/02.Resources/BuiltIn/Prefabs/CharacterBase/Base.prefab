@@ -3584,14 +3584,20 @@ MonoBehaviour:
     Hair: {fileID: 1737750580076525722}
     FaceHair: {fileID: 6210163484720956777}
     Helmet: {fileID: 7895688492875571772}
+    Head: {fileID: 7668433439179793772}
   BodyPart:
     Back: {fileID: 4496384742950388073}
     Cloth: {fileID: 8340802835189514443}
     BodyArmor: {fileID: 7623927925656745577}
     L_Arm: {fileID: 8194079934054767057}
+    L_OverArm: {fileID: 1000521096770530585}
     R_Arm: {fileID: 4801173625464095196}
+    R_OverArm: {fileID: 8888511707621750396}
     L_Foot: {fileID: 7284798193000567614}
+    L_OverFoot: {fileID: 7284798193000567614}
     R_Foot: {fileID: 6579448741321561386}
+    R_OverFoot: {fileID: 6579448741321561386}
+    Body: {fileID: 4781364316304608755}
 --- !u!1 &1288789068199300061
 GameObject:
   m_ObjectHideFlags: 0
@@ -5325,15 +5331,15 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -19
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 0}
+  m_Sprite: {fileID: -9035144544001989217, guid: 1a5387a54f7af414e86f4041ee437b2e, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
-  m_Size: {x: 0.15625, y: 0.15625}
+  m_Size: {x: 0.1875, y: 0.21875}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
-  m_WasSpriteAssigned: 0
+  m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
 --- !u!1 &4053196674263624194
 GameObject:

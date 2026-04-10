@@ -141,14 +141,28 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
         var egg = nests[_nestIdx].Eggs[_eggIdx];
         if (egg.State != HatchState.EndHatch) return;
 
+        // 1. 아이템 데이터에서 TargetId(EggId)를 가져옴
+        var itemData = DataManager.Instance.GameData.ItemSettingData.ItemDataDic[egg.ItemId];
+        if (itemData == null) 
+        {
+            CDLogger.LogError($"[HatchSystem] 아이템 데이터를 찾을 수 없습니다: {egg.ItemId}");
+            return;
+        }
+
+        // 2. TargetId를 이용해 실제 부화 데이터(EggDetail)를 조회
+        var eggDetail = DataManager.Instance.GameData.EggSettingData.EggDataDic[itemData.TargetId];
         var raceData = DataManager.Instance.GameData.GetRaceData(egg.RaceType);
         var statGrades = DataManager.Instance.GameData.StatGradeSettingData.GradeDatas;
-        if (raceData == null) return;
+        
+        if (raceData == null || eggDetail == null) 
+        {
+            CDLogger.LogError($"[HatchSystem] 부화 필수 데이터를 찾을 수 없습니다. Race: {egg.RaceType}, EggDetail: {itemData.TargetId}");
+            return;
+        }
 
         TamaData newChar = new TamaData();
         newChar.RaceType = egg.RaceType;
         newChar.Name = $"{egg.RaceType}_{UnityEngine.Random.Range(100, 999)}";
-        newChar.BaseBodyId = raceData.BaseBodyId;
 
         // 성향 초기화
         var pData = DataManager.Instance.GameData.PersonalitySettingData.PersonalityDataDic;
@@ -171,7 +185,7 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
         newChar.Energy.Refresh(true);
 
         newChar.Aptitude = (AptitudeType)UnityEngine.Random.Range(0, 3);
-        GenerateVisualDNA(newChar, raceData);
+        GenerateVisualDNA(newChar, raceData, eggDetail); // Egg 정보를 함께 넘김
 
         if (!string.IsNullOrEmpty(raceData.FixedSkill1)) newChar.FixedSkills.Add(raceData.FixedSkill1);
         
@@ -228,7 +242,7 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
         return (StatGrade)Mathf.Clamp(Mathf.RoundToInt(totalScore / (float)count), 0, 8);
     }
 
-    private void GenerateVisualDNA(TamaData _char, RaceSettingDataElement _race)
+    private void GenerateVisualDNA(TamaData _char, RaceSettingDataElement _race, EggSettingDataElement _egg)
     {
         if (_race.ReqParts == null || _race.ReqParts.Count == 0) return;
         var allPartsDic = DataManager.Instance.GameData.VisualPartsSettingData.PartsByCategoryDic;
@@ -238,7 +252,10 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
             if (allPartsDic.TryGetValue(category, out var partsPool))
             {
                 var candidates = partsPool.FindAll(p => 
-                    _char.OverallGrade >= p.MinGrade && _char.OverallGrade <= p.MaxGrade && p.IsRaceAllowed(_race.Id)
+                    _char.OverallGrade >= p.MinGrade && 
+                    _char.OverallGrade <= p.MaxGrade && 
+                    p.IsRaceAllowed(_race.Id) &&
+                    p.IsInPool(_egg.VisualPool) // 알의 풀과 일치하는지 확인
                 );
 
                 if (candidates.Count > 0)

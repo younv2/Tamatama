@@ -31,9 +31,13 @@ public class SPUM_Costume : MonoBehaviour
         public SpriteRenderer Cloth;
         public SpriteRenderer BodyArmor;
         public SpriteRenderer L_Arm;
+        public SpriteRenderer L_OverArm;
         public SpriteRenderer R_Arm;
+        public SpriteRenderer R_OverArm;
         public SpriteRenderer L_Foot;
+        public SpriteRenderer L_OverFoot;
         public SpriteRenderer R_Foot;
+        public SpriteRenderer R_OverFoot;
         public SpriteRenderer Body;
     }
 
@@ -71,7 +75,7 @@ public class SPUM_Costume : MonoBehaviour
         var sprites = await ResourcesSystem.Instance.LoadSpritesAsync(address);
         if (sprites == null || sprites.Count == 0) 
         {
-            CDLogger.LogWarning($"[SPUM_Costume] 리소스를 찾을 수 없습니다: {address}");
+            CDLogger.LogWarning($"[SPUM_Costume] 리소스를 찾을 수 없습니다: {address}. 어드레서블 주소를 확인하세요.");
             return;
         }
 
@@ -80,22 +84,20 @@ public class SPUM_Costume : MonoBehaviour
         {
             case VisualPartType.Cloth:
                 AssignSprites(sprites, new[] { "Body", "Left", "Right" }, 
-                    new[] { BodyPart.Cloth, BodyPart.L_Arm, BodyPart.R_Arm });
+                    new[] { BodyPart.Cloth, BodyPart.L_OverArm, BodyPart.R_OverArm });
                 break;
 
             case VisualPartType.Armor:
                 AssignSprites(sprites, new[] { "Body", "Left", "Right" }, 
-                    new[] { BodyPart.BodyArmor, BodyPart.L_Arm, BodyPart.R_Arm });
+                    new[] { BodyPart.BodyArmor, BodyPart.L_OverArm, BodyPart.R_OverArm });
                 break;
 
             case VisualPartType.Pants:
                 AssignSprites(sprites, new[] { "Left", "Right" }, 
-                    new[] { BodyPart.L_Foot, BodyPart.R_Foot });
+                    new[] { BodyPart.L_OverFoot, BodyPart.R_OverFoot });
                 break;
 
             case VisualPartType.Eyes:
-                // 눈은 보통 4개 (L_B, R_B, L_F, R_F)
-                // 만약 단일 스프라이트라면 모든 눈에 동일 적용, 시트라면 이름 매칭
                 if (sprites.Count == 1)
                 {
                     EyePart.L_B_Eye.sprite = EyePart.R_B_Eye.sprite = sprites[0];
@@ -125,14 +127,15 @@ public class SPUM_Costume : MonoBehaviour
                 break;
 
             case VisualPartType.Body:
-                // 기본 피부색/몸체는 보통 여러 부위(Head, Body, Arms, Legs)가 세트
+                // [수정] SPUM 바디 시트의 다양한 명명 규칙 대응 (Arm_L vs L_Arm 등)
                 AssignSprites(sprites, new[] { "Head", "Body", "Arm_L", "Arm_R", "Foot_L", "Foot_R" },
-                    new[] { HeadPart.Head, BodyPart.Body, BodyPart.L_Arm, BodyPart.R_Arm, BodyPart.L_Foot, BodyPart.R_Foot }); // TODO: 피부색 변경 시 렌더러 연결 필요
+                    new[] { HeadPart.Head, BodyPart.Body, BodyPart.L_Arm, BodyPart.R_Arm, BodyPart.L_Foot, BodyPart.R_Foot },
+                    new[] { "Head", "Body", "L_Arm", "R_Arm", "L_Foot", "R_Foot" }); // 보조 이름 추가
                 break;
         }
     }
 
-    private void AssignSprites(IList<Sprite> _sprites, string[] _names, SpriteRenderer[] _renderers)
+    private void AssignSprites(IList<Sprite> _sprites, string[] _names, SpriteRenderer[] _renderers, string[] _altNames = null)
     {
         if (_renderers == null) return;
 
@@ -140,10 +143,16 @@ public class SPUM_Costume : MonoBehaviour
         {
             if (_renderers[i] == null) continue;
 
-            // 1. 이름으로 찾기 (대소문자 무시)
+            // 1. 이름으로 찾기 (기본 이름)
             var sp = _sprites.FirstOrDefault(s => s.name.IndexOf(_names[i], System.StringComparison.OrdinalIgnoreCase) >= 0);
             
-            // 2. 이름으로 못 찾으면 인덱스로 할당 (최후의 수단)
+            // 2. 보조 이름으로 찾기
+            if (sp == null && _altNames != null && i < _altNames.Length)
+            {
+                sp = _sprites.FirstOrDefault(s => s.name.IndexOf(_altNames[i], System.StringComparison.OrdinalIgnoreCase) >= 0);
+            }
+
+            // 3. 이름으로 못 찾으면 인덱스로 할당 (최후의 수단)
             if (sp == null && i < _sprites.Count) 
             {
                 sp = _sprites[i];
