@@ -101,7 +101,7 @@ public class SPUM_Costume : MonoBehaviour
                 }
                 else
                 {
-                    AssignSprites(sprites, new[] { "Eye_L_B", "Eye_R_B", "Eye_L_F", "Eye_R_F" },
+                    AssignSprites(sprites, new[] { "Back", "Back", "Front", "Front" },
                         new[] { EyePart.L_B_Eye, EyePart.R_B_Eye, EyePart.L_F_Eye, EyePart.R_F_Eye });
                 }
                 break;
