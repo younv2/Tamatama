@@ -21,6 +21,7 @@ public class SPUM_Costume : MonoBehaviour
         public SpriteRenderer Hair;
         public SpriteRenderer FaceHair;
         public SpriteRenderer Helmet;
+        public SpriteRenderer Head;
     }
 
     [System.Serializable]
@@ -33,6 +34,7 @@ public class SPUM_Costume : MonoBehaviour
         public SpriteRenderer R_Arm;
         public SpriteRenderer L_Foot;
         public SpriteRenderer R_Foot;
+        public SpriteRenderer Body;
     }
 
     public EyeParts EyePart;
@@ -124,8 +126,8 @@ public class SPUM_Costume : MonoBehaviour
 
             case VisualPartType.Body:
                 // 기본 피부색/몸체는 보통 여러 부위(Head, Body, Arms, Legs)가 세트
-                AssignSprites(sprites, new[] { "Head", "Body", "Left_Arm", "Right_Arm", "Left_Foot", "Right_Foot" },
-                    null); // TODO: 피부색 변경 시 렌더러 연결 필요
+                AssignSprites(sprites, new[] { "Head", "Body", "Arm_L", "Arm_R", "Foot_L", "Foot_R" },
+                    new[] { HeadPart.Head, BodyPart.Body, BodyPart.L_Arm, BodyPart.R_Arm, BodyPart.L_Foot, BodyPart.R_Foot }); // TODO: 피부색 변경 시 렌더러 연결 필요
                 break;
         }
     }
