@@ -37,8 +37,10 @@ namespace CD.Core
 
         public Action<BasePopup> OnPopupClosed;
 
-        public async Task<UniTask> InitAsync()
+        public async UniTask InitAsync()
         {
+            if (IsInit) return;
+
             await CameraManager.Instance.InitAsync();
             await SafeAreaManager.Instance.InitAsync();
 
@@ -53,9 +55,8 @@ namespace CD.Core
             m_TooltipHandler.Init();
 
             IsInit = true;
-
-            return UniTask.CompletedTask;
         }
+
         #region Canvas 관련
         public void CreateCanvas(CanvasType _canvasType, bool _isDontDestroy = true)
         {
@@ -358,14 +359,7 @@ namespace CD.Core
         {
             m_ToastHandler.ShowToastMsg(_str,_duration,_token);
         }
-
-        UniTask IInitializable.InitAsync()
-        {
-            throw new NotImplementedException();
-        }
         #endregion
-
-
     }
 
 }

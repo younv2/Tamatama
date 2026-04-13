@@ -4,20 +4,26 @@ using Cysharp.Threading.Tasks;
 
 public class GameSystem : MonoSingleton<GameSystem>
 {
+    public bool IsInit { get; private set; }
+
     private async void Start()
     {
-#if UNITY_EDITOR
         await CheckInitAsync();
-#endif
         UILoader.Load();
     }
 
     public async UniTask CheckInitAsync()
     {
-        if (SoundManager.Instance.IsInit)
+        if (IsInit)
             return;
 
-        CDLogger.Log("[GameSystem] 초기화되지 않은 매니저들을 강제 부팅합니다. (Editor Only)", CDLogType.System);
+        if (SoundManager.Instance.IsInit && UIManager.Instance.IsInit)
+        {
+            IsInit = true;
+            return;
+        }
+
+        CDLogger.Log("[GameSystem] 핵심 매니저들을 부팅합니다.", CDLogType.System);
 
         // 상호 의존성이 있는 핵심 매니저들은 순차적으로 초기화
         await SoundManager.Instance.InitAsync();
@@ -35,6 +41,8 @@ public class GameSystem : MonoSingleton<GameSystem>
         
         // Tama들을 맵에 소환
         await TamaManager.Instance.InitAsync();
+
+        IsInit = true;
     }
 
     private void Update()
@@ -89,4 +97,3 @@ public class GameSystem : MonoSingleton<GameSystem>
         }
     }
 }
-
