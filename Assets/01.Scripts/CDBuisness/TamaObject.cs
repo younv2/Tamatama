@@ -3,6 +3,7 @@ using CD.Core;
 using Cysharp.Threading.Tasks;
 using System.Threading;
 using System.Collections.Generic;
+using System;
 
 public enum TamaState { Wandering, MovingToGate, InDungeon, Waiting, Interacting }
 
@@ -126,7 +127,7 @@ public class TamaObject : MonoBehaviour
         Vector2Int targetCell = GridManager.Instance.GetNearestWalkableCell(buildingCell);
         Vector3 targetPos = GridManager.Instance.CellToWorld(targetCell);
 
-        CDLogger.Log($"[Interact] '{m_Data.Name}' : {_building.Data.Name}으로 이동 시작. (Target: {targetCell})", CDLogType.Gameplay);
+        CDLogger.Log($"[Interact] '{m_Data.Name}' : {_building.Data.Id}으로 이동 시작. (Target: {targetCell})", CDLogType.Gameplay);
 
         // 2. 건물 앞으로 이동
         await MoveToAsync(targetPos, _token);
@@ -157,18 +158,26 @@ public class TamaObject : MonoBehaviour
 
         await UniTask.Delay(2000, cancellationToken: _token);
 
-        // 4. 효과 적용
-        if (_building.Data.EffectStat != StatType.None)
+        // 4. 효과 적용 (다중 효과 지원)
+        foreach (var effect in _building.Data.InteractionEffects)
         {
-            var stat = m_Data.GetStat(_building.Data.EffectStat);
-            float prev = stat.CurrentValue;
-            stat.CurrentValue = Mathf.Clamp(stat.CurrentValue + _building.Data.EffectValue, 0, stat.MaxValue);
-            
-            CDLogger.Log($"[Interact] '{m_Data.Name}' 효과 적용: {stat.Type} ({prev} -> {stat.CurrentValue})", CDLogType.Gameplay);
+            if (Enum.TryParse(effect.Key, out StatType statType))
+            {
+                var stat = m_Data.GetStat(statType);
+                float prev = stat.CurrentValue;
+                stat.CurrentValue = Mathf.Clamp(stat.CurrentValue + effect.Value, 0, stat.MaxValue);
+                CDLogger.Log($"[Interact] '{m_Data.Name}' 효과 적용: {statType} ({prev} -> {stat.CurrentValue})", CDLogType.Gameplay);
+            }
         }
 
-        // 4. 비용 지불 (나중에 WalletManager 연동)
-        // DataManager.Instance.PlayerData.Gold -= _building.Data.UseCostValue;
+        // 5. 비용 지불 (다중 재화 지원 - 우선 Gold만 예시로 처리)
+        foreach (var cost in _building.Data.UsageCost)
+        {
+            if (cost.Key.ToLower() == "gold")
+            {
+                // DataManager.Instance.PlayerData.Gold -= (int)cost.Value;
+            }
+        }
 
         SetState(TamaState.Wandering);
     }
@@ -194,12 +203,12 @@ public class TamaObject : MonoBehaviour
         }
         
         PlayAnimation(PlayerState.IDLE);
-        await UniTask.Delay(Random.Range(1000, 3000), cancellationToken: linkedCts.Token);
+        await UniTask.Delay(UnityEngine.Random.Range(1000, 3000), cancellationToken: linkedCts.Token);
     }
 
     private Vector3 GetRandomWanderPos() {
         for (int i = 0; i < 15; i++) {
-            Vector2Int cell = new Vector2Int(Random.Range(-10, 10), Random.Range(-10, 10));
+            Vector2Int cell = new Vector2Int(UnityEngine.Random.Range(-10, 10), UnityEngine.Random.Range(-10, 10));
             if (GridManager.Instance.IsWalkable(cell)) return GridManager.Instance.CellToWorld(cell);
         }
         return transform.position;

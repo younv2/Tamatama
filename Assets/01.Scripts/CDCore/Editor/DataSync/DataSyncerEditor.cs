@@ -391,24 +391,46 @@ namespace CD.Core
         {
             if (string.IsNullOrEmpty(_val)) return "";
 
-            // ⭐ [NEW] "&&" 구분자가 있다면 배열로 처리
+            // 1. 딕셔너리 처리 (Key&:&Value 형태가 포함된 경우)
+            if (_val.Contains("&:&"))
+            {
+                var dict = new Dictionary<string, object>();
+                // 항목 구분자 "&&"로 먼저 분리
+                string[] pairs = _val.Split(new string[] { "&&" }, System.StringSplitOptions.RemoveEmptyEntries);
+                
+                foreach (var pair in pairs)
+                {
+                    // 키-값 구분자 "&:&"로 분리
+                    string[] kv = pair.Split(new string[] { "&:&" }, System.StringSplitOptions.None);
+                    if (kv.Length >= 2)
+                    {
+                        string k = kv[0].Trim();
+                        string v = kv[1].Trim();
+                        dict[k] = GetTypedValue(v); // 값은 재귀적으로 타입 추론
+                    }
+                }
+                return dict;
+            }
+
+            // 2. 리스트 처리 (항목 구분자 "&&"만 있는 경우)
             if (_val.Contains("&&"))
             {
                 string[] parts = _val.Split(new string[] { "&&" }, System.StringSplitOptions.RemoveEmptyEntries);
                 var list = new List<object>();
                 foreach (var p in parts)
                 {
-                    list.Add(GetTypedValue(p.Trim())); // 재귀적으로 타입 추론
+                    list.Add(GetTypedValue(p.Trim()));
                 }
                 return list;
             }
 
+            // 3. 단일 값 처리 (타입 추론)
             string type = InferType(_val);
             if (type == "int" && int.TryParse(_val, out int i)) return i;
             if (type == "long" && long.TryParse(_val, out long l)) return l;
             if (type == "double" && double.TryParse(_val.Replace("f", ""), out double d)) return d;
             if (type == "bool" && bool.TryParse(_val, out bool b)) return b;
-            return _val; // 그 외는 문자열 반환
+            return _val;
         }
 
         [System.Serializable] public class BatchResponse { public List<ValueRange> ValueRanges; }

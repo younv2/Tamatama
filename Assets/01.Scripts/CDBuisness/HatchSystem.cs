@@ -247,8 +247,10 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
         if (_race.ReqParts == null || _race.ReqParts.Count == 0) return;
         var allPartsDic = DataManager.Instance.GameData.VisualPartsSettingData.PartsByCategoryDic;
 
-        foreach (VisualPartType category in _race.ReqParts)
+        foreach (string categoryStr in _race.ReqParts)
         {
+            if (!Enum.TryParse(categoryStr, out VisualPartType category)) continue;
+
             if (allPartsDic.TryGetValue(category, out var partsPool))
             {
                 var candidates = partsPool.FindAll(p => 

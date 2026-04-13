@@ -30,9 +30,13 @@ public class BuildingSlot : BaseSlot
         if (m_NameText != null) m_NameText.text = LocalizingManager.Instance.GetText("BuildingName", m_Data.Id);
 
         // 첫 번째 비용만 간단히 표시
-        if (m_CostText != null && m_Data.Costs.Count > 0)
+        if (m_CostText != null && m_Data.BuildCost != null && m_Data.BuildCost.Count > 0)
         {
-            m_CostText.text = $"{m_Data.Costs[0]}";
+            var firstCost = m_Data.BuildCost.Values.GetEnumerator();
+            if (firstCost.MoveNext())
+            {
+                m_CostText.text = $"{firstCost.Current}";
+            }
         }
 
         // [수정] SpritePath를 사용하여 아이콘 로드
