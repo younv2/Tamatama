@@ -1,5 +1,6 @@
 using CD.Core;
 using System.Collections.Generic;
+using Cysharp.Threading.Tasks;
 
 public class GameData
 {
@@ -16,49 +17,49 @@ public class GameData
     public BuildingSettingData BuildingSettingData = new(); // 건물 데이터 추가
     public DungeonSettingData DungeonSettingData = new(); // 던전 데이터 추가
     
-    public void Init()
+    public async UniTask InitAsync()
     {
-        InitLanguageData();
-        InitGlobalConfigSettingData();
-        InitItemData();
-        InitRaceData(); // 종족 데이터 초기화 추가
-        InitEggData();
-        InitStatGradeData(); // 스탯 등급 데이터 초기화 추가
-        InitPersonalityData(); // 성향 설정 데이터 초기화 추가
-        InitSkillData(); // 스킬 데이터 초기화 추가
-        InitVisualPartsData(); // 외형 파츠 데이터 초기화 추가
-        InitBuildingData(); // 건물 데이터 초기화 추가
-        InitDungeonData(); // 던전 데이터 초기화 추가
+        await InitLanguageDataAsync();
+        await InitGlobalConfigSettingDataAsync();
+        await InitItemDataAsync();
+        await InitRaceDataAsync(); // 종족 데이터 초기화 추가
+        await InitEggDataAsync();
+        await InitStatGradeDataAsync(); // 스탯 등급 데이터 초기화 추가
+        await InitPersonalityDataAsync(); // 성향 설정 데이터 초기화 추가
+        await InitSkillDataAsync(); // 스킬 데이터 초기화 추가
+        await InitVisualPartsDataAsync(); // 외형 파츠 데이터 초기화 추가
+        await InitBuildingDataAsync(); // 건물 데이터 초기화 추가
+        await InitDungeonDataAsync(); // 던전 데이터 초기화 추가
 
         CDLogger.Log("게임 데이터 초기화 완료", CDLogType.System);
     }
 
     #region 초기화 메서드
-    private void InitLanguageData()
+    private async UniTask InitLanguageDataAsync()
     {
         var curLang = LocalizingSystem.GetDeviceLanguage();
         string dataPath = $"{DataPath}/Language/Language_{curLang}.json";
-        var parsedData = JsonParser.ParseJsonToObjectByPath<Dictionary<string,Dictionary<string,string>>>(dataPath);
+        var parsedData = await JsonParser.ParseJsonToObjectByPathAsync<Dictionary<string,Dictionary<string,string>>>(dataPath);
         LocalizingManager.Instance.Initialize(curLang, parsedData);
     }
-    private void InitGlobalConfigSettingData()
+    private async UniTask InitGlobalConfigSettingDataAsync()
     {
         string dataPath = $"{DataPath}/GlobalConfig.json";
-        GlobalConfigSettingData = JsonParser.ParseJsonToObjectByPath<GlobalConfigSettingData>(dataPath);
+        GlobalConfigSettingData = await JsonParser.ParseJsonToObjectByPathAsync<GlobalConfigSettingData>(dataPath);
     }
-    private void InitItemData()
+    private async UniTask InitItemDataAsync()
     {
         string dataPath = $"{DataPath}/Item.json";
-        ItemSettingData.ItemDatas = JsonParser.ParseJsonToObjectByPath<List<ItemSettingDataElement>>(dataPath);
+        ItemSettingData.ItemDatas = await JsonParser.ParseJsonToObjectByPathAsync<List<ItemSettingDataElement>>(dataPath);
         foreach(var data in ItemSettingData.ItemDatas)
         {
-            ItemSettingData.ItemDataDic.Add(data.Id, data);
+            ItemSettingData.ItemDataDic.TryAdd(data.Id, data);
         }
     }
-    private void InitRaceData()
+    private async UniTask InitRaceDataAsync()
     {
         string dataPath = $"{DataPath}/Race.json";
-        var raceList = JsonParser.ParseJsonToObjectByPath<List<RaceSettingDataElement>>(dataPath);
+        var raceList = await JsonParser.ParseJsonToObjectByPathAsync<List<RaceSettingDataElement>>(dataPath);
         if (raceList != null)
         {
             RaceSettingData.RaceDatas = raceList;
@@ -68,10 +69,10 @@ public class GameData
             }
         }
     }
-    private void InitStatGradeData()
+    private async UniTask InitStatGradeDataAsync()
     {
         string dataPath = $"{DataPath}/StatGrade.json";
-        var gradeList = JsonParser.ParseJsonToObjectByPath<List<StatGradeSettingDataElement>>(dataPath);
+        var gradeList = await JsonParser.ParseJsonToObjectByPathAsync<List<StatGradeSettingDataElement>>(dataPath);
         if (gradeList != null)
         {
             StatGradeSettingData.GradeDatas = gradeList;
@@ -81,10 +82,10 @@ public class GameData
             }
         }
     }
-    private void InitPersonalityData()
+    private async UniTask InitPersonalityDataAsync()
     {
         string dataPath = $"{DataPath}/Personality.json";
-        var personalityList = JsonParser.ParseJsonToObjectByPath<List<PersonalitySettingDataElement>>(dataPath);
+        var personalityList = await JsonParser.ParseJsonToObjectByPathAsync<List<PersonalitySettingDataElement>>(dataPath);
         if (personalityList != null)
         {
             PersonalitySettingData.PersonalityDatas = personalityList;
@@ -94,10 +95,10 @@ public class GameData
             }
         }
     }
-    private void InitEggData()
+    private async UniTask InitEggDataAsync()
     {
         string dataPath = $"{DataPath}/Egg.json";
-        var eggList = JsonParser.ParseJsonToObjectByPath<List<EggSettingDataElement>>(dataPath);
+        var eggList = await JsonParser.ParseJsonToObjectByPathAsync<List<EggSettingDataElement>>(dataPath);
         if (eggList != null)
         {
             EggSettingData.EggDatas = eggList;
@@ -107,10 +108,10 @@ public class GameData
             }
         }
     }
-    private void InitSkillData()
+    private async UniTask InitSkillDataAsync()
     {
         string dataPath = $"{DataPath}/Skill.json";
-        var skillList = JsonParser.ParseJsonToObjectByPath<List<SkillSettingDataElement>>(dataPath);
+        var skillList = await JsonParser.ParseJsonToObjectByPathAsync<List<SkillSettingDataElement>>(dataPath);
         if (skillList != null)
         {
             SkillSettingData.SkillDatas = skillList;
@@ -120,10 +121,10 @@ public class GameData
             }
         }
     }
-    private void InitVisualPartsData()
+    private async UniTask InitVisualPartsDataAsync()
     {
         string dataPath = $"{DataPath}/VisualParts.json";
-        var partsList = JsonParser.ParseJsonToObjectByPath<List<VisualPartsSettingDataElement>>(dataPath);
+        var partsList = await JsonParser.ParseJsonToObjectByPathAsync<List<VisualPartsSettingDataElement>>(dataPath);
         if (partsList != null)
         {
             VisualPartsSettingData.PartsDatas = partsList;
@@ -137,10 +138,10 @@ public class GameData
             }
         }
     }
-    private void InitBuildingData()
+    private async UniTask InitBuildingDataAsync()
     {
         string dataPath = $"{DataPath}/Building.json";
-        var buildingList = JsonParser.ParseJsonToObjectByPath<List<BuildingSettingDataElement>>(dataPath);
+        var buildingList = await JsonParser.ParseJsonToObjectByPathAsync<List<BuildingSettingDataElement>>(dataPath);
         if (buildingList != null)
         {
             BuildingSettingData.BuildingDatas = buildingList;
@@ -150,10 +151,10 @@ public class GameData
             }
         }
     }
-    private void InitDungeonData()
+    private async UniTask InitDungeonDataAsync()
     {
         string dataPath = $"{DataPath}/Dungeon.json";
-        var dungeonList = JsonParser.ParseJsonToObjectByPath<List<DungeonSettingDataElement>>(dataPath);
+        var dungeonList = await JsonParser.ParseJsonToObjectByPathAsync<List<DungeonSettingDataElement>>(dataPath);
         if (dungeonList != null)
         {
             DungeonSettingData.DungeonDatas = dungeonList;

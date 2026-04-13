@@ -13,11 +13,13 @@ public class DataManager : Singleton<DataManager>, IInitializable
     
     private bool m_IsDirty = false; // 저장이 필요한 상태인지 여부
 
-    public UniTask InitAsync()
+    public async UniTask InitAsync()
     {
+        if (IsInit) return;
+
         m_PlayerData = SaveManager.Instance.LoadData<PlayerData>("PlayerData");
 
-        m_GameData.Init();
+        await m_GameData.InitAsync();
         
         // [중요] 게임 데이터가 로드된 후 모든 캐릭터 스탯 강제 리프레시
         if (m_PlayerData != null && m_PlayerData.Characters != null)
@@ -35,7 +37,6 @@ public class DataManager : Singleton<DataManager>, IInitializable
         EventBus.Subscribe<HatchCompleteEvent>(OnDataChanged);
 
         IsInit = true;
-        return UniTask.CompletedTask;
     }
 
     private void OnDataChanged<T>(T _event)
@@ -77,4 +78,3 @@ public class DataManager : Singleton<DataManager>, IInitializable
         EventBus.Unsubscribe<HatchCompleteEvent>(OnDataChanged);
     }
 }
-

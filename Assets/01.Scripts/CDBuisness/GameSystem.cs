@@ -26,6 +26,7 @@ public class GameSystem : MonoSingleton<GameSystem>
         CDLogger.Log("[GameSystem] 핵심 매니저들을 부팅합니다.", CDLogType.System);
 
         // 상호 의존성이 있는 핵심 매니저들은 순차적으로 초기화
+        await ResourcesSystem.Instance.InitAsync();
         await SoundManager.Instance.InitAsync();
         await UIManager.Instance.InitAsync();
         await SaveManager.Instance.InitAsync(); // DataManager보다 먼저 초기화되어야 함

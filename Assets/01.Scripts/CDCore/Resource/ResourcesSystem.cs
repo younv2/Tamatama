@@ -17,9 +17,20 @@ using UnityEngine.ResourceManagement.ResourceLocations;
 using Object = UnityEngine.Object;
 namespace CD.Core
 {
-    public class ResourcesSystem : Singleton<ResourcesSystem>
+    public class ResourcesSystem : Singleton<ResourcesSystem>, IInitializable
     {
         private Dictionary<string, AsyncOperationHandle> m_Handles = new();
+
+        public bool IsInit { get; private set; }
+
+        public async UniTask InitAsync()
+        {
+            if (IsInit) return;
+
+            await Addressables.InitializeAsync().ToUniTask();
+
+            IsInit = true;
+        }
 
         public async UniTask<T> LoadResourceAsync<T>(string _path) where T : Object
         {
@@ -145,4 +156,3 @@ namespace CD.Core
         }
     }
 }
-
