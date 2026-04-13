@@ -49,6 +49,7 @@ MonoBehaviour:
     - VisualParts
     - Building
     - Dungeon
+    - Job
     IsSplitFiles: 1
     GroupByColumn: 
     KeyColumn: 
