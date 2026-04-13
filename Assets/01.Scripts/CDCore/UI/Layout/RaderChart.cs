@@ -158,11 +158,12 @@ public class RadarChart : MaskableGraphic
             m_SpawnedLabels.RemoveAt(i);
         }
     }
-
+    #if UNITY_EDITOR
     protected override void OnValidate()
     {
         base.OnValidate();
         SetVerticesDirty();
         // 주의: OnValidate 안에서는 Instantiate를 호출할 수 없어 라벨 생성은 분리했습니다.
     }
+    #endif
 }

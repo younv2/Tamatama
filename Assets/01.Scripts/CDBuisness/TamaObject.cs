@@ -21,6 +21,8 @@ public class TamaObject : MonoBehaviour
     private TamaState m_State = TamaState.Wandering;
     public TamaState State => m_State;
 
+    private float m_TamaScale = 1.3f;
+
     public void Init(TamaData _data)
     {
         m_Data = _data;
@@ -33,15 +35,14 @@ public class TamaObject : MonoBehaviour
             if (!m_Prefabs.allListsHaveItemsExist()) m_Prefabs.PopulateAnimationLists();
             m_Prefabs.OverrideControllerInit();
             PlayAnimation(PlayerState.IDLE);
+            m_Prefabs.transform.localScale = new Vector3(m_TamaScale, m_TamaScale, m_TamaScale);
         }
 
         // 외형 적용
         if (m_Costume != null) m_Costume.SetVisualDNA(m_Data.VisualDNA).Forget();
 
-        // Behavior 생성 및 초기화 (순수 C# 객체)
         m_Behavior = new TamaBehavior(this, m_Data);
-        
-        CDLogger.Log($"[TamaObject] '{m_Data.Name}' 초기화 완료 (BT 이식됨).", CDLogType.System);
+
     }
 
     public void PlayAnimation(PlayerState _state, int _index = 0)
@@ -54,7 +55,7 @@ public class TamaObject : MonoBehaviour
     {
         if (m_Prefabs == null || Mathf.Abs(_moveX) < 0.01f) return;
         float scaleX = _moveX > 0 ? -1f : 1f;
-        m_Prefabs.transform.localScale = new Vector3(scaleX, 1, 1);
+        m_Prefabs.transform.localScale = new Vector3(m_TamaScale * scaleX, m_TamaScale* 1, m_TamaScale* 1);
     }
 
     public void SetState(TamaState _state)
