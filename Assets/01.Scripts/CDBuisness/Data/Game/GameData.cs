@@ -7,7 +7,7 @@ public class GameData
 {
     private const string DataPath = "Data";
 
-    // 데이터 객체들 (기존과 동일)
+    // 데이터 객체들
     public GlobalConfigSettingData GlobalConfigSettingData = new();
     public ItemSettingData ItemSettingData = new();
     public EggSettingData EggSettingData = new();
@@ -22,12 +22,11 @@ public class GameData
 
     public async UniTask InitAsync()
     {
-        // 1. 개별 구조가 다른 로직들
+        // 1. 특수 구조 로직 (언어, 전역 설정)
         await InitLanguageDataAsync();
         await InitGlobalConfigSettingDataAsync();
-        await InitVisualPartsDataAsync(); // 얜 Category별 분류라 따로 둠
 
-        // 2. 반복되는 리스트/딕셔너리 구조 로딩 (병렬 처리로 속도 업!)
+        // 2. 모든 데이터 로딩 (병렬 처리)
         await UniTask.WhenAll(
             LoadDataAsync($"{DataPath}/Item.json", ItemSettingData.ItemDatas, ItemSettingData.ItemDataDic, d => d.Id),
             LoadDataAsync($"{DataPath}/Race.json", RaceSettingData.RaceDatas, RaceSettingData.RaceDataDic, d => d.Id),
@@ -37,14 +36,17 @@ public class GameData
             LoadDataAsync($"{DataPath}/Personality.json", PersonalitySettingData.PersonalityDatas, PersonalitySettingData.PersonalityDataDic, d => d.Id),
             LoadDataAsync($"{DataPath}/Skill.json", SkillSettingData.SkillDatas, SkillSettingData.SkillDataDic, d => d.Id),
             LoadDataAsync($"{DataPath}/Building.json", BuildingSettingData.BuildingDatas, BuildingSettingData.BuildingDataDic, d => d.Id),
-            LoadDataAsync($"{DataPath}/Dungeon.json", DungeonSettingData.DungeonDatas, DungeonSettingData.DungeonDataDic, d => d.Id)
+            LoadDataAsync($"{DataPath}/Dungeon.json", DungeonSettingData.DungeonDatas, DungeonSettingData.DungeonDataDic, d => d.Id),
+            
+            // ⭐ [NEW] 그룹화 데이터 로드 (VisualParts 전용)
+            LoadGroupedDataAsync($"{DataPath}/VisualParts.json", VisualPartsSettingData.PartsByCategoryDic, d => d.Category)
         );
 
         CDLogger.Log("게임 데이터 초기화 완료", CDLogType.System);
     }
 
     /// <summary>
-    /// 공통 데이터 로드 메서드
+    /// 공통 데이터 로드 (1:1 매핑)
     /// </summary>
     private async UniTask LoadDataAsync<TElement, TKey>(
         string path, 
@@ -55,12 +57,37 @@ public class GameData
         var list = await JsonParser.ParseJsonToObjectByPathAsync<List<TElement>>(path);
         if (list != null)
         {
-            targetList.Clear();
-            targetList.AddRange(list);
+            targetList?.Clear();
+            targetList?.AddRange(list);
+            targetDic?.Clear();
             foreach (var data in list)
             {
                 TKey key = keySelector(data);
-                targetDic.TryAdd(key, data);
+                targetDic?.TryAdd(key, data);
+            }
+        }
+    }
+
+    /// <summary>
+    /// 공통 데이터 로드 (그룹화 매핑 - 1:N)
+    /// </summary>
+    private async UniTask LoadGroupedDataAsync<TElement, TKey>(
+        string path, 
+        Dictionary<TKey, List<TElement>> targetDic, 
+        Func<TElement, TKey> keySelector)
+    {
+        var list = await JsonParser.ParseJsonToObjectByPathAsync<List<TElement>>(path);
+        if (list != null)
+        {
+            targetDic?.Clear();
+            foreach (var data in list)
+            {
+                TKey key = keySelector(data);
+                if (!targetDic.ContainsKey(key))
+                {
+                    targetDic.Add(key, new List<TElement>());
+                }
+                targetDic[key].Add(data);
             }
         }
     }
@@ -79,27 +106,8 @@ public class GameData
         string dataPath = $"{DataPath}/GlobalConfig.json";
         GlobalConfigSettingData = await JsonParser.ParseJsonToObjectByPathAsync<GlobalConfigSettingData>(dataPath);
     }
-
-    private async UniTask InitVisualPartsDataAsync()
-    {
-        string dataPath = $"{DataPath}/VisualParts.json";
-        var partsList = await JsonParser.ParseJsonToObjectByPathAsync<List<VisualPartsSettingDataElement>>(dataPath);
-        if (partsList != null)
-        {
-            VisualPartsSettingData.PartsDatas = partsList;
-            foreach (var data in partsList)
-            {
-                if (!VisualPartsSettingData.PartsByCategoryDic.ContainsKey(data.Category))
-                {
-                    VisualPartsSettingData.PartsByCategoryDic.Add(data.Category, new List<VisualPartsSettingDataElement>());
-                }
-                VisualPartsSettingData.PartsByCategoryDic[data.Category].Add(data);
-            }
-        }
-    }
     #endregion
 
-    // Getter 메서드들 (기존과 동일)
     public EggSettingDataElement GetEggDetail(string _itemId) => 
         EggSettingData.EggDataDic.GetValueOrDefault(_itemId);
 

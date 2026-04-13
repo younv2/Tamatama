@@ -6,7 +6,7 @@ using CD.Core;
 [Serializable]
 public class VisualPartsSettingData
 {
-    public List<VisualPartsSettingDataElement> PartsDatas = new();
+    // 리스트를 제거하고 카테고리별 분류 딕셔너리만 남깁니다.
     public Dictionary<VisualPartType, List<VisualPartsSettingDataElement>> PartsByCategoryDic = new();
 }
 
@@ -19,10 +19,10 @@ public class VisualPartsSettingDataElement
     public StatGrade MaxGrade;
 
     [JsonConverter(typeof(SingleOrArrayConverter<RaceType>))]
-    public List<RaceType> RaceLimit = new(); // 단일 "ALL" 문자열도 [RaceType.ALL] 리스트로 자동 변환됨
+    public List<RaceType> RaceLimit = new(); 
     
     public int Weight;
-    public string VisualPool; // 추가
+    public string VisualPool; 
 
     public bool IsRaceAllowed(RaceType _raceType)
     {
@@ -32,10 +32,9 @@ public class VisualPartsSettingDataElement
 
     public bool IsInPool(string _targetPool)
     {
-        if (string.IsNullOrEmpty(VisualPool)) return true; // 비어있으면 모든 풀 허용
+        if (string.IsNullOrEmpty(VisualPool)) return true; 
         if (string.IsNullOrEmpty(_targetPool)) return true;
 
-        // "Basic,Premium" 처럼 콤마로 구분된 경우 대응
         string[] pools = VisualPool.Split(',');
         foreach (var p in pools)
         {
