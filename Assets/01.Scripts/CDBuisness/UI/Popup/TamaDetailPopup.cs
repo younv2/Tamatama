@@ -40,7 +40,9 @@ public class TamaDetailPopup : BasePopup
 
         // 1. 공통 정보 갱신
         if (m_NameText != null) m_NameText.text = m_Data.Name;
-        if (m_LevelText != null) m_LevelText.text = $"Lv.{m_Data.Level}";
+        
+        string jobName = LocalizingManager.Instance.GetText("JobName", m_Data.JobId);
+        if (m_LevelText != null) m_LevelText.text = $"Lv.{m_Data.Level} {jobName}";
         
         if (m_TabController != null && m_TabController.CurrentPage != null)
         {

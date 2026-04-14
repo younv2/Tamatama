@@ -7,6 +7,11 @@ public class TamaDetailPage : TabPage
     [Header("[Tendency]")]
     [SerializeField] private TextUI m_PersonalityName;
     [SerializeField] private TextUI[] m_TendencyValueTexts;
+    [SerializeField] private TextUI m_AptitudeText;
+
+    [Header("[Job Info]")]
+    [SerializeField] private TextUI m_JobText;
+    [SerializeField] private TextUI m_JobLevelText;
 
     [Header("[Skills]")]
     [SerializeField] private SkillSlot m_SkillSlotPrefab;
@@ -45,6 +50,15 @@ public class TamaDetailPage : TabPage
             m_TendencyValueTexts[2].text = m_Data.Tendency.Sociability.ToString("F0");
             m_TendencyValueTexts[3].text = m_Data.Tendency.Mindset.ToString("F0");
         }
+
+        if (m_AptitudeText != null)
+            m_AptitudeText.text = m_Data.Aptitude.ToString();
+
+        if (m_JobText != null)
+            m_JobText.text = LocalizingManager.Instance.GetText("JobName", m_Data.JobId);
+
+        if (m_JobLevelText != null)
+            m_JobLevelText.text = $"Lv.{m_Data.JobLevel}";
 
         m_SkillPool.ReleaseAll();
         if (m_Data.FixedSkills != null)

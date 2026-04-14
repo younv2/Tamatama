@@ -5,6 +5,14 @@ public class TamaStatPage : TabPage
 {
     [SerializeField] private RadarChart m_StatChart;
 
+    [Header("[Derived Stats]")]
+    [SerializeField] private TextUI m_AtkText;
+    [SerializeField] private TextUI m_DefText;
+    [SerializeField] private TextUI m_CritText;
+    [SerializeField] private TextUI m_SpeedText;
+    [SerializeField] private TextUI m_WeightText;
+    [SerializeField] private TextUI m_SearchRangeText;
+
     private TamaData m_Data;
 
     public void SetData(TamaData _data)
@@ -35,6 +43,25 @@ public class TamaStatPage : TabPage
         }
 
         // RadarChart 내부에서 이 문자열 배열을 받아 라벨을 갱신함
-        m_StatChart.UpdateElements(stats, labels); 
+        m_StatChart.UpdateElements(stats, labels);
+
+        // --- 파생 스탯 업데이트 ---
+        if (m_AtkText != null)
+            m_AtkText.text = $"{m_Data.GetStat(StatType.ATK_Phys).MaxValue:F0} / {m_Data.GetStat(StatType.ATK_Mag).MaxValue:F0}";
+
+        if (m_DefText != null)
+            m_DefText.text = $"{m_Data.GetStat(StatType.DEF_Phys).MaxValue:F0} / {m_Data.GetStat(StatType.DEF_Mag).MaxValue:F0}";
+
+        if (m_CritText != null)
+            m_CritText.text = $"{m_Data.GetStat(StatType.Crit_Rate).MaxValue * 100:F1}% / {m_Data.GetStat(StatType.Crit_Dmg).MaxValue:F1}x";
+
+        if (m_SpeedText != null)
+            m_SpeedText.text = $"{m_Data.GetStat(StatType.MoveSpeed).MaxValue:F0} / {m_Data.GetStat(StatType.ActionSpeed).MaxValue:F1}";
+
+        if (m_WeightText != null)
+            m_WeightText.text = $"{m_Data.GetStat(StatType.WeightCapacity).MaxValue:F0}";
+
+        if (m_SearchRangeText != null)
+            m_SearchRangeText.text = $"{m_Data.GetStat(StatType.SearchRange).MaxValue:F1}m";
     }
 }

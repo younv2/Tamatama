@@ -138,6 +138,10 @@ public class TamaData
     [JsonProperty] public List<string> RandomSkills = new();
     [JsonProperty] public List<string> ElectiveSkills = new();
 
+    [JsonProperty] public string JobId = "Novice";
+    [JsonProperty] public int JobLevel = 1;
+    [JsonProperty] public float JobExp = 0;
+
     [JsonProperty] public string BaseBodyId;
     [JsonProperty] public Dictionary<VisualPartType, string> VisualDNA = new();
 
