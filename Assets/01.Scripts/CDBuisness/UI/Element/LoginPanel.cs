@@ -15,5 +15,7 @@ public class LoginPanel : MonoBehaviour
         gameObject.SetActive(false);
 
         await AuthService.Login();
+
+        await SceneLoader.Instance.LoadSceneAsync("02.Main");
     }
 }
