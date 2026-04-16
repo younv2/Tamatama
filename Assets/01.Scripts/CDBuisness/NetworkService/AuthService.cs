@@ -1,27 +1,39 @@
 using CD.Core;
 using Cysharp.Threading.Tasks;
-using System;
+using Newtonsoft.Json;
+using System.Collections.Generic;
 using UnityEngine;
 
-public static class AuthService 
+public static class AuthService
 {
-    [Serializable]
-    public class LoginResponse {
-        public string status;
-        public string message;
-        public string token;
-    }
-    public static async UniTask<bool> Login() 
+    public static async UniTask<bool> Login()
     {
-        string deviceId = SystemInfo.deviceUniqueIdentifier;
-        // NetworkManager의 공용 메서드를 호출만 함
-        string json = await NetworkManager.Instance.RequestAsync($"/login/{deviceId}", "GET");
+        // [Request] 딕셔너리로 가볍게!
+        var req = new Dictionary<string, object> { { "DeviceId", SystemInfo.deviceUniqueIdentifier } };
+        string reqJson = JsonConvert.SerializeObject(req);
 
-        if (string.IsNullOrEmpty(json)) return false;
+        string resJson = await NetworkManager.Instance.RequestAsync("/Auth/Login", HttpMethod.POST, reqJson);
+        if (string.IsNullOrEmpty(resJson)) return false;
 
-        var res = JsonUtility.FromJson<LoginResponse>(json);
-        PlayerPrefs.SetString("AuthToken", res.token);
-        CDLogger.Log(res.token);
-        return true;
+        // [Response] 공통 규격으로 먼저 파싱
+        var res = JsonConvert.DeserializeObject<NetResponse>(resJson);
+
+        if (res.ResultCode == NetResultCode.Succeed)
+        {
+            // ResultData를 JObject로 변환하여 필요한 값만 쏙쏙!
+            var data = res.ResultData;
+            
+            string accessToken = data["AccessToken"]?.ToString();
+            string refreshToken = data["RefreshToken"]?.ToString();
+            string uid = data["Uid"]?.ToString();
+
+            PlayerPrefs.SetString("AccessToken", accessToken);
+            PlayerPrefs.SetString("RefreshToken", refreshToken);
+
+            CDLogger.Log($"✅ 로그인 성공! Uid: {uid}");
+            return true;
+        }
+        
+        return false;
     }
 }
