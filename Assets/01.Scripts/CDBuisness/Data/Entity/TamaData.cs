@@ -235,8 +235,6 @@ public class TamaData
              CDLogger.Log($"[TamaData] {Name}의 에너지가 0으로 로드되어 최대치로 보정합니다.", CDLogType.Gameplay);
              GetStat(StatType.Energy).Refresh(true); 
         }
-
-        CDLogger.Log($"[TamaData] {Name} 로드 완료 - HP: {HP.CurrentValue}/{HP.MaxValue}, Energy: {Energy.CurrentValue}/{Energy.MaxValue}", CDLogType.System);
     }
 
     public StatBase GetStat(StatType _type)

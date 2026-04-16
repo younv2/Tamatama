@@ -32,7 +32,7 @@ public class GameEntry : MonoBehaviour
     {
         try 
         {
-            string json = await NetworkManager.Instance.RequestAsync("/ping", "GET");
+            string json = await NetworkManager.Instance.RequestAsync("/ping", HttpMethod.GET);
             return json != null;
         }
         catch
