@@ -88,10 +88,10 @@ public static class PersonalityExtensions
 [Serializable]
 public class TendencyData
 {
-    [JsonProperty("Boldness")] public float Boldness = 50f;
-    [JsonProperty("Efficiency")] public float Efficiency = 50f;
-    [JsonProperty("Sociability")] public float Sociability = 50f;
-    [JsonProperty("Mindset")] public float Mindset = 50f;
+    public float Boldness = 50f;
+    public float Efficiency = 50f;
+    public float Sociability = 50f;
+    public float Mindset = 50f;
 
     public PersonalityType GetPersonalityType()
     {
@@ -107,40 +107,39 @@ public class TendencyData
 [Serializable]
 public class TamaData
 {
-    [JsonProperty("TamaId")] public string TamaId;
-    [JsonProperty("Name")] public string Name;
-    [JsonProperty("Race")] public RaceType RaceType;
+    public string TamaId;
+    public string Name;
+    public RaceType RaceType;
 
-    // --- [저장 데이터 슬림화] ---
-    // 리스트 형태의 객체 배열 대신, 딕셔너리 형태로 저장하여 {"STR": "S", "AGI": "A" ...} 처럼 저장되게 합니다.
-    [JsonProperty("Genes")] public Dictionary<StatType, StatGrade> CoreGenes = new Dictionary<StatType, StatGrade>();
+    // --- [저장 데이터] ---
+    public Dictionary<StatType, StatGrade> CoreGenes = new Dictionary<StatType, StatGrade>();
     
-    [JsonProperty("CurHP")] public float CurrentHP;
-    [JsonProperty("CurEN")] public float CurrentEnergy;
-    [JsonProperty("CurST")] public float CurrentStress;
+    // 필드명을 원래대로 복구하여 기존 세이브 데이터와의 호환성을 유지합니다.
+    public float CurrentHP;
+    public float CurrentEnergy;
+    public float CurrentStress;
 
-    // 런타임에만 사용하는 모든 스탯 딕셔너리 (저장 제외)
     [JsonIgnore] public Dictionary<StatType, StatBase> AllStats = new Dictionary<StatType, StatBase>();
 
-    [JsonProperty("Tendency")] public TendencyData Tendency = new TendencyData();
-    [JsonProperty("Aptitude")] public AptitudeType Aptitude;
-    [JsonProperty("Grade")] public StatGrade OverallGrade;
+    public TendencyData Tendency = new TendencyData();
+    public AptitudeType Aptitude;
+    public StatGrade OverallGrade;
 
-    [JsonProperty("FixedSkills")] public List<string> FixedSkills = new List<string>();
-    [JsonProperty("RandomSkills")] public List<string> RandomSkills = new List<string>();
-    [JsonProperty("ElectiveSkills")] public List<string> ElectiveSkills = new List<string>();
+    public List<string> FixedSkills = new List<string>();
+    public List<string> RandomSkills = new List<string>();
+    public List<string> ElectiveSkills = new List<string>();
 
-    [JsonProperty("JobId"), DefaultValue("Novice")] public string JobId = "Novice";
-    [JsonProperty("JobLv"), DefaultValue(1)] public int JobLevel = 1;
-    [JsonProperty("JobXP"), DefaultValue(0f)] public float JobExp = 0;
+    [DefaultValue("Novice")] public string JobId = "Novice";
+    [DefaultValue(1)] public int JobLevel = 1;
+    [DefaultValue(0f)] public float JobExp = 0;
 
-    [JsonProperty("BodyId")] public string BaseBodyId;
-    [JsonProperty("DNA")] public Dictionary<VisualPartType, string> VisualDNA = new Dictionary<VisualPartType, string>();
+    public string BaseBodyId;
+    public Dictionary<VisualPartType, string> VisualDNA = new Dictionary<VisualPartType, string>();
 
-    [JsonProperty("Level"), DefaultValue(1)] public int Level = 1;
-    [JsonProperty("Exp"), DefaultValue(0f)] public float Exp;
+    [DefaultValue(1)] public int Level = 1;
+    [DefaultValue(0f)] public float Exp;
 
-    // 편의용 스탯 접근 프로퍼티 (기존 코드 호환 유지)
+    // 편의용 스탯 접근 프로퍼티
     [JsonIgnore] public float STR => GetStatValue(StatType.STR);
     [JsonIgnore] public float AGI => GetStatValue(StatType.AGI);
     [JsonIgnore] public float INT => GetStatValue(StatType.INT);
@@ -148,7 +147,6 @@ public class TamaData
     [JsonIgnore] public float VIT => GetStatValue(StatType.VIT);
     [JsonIgnore] public float END => GetStatValue(StatType.END);
 
-    // 소모성 스탯 접근 (HP, Energy 등)
     [JsonIgnore] public StatBase HP => GetStat(StatType.HP);
     [JsonIgnore] public StatBase Energy => GetStat(StatType.Energy);
 
@@ -157,14 +155,10 @@ public class TamaData
         TamaId = Guid.NewGuid().ToString();
     }
 
-    /// <summary>
-    /// 저장 전 필수 데이터를 Gene 딕셔너리로 동기화
-    /// </summary>
     [OnSerializing]
     internal void OnSerializingMethod(StreamingContext context)
     {
         CoreGenes.Clear();
-        // 6대 주스탯의 등급만 저장
         StatType[] coreTypes = { StatType.STR, StatType.AGI, StatType.INT, StatType.LUK, StatType.VIT, StatType.END };
         foreach (var type in coreTypes)
         {
@@ -172,15 +166,11 @@ public class TamaData
             CoreGenes[type] = stat.Grade;
         }
 
-        // 소모성 스탯 현재치 저장
         CurrentHP = GetStat(StatType.HP).CurrentValue;
         CurrentEnergy = GetStat(StatType.Energy).CurrentValue;
         CurrentStress = GetStat(StatType.Stress).CurrentValue;
     }
 
-    /// <summary>
-    /// 로드 후 Gene 데이터를 바탕으로 AllStats 복구 및 파생 스탯 계산
-    /// </summary>
     [OnDeserialized]
     internal void OnDeserializedMethod(StreamingContext context)
     {
@@ -198,7 +188,7 @@ public class TamaData
 
         if (raceData == null) return;
 
-        // 1. 유전자 딕셔너리로부터 주스탯 수치 복구
+        // 1. 유전자로부터 주스탯 복구
         foreach (var gene in CoreGenes)
         {
             var stat = GetStat(gene.Key);
@@ -210,18 +200,17 @@ public class TamaData
             }
         }
 
-        // 2. 파생 스탯 재계산 (Energy, HP 등 최대치 결정)
+        // 2. 파생 스탯 재계산 (반드시 현재치 할당 전에 수행!)
         RefreshDerivedStats();
 
-        // 3. 소모성 현재치 복구 (최대치가 결정된 후 할당해야 Clamp에 안 걸림)
+        // 3. 소모성 현재치 복구
         GetStat(StatType.HP).CurrentValue = CurrentHP;
         GetStat(StatType.Energy).CurrentValue = CurrentEnergy;
         GetStat(StatType.Stress).CurrentValue = CurrentStress;
         
-        // [수정] 만약 현재치가 0이거나 데이터가 깨졌을 경우를 대비한 보정
-        if (GetStat(StatType.Energy).MaxValue > 0 && CurrentEnergy <= 0)
+        // 보정: 에너지가 비정상적으로 낮으면 채워줌
+        if (GetStat(StatType.Energy).MaxValue > 0 && CurrentEnergy <= 0.1f)
         {
-             CDLogger.Log($"[TamaData] {Name}의 에너지가 0으로 로드되어 최대치로 보정합니다.", CDLogType.Gameplay);
              GetStat(StatType.Energy).Refresh(true); 
         }
     }
@@ -234,18 +223,13 @@ public class TamaData
 
     public float GetStatValue(StatType _type) => GetStat(_type).MaxValue;
 
-    /// <summary>
-    /// 주스탯 기반으로 상세 스탯들을 재계산합니다. (기획 공식 적용 지점)
-    /// </summary>
     public void RefreshDerivedStats()
     {
-        // 주스탯 값 확인을 위한 편의성
         float str = STR, agi = AGI, _int = INT, luk = LUK, vit = VIT, end = END;
 
-        // 예시 공식
         GetStat(StatType.HP).BaseValue = (vit * 20) + (end * 10);
         GetStat(StatType.Energy).BaseValue = (vit * 2) + end;
-        GetStat(StatType.Stress).BaseValue = 100f; // 기본 스트레스 상한선
+        GetStat(StatType.Stress).BaseValue = 100f;
         
         GetStat(StatType.ATK_Phys).BaseValue = str * 5;
         GetStat(StatType.DEF_Phys).BaseValue = end * 3;
