@@ -16,10 +16,10 @@ namespace CD.Core
         {
             m_JsonSettings = new JsonSerializerSettings
             {
-                TypeNameHandling = TypeNameHandling.Auto,
-                Formatting = Formatting.Indented,         // 다시 보기 좋게 들여쓰기 추가
+                TypeNameHandling = TypeNameHandling.None, // $type 필드 제거 (DB 친화적)
+                Formatting = Formatting.Indented,
                 NullValueHandling = NullValueHandling.Ignore,
-                DefaultValueHandling = DefaultValueHandling.Ignore // 0이나 기본값은 여전히 생략해서 용량 절약
+                DefaultValueHandling = DefaultValueHandling.Ignore
             };
 
             IsInit = true;
