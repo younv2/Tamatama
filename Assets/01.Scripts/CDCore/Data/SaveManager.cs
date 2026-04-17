@@ -16,9 +16,10 @@ namespace CD.Core
         {
             m_JsonSettings = new JsonSerializerSettings
             {
-                TypeNameHandling = TypeNameHandling.Auto, // 다형성(Egg, Goods) 지원
-                Formatting = Formatting.Indented,         // 보기 좋은 들여쓰기 (출시 땐 None으로 최적화 가능)
-                NullValueHandling = NullValueHandling.Ignore // Null 데이터는 저장 안 해서 용량 절약
+                TypeNameHandling = TypeNameHandling.Auto,
+                Formatting = Formatting.Indented,         // 다시 보기 좋게 들여쓰기 추가
+                NullValueHandling = NullValueHandling.Ignore,
+                DefaultValueHandling = DefaultValueHandling.Ignore // 0이나 기본값은 여전히 생략해서 용량 절약
             };
 
             IsInit = true;

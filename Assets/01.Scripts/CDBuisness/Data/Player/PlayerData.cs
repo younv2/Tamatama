@@ -3,24 +3,36 @@ using CD.Core;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using Newtonsoft.Json;
 
 [Serializable]
 public class BuildingSaveData
 {
-    public string BuildingId;
-    public Vector2Int Origin;
-    public int Level = 1;
+    [JsonProperty("BuildingId")] public string BuildingId;
+    [JsonProperty("X")] public int X;
+    [JsonProperty("Y")] public int Y;
+    [JsonProperty("Level")] public int Level = 1;
+
+    [JsonIgnore] public Vector2Int Origin
+    {
+        get => new Vector2Int(X, Y);
+        set
+        {
+            X = value.x;
+            Y = value.y;
+        }
+    }
 }
 
 [Serializable]
 public class PlayerData
 {
-    public List<TamaData> Characters = new();
-    public List<BuildingSaveData> PlacedBuildings = new(); // [신규] 설치된 건물 정보
-    public HatchData HatchData { get; private set; } = new();
-    public InventoryData InventoryData { get; private set; } = new();
+    [JsonProperty("Characters")] public List<TamaData> Characters = new();
+    [JsonProperty("Buildings")] public List<BuildingSaveData> PlacedBuildings = new(); 
+    [JsonProperty("Hatch")] public HatchData HatchData { get; private set; } = new();
+    [JsonProperty("Inventory")] public InventoryData InventoryData { get; private set; } = new();
 
-    public bool IsNewUser = true;
+    [JsonProperty("IsNewUser")] public bool IsNewUser = true;
     public void Init()
     {
         if (IsNewUser)

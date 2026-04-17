@@ -1,11 +1,12 @@
 using CD.Core;
 using System;
 using System.Collections.Generic;
+using Newtonsoft.Json;
 
 [Serializable]
 public class InventoryData
 {
-    public Dictionary<ItemType, List<BaseInventoryItemData>> ItemDatas { get; private set; } = new();
+    [JsonProperty("ItemDatas")] public Dictionary<ItemType, List<BaseInventoryItemData>> ItemDatas { get; private set; } = new();
 
     public void SetupData()
     {

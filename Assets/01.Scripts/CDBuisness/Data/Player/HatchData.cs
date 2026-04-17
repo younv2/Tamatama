@@ -1,11 +1,12 @@
 // [2026-03-15] AI로 작성됨
 using System;
 using System.Collections.Generic;
+using Newtonsoft.Json;
 
 [Serializable]
 public class HatchData
 {
-    public List<HatchNestData> Nests = new();
+    [JsonProperty("Nests")] public List<HatchNestData> Nests = new();
 
     public void SetupData(int _maxNestAmount, int _maxEggAmount, int _baseEggAmount)
     {
@@ -27,7 +28,7 @@ public class HatchData
 [Serializable]
 public class HatchNestData
 {
-    public List<HatchEggData> Eggs = new();
+    [JsonProperty("Eggs")] public List<HatchEggData> Eggs = new();
 
     public void SetupNest(int _maxEggAmount, int _baseEggAmount, bool isNewNest = false)
     {
@@ -55,11 +56,21 @@ public class HatchNestData
 [Serializable]
 public class HatchEggData
 {
-    public string ItemId; // 원본 아이템 ID
-    public RaceType RaceType; // 종족
-    public HatchState State;
+    [JsonProperty("ItemId")] public string ItemId;
+    [JsonProperty("Race")] public RaceType RaceType;
+    [JsonProperty("State")] public HatchState State;
 
-    public DateTime StartTime;
-    public DateTime EndTime;
-    public double TotalHatchTime; // 부화에 걸린 총 시간 (초)
+    // DateTime 대신 long(Unix Timestamp)을 사용하여 용량 최적화
+    [JsonIgnore] public DateTime StartTime;
+    [JsonIgnore] public DateTime EndTime;
+
+    [JsonProperty("StartTick")] public long StartTicks { get => StartTime.Ticks; set => StartTime = new DateTime(value); }
+    [JsonProperty("EndTick")] public long EndTicks { get => EndTime.Ticks; set => EndTime = new DateTime(value); }
+    
+    [JsonProperty("TotalTime")] public double TotalHatchTime;
+
+    // 알이 없는 슬롯(Empty, Locked)은 상세 데이터를 저장하지 않음
+    public bool ShouldSerializeStartTicks() => State == HatchState.Hatching;
+    public bool ShouldSerializeEndTicks() => State == HatchState.Hatching;
+    public bool ShouldSerializeTotalTime() => State == HatchState.Hatching;
 }

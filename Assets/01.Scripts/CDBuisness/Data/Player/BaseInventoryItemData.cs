@@ -1,4 +1,5 @@
 using System;
+using Newtonsoft.Json;
 
 public enum ItemType
 {
@@ -11,8 +12,8 @@ public enum ItemGrade { Normal, Rare, Epic, Legend }
 [Serializable]
 public class BaseInventoryItemData
 {
-    public string Id;
-    public long Count;
+    [JsonProperty("Id")] public string Id;
+    [JsonProperty("Count")] public long Count;
 }
 //알 아이템 데이터
 [Serializable]
