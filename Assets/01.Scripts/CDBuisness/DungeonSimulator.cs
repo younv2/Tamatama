@@ -82,7 +82,6 @@ public class DungeonSimulator
             }
 
             await UniTask.Delay(1000, cancellationToken: _token);
-
             m_CurrentRoom = await WaitAndChooseNextRoom(m_CurrentRoom, _token);
             step++;
 
@@ -99,6 +98,13 @@ public class DungeonSimulator
 
     private async UniTask SimulateRoomAsync(DungeonRoom _room, int _step, CancellationToken _token)
     {
+        // 예약지에 도착했다면 예약 리스트에서 제거
+        if (m_ReservedPath.Contains(_room))
+        {
+            m_ReservedPath.Remove(_room);
+            OnLogAdded?.Invoke($"[시스템] 예약 구역에 진입했습니다: {_room.MapPos}");
+        }
+
         bool wasExplored = _room.IsExplored;
         _room.IsExplored = true;
         OnStateChanged?.Invoke(); 
@@ -134,26 +140,68 @@ public class DungeonSimulator
         
         if (allNeighbors.Count == 0) return null;
 
-        // 1. 예약 경로 확인 (예약된 방 중 현재 위치와 연결된 곳이 있다면 우선 이동)
-        DungeonRoom reservedTarget = m_ReservedPath.FirstOrDefault(r => allNeighbors.Contains(r));
-        if (reservedTarget != null)
+        // 1. 유효한 예약이 있는지 확인 (가장 먼저 예약한 순서대로)
+        if (m_ReservedPath.Count > 0)
         {
-            OnLogAdded?.Invoke($"[시스템] 예약된 경로로 이동합니다: {reservedTarget.MapPos}");
-            m_ReservedPath.Remove(reservedTarget); // 예약 소모
-            return reservedTarget;
+            DungeonRoom target = m_ReservedPath[0];
+            DungeonRoom nextStep = GetNextStepTowards(_current, target);
+            
+            if (nextStep != null)
+            {
+                OnLogAdded?.Invoke($"[시스템] 예약지를 향해 이동합니다: {nextStep.MapPos}");
+                return nextStep;
+            }
+            else
+            {
+                // 도달할 수 없는 예약지는 자동 취소
+                m_ReservedPath.RemoveAt(0);
+                OnStateChanged?.Invoke();
+            }
         }
 
-        // 2. 예약은 되어있으나 현재 위치와 직접 연결되지 않은 경우 -> AI 자율 탐색 중 예약지 방향 우선 고려 가능 (추후 확장)
-
-        // 3. 자율 탐색 (안 가본 방 우선)
+        // 2. 자율 탐색 (안 가본 방 우선)
         if (unexplored.Count > 0)
         {
             return ChooseNextRoomAI(_current);
         }
 
-        // 4. 막다른 길 대응 (자동 회항)
+        // 3. 막다른 길 대응 (자동 회항)
         OnLogAdded?.Invoke("[시스템] 더 이상 갈 곳이 없습니다. 왔던 길로 돌아갑니다.");
         return allNeighbors[0]; 
+    }
+
+    /// <summary>
+    /// 목표 방까지 가기 위한 다음 이웃 방을 계산 (BFS 최단거리)
+    /// </summary>
+    private DungeonRoom GetNextStepTowards(DungeonRoom _start, DungeonRoom _target)
+    {
+        if (_start == _target) return null;
+        
+        var queue = new Queue<(DungeonRoom current, DungeonRoom firstStep)>();
+        var visited = new HashSet<DungeonRoom>();
+        
+        foreach (var neighbor in _start.Neighbors)
+        {
+            if (neighbor == _target) return neighbor;
+            queue.Enqueue((neighbor, neighbor));
+            visited.Add(neighbor);
+        }
+        visited.Add(_start);
+
+        while (queue.Count > 0)
+        {
+            var (current, firstStep) = queue.Dequeue();
+            foreach (var next in current.Neighbors)
+            {
+                if (next == _target) return firstStep;
+                if (!visited.Contains(next))
+                {
+                    visited.Add(next);
+                    queue.Enqueue((next, firstStep));
+                }
+            }
+        }
+        return null;
     }
 
     public void ToggleReservation(DungeonRoom _room)
@@ -175,7 +223,7 @@ public class DungeonSimulator
             m_ReservedPath.Add(_room);
             OnLogAdded?.Invoke($"[시스템] {_room.MapPos} 구역을 예약했습니다.");
         }
-        OnStateChanged?.Invoke(); // UI 색상 즉시 갱신
+        OnStateChanged?.Invoke(); 
     }
 
     private bool IsPartyHealthy() => m_PartyHP > 0 && !m_Party.Any(t => t.Energy.CurrentValue <= 0);

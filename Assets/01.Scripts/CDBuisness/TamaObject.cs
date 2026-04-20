@@ -62,7 +62,6 @@ public class TamaObject : MonoBehaviour
     public void SetState(TamaState _state)
     {
         if (m_State == _state) return;
-        CDLogger.Log($"[TamaState] '{m_Data.Name}' : {m_State} -> {_state}", CDLogType.Gameplay);
         m_State = _state;
     }
 
