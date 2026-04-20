@@ -38,10 +38,10 @@ public class BuildingSettingDataElement
 
     public Dictionary<string, float> BuildCost = new(); 
     public Dictionary<string, float> UsageCost = new(); 
-    public Dictionary<string, float> InteractionEffects = new(); 
 
     public string SpritePath; 
     public BuildingInteractionType InteractionType; 
+    public Dictionary<string, float> InteractionEffects = new(); 
 
     public Vector2Int GetSize()
     {
