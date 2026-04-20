@@ -35,18 +35,58 @@ public class TamaBehavior
         var goToInn = new BTAction("GoToInn", () => TryUseBuilding(BuildingInteractionType.Rest));
         var goToPub = new BTAction("GoToPub", () => TryUseBuilding(BuildingInteractionType.Play));
 
+        var collectLootAction = new BTAction("CollectLoot", () => TryCollectLoot());
+
         var wanderAction = new BTAction("Wander", () => {
             if (m_IsActionRunning) return BTStatus.Running;
             ExecuteWanderAction().Forget();
             return BTStatus.Running;
         });
 
-        // 3. 트리 조립 (우선순위: 배고픔 > 피곤함 > 스트레스 > 방황)
+        // 3. 트리 조립 (우선순위: 배고픔 > 피곤함 > 스트레스 > 수집 > 방황)
         m_BtRoot = new BTSelector("TamaRoot")
             .AddChild(new BTSequence("EatSequence").AddChild(isHungry).AddChild(goToRestaurant))
             .AddChild(new BTSequence("RestSequence").AddChild(isTired).AddChild(goToInn))
             .AddChild(new BTSequence("RelaxSequence").AddChild(isStressed).AddChild(goToPub))
+            .AddChild(collectLootAction)
             .AddChild(wanderAction);
+    }
+
+    private BTStatus TryCollectLoot()
+    {
+        if (m_IsActionRunning) return BTStatus.Running;
+
+        // 주변 아이템 탐색
+        float searchRange = m_Data.GetStatValue(StatType.SearchRange);
+        var loots = Object.FindObjectsByType<LootItemObject>(FindObjectsSortMode.None);
+        
+        LootItemObject nearest = null;
+        float minDist = searchRange;
+
+        foreach (var loot in loots)
+        {
+            float dist = Vector3.Distance(m_Owner.transform.position, loot.transform.position);
+            if (dist < minDist)
+            {
+                minDist = dist;
+                nearest = loot;
+            }
+        }
+
+        if (nearest != null)
+        {
+            ExecuteCollection(nearest).Forget();
+            return BTStatus.Running;
+        }
+
+        return BTStatus.Failure;
+    }
+
+    private async UniTaskVoid ExecuteCollection(LootItemObject _item)
+    {
+        m_IsActionRunning = true;
+        await m_Owner.CollectItem(_item, m_LoopCts.Token);
+        m_IsActionRunning = false;
     }
 
     private BTStatus TryUseBuilding(BuildingInteractionType _type)

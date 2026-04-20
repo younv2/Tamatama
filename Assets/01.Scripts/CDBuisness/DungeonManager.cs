@@ -35,44 +35,53 @@ public class DungeonManager : Singleton<DungeonManager>, IInitializable
     }
 
     private Vector3 m_GatePosition = new Vector3(5, 3, 0); // 임시 게이트 좌표
+    private DungeonSimulator m_CurrentSimulator;
 
     public async UniTask StartExpeditionAsync(DungeonSettingDataElement _data, List<TamaData> _party)
     {
-        // [중요] 목적지를 그리드 중심점으로 강제 보정 (Pathfinder 인식률 100% 보장)
+        // [중요] 목적지를 그리드 중심점으로 강제 보정
         Vector2Int gateCell = GridManager.Instance.WorldToCell(m_GatePosition);
         Vector3 snappedGatePos = GridManager.Instance.CellToWorld(gateCell);
         
-        CDLogger.Log($"[DungeonManager] {_party.Count}명의 타마 파견 시작. 목적지(보정): {snappedGatePos}", CDLogType.Gameplay);
+        CDLogger.Log($"[DungeonManager] {_party.Count}명의 타마 파견 시작.", CDLogType.Gameplay);
 
         var tamaObjs = TamaManager.Instance.GetTamaObjects(_party);
         if (tamaObjs.Count == 0) return;
 
-        // 1. 각 타마가 개별적으로 게이트에 도착하면 사라지게 함
+        // 1. 게이트 입장 연출
         List<UniTask> individualMoveTasks = new List<UniTask>();
         foreach (var tama in tamaObjs)
         {
             individualMoveTasks.Add(MoveAndDisableIndividual(tama, snappedGatePos));
         }
-
-        // 2. 모든 타마가 각자 게이트에 들어가서 비활성화될 때까지 대기
         await UniTask.WhenAll(individualMoveTasks);
 
-        CDLogger.Log("[DungeonManager] 모든 대원이 입장을 마쳤습니다.", CDLogType.Gameplay);
+        // 2. [변경] 실시간 시뮬레이션 시작
+        m_CurrentSimulator = new DungeonSimulator(_data, _party);
+        
+        // TODO: UI 매니저를 통해 미니맵 팝업을 띄우고 m_CurrentSimulator를 연동
+        // var popup = UIManager.Instance.ShowPopup<DungeonMiniMapPopup>();
+        // popup.Init(m_CurrentSimulator);
 
-        // 3. 시뮬레이션 시작
-        var simulator = new DungeonSimulator(_data, _party);
-        simulator.StartSimulation();
+        await m_CurrentSimulator.StartSimulationAsync(default);
 
-        await UniTask.Delay(2000);
-
-        // 4. 마을로 귀환 (0, 0 위치에서 다시 활성화)
+        // 3. 마을로 귀환
         foreach (var t in tamaObjs)
         {
             t.transform.position = Vector3.zero;
             t.SetActive(true);
         }
         
-        CDLogger.Log("[DungeonManager] 탐험 종료. 대원들이 광장으로 돌아왔습니다.", CDLogType.Gameplay);
+        m_CurrentSimulator = null;
+        CDLogger.Log("[DungeonManager] 탐험 종료. 대원들이 돌아왔습니다.", CDLogType.Gameplay);
+    }
+
+    /// <summary>
+    /// UI(미니맵)에서 유저가 방을 선택했을 때 시뮬레이터에 알림
+    /// </summary>
+    public void NotifyUserRoomSelection(DungeonRoom _room)
+    {
+        m_CurrentSimulator?.SelectRoomByUser(_room);
     }
 
     private async UniTask MoveAndDisableIndividual(TamaObject _tama, Vector3 _gatePos)

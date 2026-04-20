@@ -14,7 +14,8 @@ public class ItemSettingDataElement
     public string Id;
     public string IconImagePath; // [수정] SpriteName -> IconImagePath
     public long MaxStack;   // long으로 변경
-    
+    public float Weight;    // [추가] 아이템 개당 무게
+
     // 명시적 속성 필드
     public ItemType Type;
     public ItemGrade Grade;

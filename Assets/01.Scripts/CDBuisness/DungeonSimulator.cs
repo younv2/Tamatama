@@ -3,10 +3,12 @@ using UnityEngine;
 using CD.Core;
 using System.Text;
 using System.Linq;
+using Cysharp.Threading.Tasks;
+using System.Threading;
 
 /// <summary>
-/// 던전 탐험 로직을 시뮬레이션하는 클래스
-/// 개별 타마의 StatBase(HP, Energy)를 직접 수정하여 결과를 반영합니다.
+/// 던전 탐험 로직을 실시간 비동기 시뮬레이션하는 클래스
+/// 개별 타마의 StatBase(HP, Energy)를 실시간으로 수정하며 UI와 연동합니다.
 /// </summary>
 public class DungeonSimulator
 {
@@ -20,8 +22,13 @@ public class DungeonSimulator
     private float m_MaxPartyHP => m_Party.Sum(t => t.HP.MaxValue);
 
     // 보상 관련
-    private List<string> m_LootItems = new();
+    private List<BaseInventoryItemData> m_LootItems = new();
     private bool m_IsManualRetreat = false;
+    private bool m_IsSimulating = false;
+
+    // 이벤트 선택 제어
+    private DungeonRoom m_UserSelectedRoom = null;
+    private bool m_UserConfirmedEvent = false;
 
     public DungeonSimulator(DungeonSettingDataElement _dungeon, List<TamaData> _party)
     {
@@ -34,7 +41,6 @@ public class DungeonSimulator
     private void CalculateInitialStats()
     {
         m_TotalSTR = m_TotalAGI = m_TotalINT = m_TotalLUK = m_TotalVIT = m_TotalEND = 0;
-        
         foreach (var tama in m_Party)
         {
             m_TotalSTR += tama.STR;
@@ -43,22 +49,26 @@ public class DungeonSimulator
             m_TotalLUK += tama.LUK;
             m_TotalVIT += tama.VIT;
             m_TotalEND += tama.END;
-
-            // 주스탯 기반 상세 수치 갱신
             tama.RefreshDerivedStats();
         }
     }
 
-    public void StartSimulation()
+    public async UniTask StartSimulationAsync(CancellationToken _token)
     {
-        CDLogger.Log($"[탐험 시작] {m_DungeonData.Id} | 파티원: {m_Party.Count}명", CDLogType.Gameplay);
+        if (m_IsSimulating) return;
+        m_IsSimulating = true;
+
+        CDLogger.Log($"[탐험 시작] {m_DungeonData.Id} | 실시간 시뮬레이션 진입", CDLogType.Gameplay);
 
         DungeonRoom currentRoom = m_Map.StartRoom;
         int step = 1;
 
-        while (currentRoom != null && IsPartyHealthy())
+        while (currentRoom != null && IsPartyHealthy() && !m_IsManualRetreat)
         {
-            SimulateRoom(currentRoom, step);
+            if (_token.IsCancellationRequested) break;
+
+            // 1. 방 시뮬레이션 (전투, 이벤트 등)
+            await SimulateRoomAsync(currentRoom, step, _token);
 
             if (currentRoom.Type == DungeonRoomType.Boss && IsPartyHealthy())
             {
@@ -66,60 +76,98 @@ public class DungeonSimulator
                 return;
             }
 
-            // [AI 선택] 다음 방 결정
-            currentRoom = ChooseNextRoomAI(currentRoom);
+            // 2. 이동 대기 연출 (미니맵 상의 아이콘 이동 시간 느낌)
+            await UniTask.Delay(1000, cancellationToken: _token);
+
+            // 3. [핵심] 다음 갈림길 선택 - 유저 대기 시스템
+            currentRoom = await WaitAndChooseNextRoom(currentRoom, _token);
             step++;
 
-            // 유저/AI의 중도 퇴각 판단 (HP가 20% 이하일 때)
-            if (m_PartyHP < m_MaxPartyHP * 0.2f)
+            // 퇴각 조건 (유저 개입 가능하게 확장 가능)
+            if (m_PartyHP < m_MaxPartyHP * 0.15f)
             {
+                CDLogger.LogWarning("파티의 체력이 위험 수위입니다! 강제 퇴각합니다.");
                 m_IsManualRetreat = true;
-                break;
             }
         }
 
         FinishExploration(false);
+        m_IsSimulating = false;
     }
 
-    private bool IsPartyHealthy()
-    {
-        // 한 명이라도 지구력이 0이거나, 파티 전체 HP가 0이면 실패
-        bool isExhausted = m_Party.Any(t => t.Energy.CurrentValue <= 0);
-        return m_PartyHP > 0 && !isExhausted;
-    }
-
-    private void SimulateRoom(DungeonRoom _room, int _step)
+    private async UniTask SimulateRoomAsync(DungeonRoom _room, int _step, CancellationToken _token)
     {
         _room.IsExplored = true;
         
         // 이동 시 전원 지구력 소모
         foreach (var tama in m_Party)
-        {
             tama.Energy.ChangeCurrentValue(-m_DungeonData.EnergyCostPerRoom);
-        }
+
+        CDLogger.Log($"[{_step}단계: {_room.MapPos}] {_room.Type} 진입 중...", CDLogType.Gameplay);
+        
+        // 방 내부 행동 연출 시간
+        await UniTask.Delay(1500, cancellationToken: _token);
 
         StringBuilder log = new StringBuilder();
-        log.Append($"[{_step}단계: {_room.MapPos}] ");
-
         switch (_room.Type)
         {
-            case DungeonRoomType.Start:
-                log.Append("🚩 게이트 입장.");
-                break;
             case DungeonRoomType.Combat:
                 HandleCombat(log);
                 break;
             case DungeonRoomType.UnknownEvent:
+                // 돌발 이벤트에서도 유저 선택 대기 가능하도록 설계 가능
                 HandleUnknownEvent(log);
                 break;
             case DungeonRoomType.Boss:
-                log.Append("👿 보스 조우! ");
                 HandleCombat(log, true);
                 break;
         }
 
-        CDLogger.Log(log.ToString(), CDLogType.Gameplay);
+        if (log.Length > 0) CDLogger.Log(log.ToString(), CDLogType.Gameplay);
     }
+
+    /// <summary>
+    /// 갈림길에서 유저의 선택을 대기하거나, 시간이 지나면 AI가 선택합니다.
+    /// </summary>
+    private async UniTask<DungeonRoom> WaitAndChooseNextRoom(DungeonRoom _current, CancellationToken _token)
+    {
+        var candidates = _current.Neighbors.FindAll(r => !r.IsExplored);
+        if (candidates.Count == 0) return null;
+        if (candidates.Count == 1) return candidates[0]; // 길이 하나면 바로 진행
+
+        // 갈림길 발생! 유저에게 알림을 보내고 대기
+        float waitTime = DataManager.Instance.GameData.GlobalConfigSettingData.WaitDungeonEventTime;
+        if (waitTime <= 0) waitTime = 5.0f; // 기본 5초
+
+        CDLogger.Log($"갈림길 발견! {waitTime}초 내에 방향을 선택해 주세요. (미선택 시 타마들이 자율 이동)", CDLogType.Gameplay);
+
+        m_UserSelectedRoom = null;
+        float elapsed = 0;
+        
+        // UI에 갈림길 이벤트 신호를 보낼 수 있음 (EventBus 사용 권장)
+        // MessageBroker.Default.Publish(new DungeonBranchEvent(candidates));
+
+        while (elapsed < waitTime)
+        {
+            if (m_UserSelectedRoom != null) 
+            {
+                CDLogger.Log($"유저의 지시를 따릅니다: {m_UserSelectedRoom.MapPos}", CDLogType.Gameplay);
+                return m_UserSelectedRoom;
+            }
+            
+            await UniTask.Yield(_token);
+            elapsed += Time.deltaTime;
+        }
+
+        // 시간이 지나면 AI가 성격대로 선택
+        CDLogger.Log("시간이 지났습니다. 타마들이 스스로 판단합니다.", CDLogType.Gameplay);
+        return ChooseNextRoomAI(_current);
+    }
+
+    // 유저가 UI 상에서 방을 클릭했을 때 호출할 메서드
+    public void SelectRoomByUser(DungeonRoom _room) => m_UserSelectedRoom = _room;
+
+    private bool IsPartyHealthy() => m_PartyHP > 0 && !m_Party.Any(t => t.Energy.CurrentValue <= 0);
 
     private void HandleCombat(StringBuilder _log, bool _isBoss = false)
     {
@@ -132,16 +180,14 @@ public class DungeonSimulator
         if (power > diff)
         {
             _log.Append("승리했습니다.");
-            m_LootItems.Add(_isBoss ? "Boss_Token" : "Monster_Drop");
+            // 보상을 아이템 객체로 생성하여 리스트에 추가 (이후 짐꾼 인벤토리 분배 로직으로 확장 가능)
+            m_LootItems.Add(new BaseInventoryItemData { Id = _isBoss ? "Boss_Token" : "Monster_Drop", Count = 1 });
         }
         else
         {
             float totalDmg = Mathf.Max(10, diff * 5 - (m_TotalEND * 1.5f));
-            DistributeDamage(totalDmg); // 파티원에게 데미지 분배
-            
-            // 고전 시 전원 추가 지구력 소모
+            DistributeDamage(totalDmg);
             foreach (var tama in m_Party) tama.Energy.ChangeCurrentValue(-0.5f);
-            
             _log.Append($"고전했습니다. (파티 피해: {totalDmg:F1})");
         }
     }
@@ -149,13 +195,11 @@ public class DungeonSimulator
     private void HandleUnknownEvent(StringBuilder _log)
     {
         _log.Append("❓ 이벤트! ");
-        
         float luckyChance = 0.5f + (m_TotalLUK * 0.02f);
-        
         if (Random.value < luckyChance)
         {
             _log.Append("💎 [Lucky] 보물을 발견했습니다!");
-            m_LootItems.Add("Rare_Treasure");
+            m_LootItems.Add(new BaseInventoryItemData { Id = "Rare_Treasure", Count = 1 });
         }
         else
         {
@@ -168,10 +212,7 @@ public class DungeonSimulator
     private void DistributeDamage(float _totalDmg)
     {
         float dmgPerTama = _totalDmg / m_Party.Count;
-        foreach (var tama in m_Party)
-        {
-            tama.HP.ChangeCurrentValue(-dmgPerTama);
-        }
+        foreach (var tama in m_Party) tama.HP.ChangeCurrentValue(-dmgPerTama);
     }
 
     private DungeonRoom ChooseNextRoomAI(DungeonRoom _current)
@@ -205,23 +246,10 @@ public class DungeonSimulator
 
     private void FinishExploration(bool _isSuccess)
     {
-        if (_isSuccess)
-        {
-            CDLogger.Log($"[탐험 성공] 모든 전리품({m_LootItems.Count}개)을 획득했습니다!", CDLogType.Gameplay);
-        }
-        else if (m_IsManualRetreat)
-        {
-            CDLogger.Log($"[중도 퇴각] 안전하게 모든 전리품({m_LootItems.Count}개)을 챙겨 돌아왔습니다.", CDLogType.Gameplay);
-        }
-        else
-        {
-            int penaltyCount = Mathf.RoundToInt(m_LootItems.Count * 0.3f);
-            CDLogger.LogWarning($"[탐험 실패] 탈진 또는 전멸! {penaltyCount}개만 겨우 챙겼습니다.");
-        }
+        if (_isSuccess) CDLogger.Log($"[탐험 성공] 전리품({m_LootItems.Count}개) 획득!", CDLogType.Gameplay);
+        else if (m_IsManualRetreat) CDLogger.Log($"[중도 퇴각] 전리품을 챙겨 복귀했습니다.", CDLogType.Gameplay);
+        else CDLogger.LogWarning($"[탐험 실패] 탈진 또는 전멸!");
 
-        foreach (var tama in m_Party)
-        {
-            CDLogger.Log($"{tama.Name} 최종 상태 - HP: {tama.HP.CurrentValue:F0}, Energy: {tama.Energy.CurrentValue:F1}", CDLogType.Gameplay);
-        }
+        // 나중에 짐꾼이 있다면 전리품을 짐꾼 인벤토리에 우선적으로 쏟아넣는 로직 추가 예정
     }
 }
