@@ -30,6 +30,11 @@ public class DungeonSimulator
     private DungeonRoom m_UserSelectedRoom = null;
     private bool m_UserConfirmedEvent = false;
 
+    // UI 콜백 추가
+    public System.Action<string> OnLogAdded;
+    public System.Action<float> OnDecisionWaitStarted;
+    public System.Action OnStateChanged;
+
     public DungeonSimulator(DungeonSettingDataElement _dungeon, List<TamaData> _party)
     {
         m_DungeonData = _dungeon;
@@ -98,12 +103,13 @@ public class DungeonSimulator
     private async UniTask SimulateRoomAsync(DungeonRoom _room, int _step, CancellationToken _token)
     {
         _room.IsExplored = true;
+        OnStateChanged?.Invoke(); // 상태 변경 알림 (미니맵 갱신용)
         
         // 이동 시 전원 지구력 소모
         foreach (var tama in m_Party)
             tama.Energy.ChangeCurrentValue(-m_DungeonData.EnergyCostPerRoom);
 
-        CDLogger.Log($"[{_step}단계: {_room.MapPos}] {_room.Type} 진입 중...", CDLogType.Gameplay);
+        OnLogAdded?.Invoke($"[{_step}단계: {_room.MapPos}] {_room.Type} 진입 중...");
         
         // 방 내부 행동 연출 시간
         await UniTask.Delay(1500, cancellationToken: _token);
@@ -115,7 +121,6 @@ public class DungeonSimulator
                 HandleCombat(log);
                 break;
             case DungeonRoomType.UnknownEvent:
-                // 돌발 이벤트에서도 유저 선택 대기 가능하도록 설계 가능
                 HandleUnknownEvent(log);
                 break;
             case DungeonRoomType.Boss:
@@ -123,7 +128,7 @@ public class DungeonSimulator
                 break;
         }
 
-        if (log.Length > 0) CDLogger.Log(log.ToString(), CDLogType.Gameplay);
+        if (log.Length > 0) OnLogAdded?.Invoke(log.ToString());
     }
 
     /// <summary>
@@ -139,19 +144,17 @@ public class DungeonSimulator
         float waitTime = DataManager.Instance.GameData.GlobalConfigSettingData.WaitDungeonEventTime;
         if (waitTime <= 0) waitTime = 5.0f; // 기본 5초
 
-        CDLogger.Log($"갈림길 발견! {waitTime}초 내에 방향을 선택해 주세요. (미선택 시 타마들이 자율 이동)", CDLogType.Gameplay);
+        OnLogAdded?.Invoke($"갈림길 발견! {waitTime}초 내에 방향을 선택해 주세요.");
+        OnDecisionWaitStarted?.Invoke(waitTime); // UI 타이머 시작 알림
 
         m_UserSelectedRoom = null;
         float elapsed = 0;
         
-        // UI에 갈림길 이벤트 신호를 보낼 수 있음 (EventBus 사용 권장)
-        // MessageBroker.Default.Publish(new DungeonBranchEvent(candidates));
-
         while (elapsed < waitTime)
         {
             if (m_UserSelectedRoom != null) 
             {
-                CDLogger.Log($"유저의 지시를 따릅니다: {m_UserSelectedRoom.MapPos}", CDLogType.Gameplay);
+                OnLogAdded?.Invoke($"유저의 지시를 따릅니다: {m_UserSelectedRoom.MapPos}");
                 return m_UserSelectedRoom;
             }
             
@@ -160,7 +163,7 @@ public class DungeonSimulator
         }
 
         // 시간이 지나면 AI가 성격대로 선택
-        CDLogger.Log("시간이 지났습니다. 타마들이 스스로 판단합니다.", CDLogType.Gameplay);
+        OnLogAdded?.Invoke("시간이 지났습니다. 타마들이 스스로 판단합니다.");
         return ChooseNextRoomAI(_current);
     }
 
