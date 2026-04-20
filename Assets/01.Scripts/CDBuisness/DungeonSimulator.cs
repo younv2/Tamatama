@@ -26,7 +26,11 @@ public class DungeonSimulator
     private bool m_IsManualRetreat = false;
     private bool m_IsSimulating = false;
 
-    private DungeonRoom m_UserSelectedRoom = null;
+    // 현재 위치 및 예약 시스템
+    private DungeonRoom m_CurrentRoom;
+    public DungeonRoom CurrentRoom => m_CurrentRoom;
+    private List<DungeonRoom> m_ReservedPath = new List<DungeonRoom>();
+    public List<DungeonRoom> ReservedPath => m_ReservedPath;
 
     public System.Action<string> OnLogAdded;
     public System.Action<float> OnDecisionWaitStarted;
@@ -62,16 +66,16 @@ public class DungeonSimulator
 
         OnLogAdded?.Invoke($"[탐험 시작] {m_DungeonData.Id} 실시간 시뮬레이션 진입");
 
-        DungeonRoom currentRoom = m_Map.StartRoom;
+        m_CurrentRoom = m_Map.StartRoom;
         int step = 1;
 
-        while (currentRoom != null && IsPartyHealthy() && !m_IsManualRetreat)
+        while (m_CurrentRoom != null && IsPartyHealthy() && !m_IsManualRetreat)
         {
             if (_token.IsCancellationRequested) break;
 
-            await SimulateRoomAsync(currentRoom, step, _token);
+            await SimulateRoomAsync(m_CurrentRoom, step, _token);
 
-            if (currentRoom.Type == DungeonRoomType.Boss && IsPartyHealthy())
+            if (m_CurrentRoom.Type == DungeonRoomType.Boss && IsPartyHealthy())
             {
                 FinishExploration(true);
                 return;
@@ -79,7 +83,7 @@ public class DungeonSimulator
 
             await UniTask.Delay(1000, cancellationToken: _token);
 
-            currentRoom = await WaitAndChooseNextRoom(currentRoom, _token);
+            m_CurrentRoom = await WaitAndChooseNextRoom(m_CurrentRoom, _token);
             step++;
 
             if (m_PartyHP < m_MaxPartyHP * 0.15f)
@@ -110,21 +114,14 @@ public class DungeonSimulator
         }
 
         OnLogAdded?.Invoke($"[{_step}단계: {_room.MapPos}] {_room.Type} 진입 중");
-        
         await UniTask.Delay(1500, cancellationToken: _token);
 
         StringBuilder log = new StringBuilder();
         switch (_room.Type)
         {
-            case DungeonRoomType.Combat:
-                HandleCombat(log);
-                break;
-            case DungeonRoomType.UnknownEvent:
-                HandleUnknownEvent(log);
-                break;
-            case DungeonRoomType.Boss:
-                HandleCombat(log, true);
-                break;
+            case DungeonRoomType.Combat: HandleCombat(log); break;
+            case DungeonRoomType.UnknownEvent: HandleUnknownEvent(log); break;
+            case DungeonRoomType.Boss: HandleCombat(log, true); break;
         }
 
         if (log.Length > 0) OnLogAdded?.Invoke(log.ToString());
@@ -137,27 +134,49 @@ public class DungeonSimulator
         
         if (allNeighbors.Count == 0) return null;
 
-        // 갈림길이나 막다른 길에서 유저가 미리 클릭해둔 방이 있다면 그쪽으로 우선 이동
-        if (m_UserSelectedRoom != null && allNeighbors.Contains(m_UserSelectedRoom))
+        // 1. 예약 경로 확인 (예약된 방 중 현재 위치와 연결된 곳이 있다면 우선 이동)
+        DungeonRoom reservedTarget = m_ReservedPath.FirstOrDefault(r => allNeighbors.Contains(r));
+        if (reservedTarget != null)
         {
-            var target = m_UserSelectedRoom;
-            OnLogAdded?.Invoke($"유저의 지시를 따릅니다: {target.MapPos}");
-            m_UserSelectedRoom = null;
-            return target;
+            OnLogAdded?.Invoke($"[시스템] 예약된 경로로 이동합니다: {reservedTarget.MapPos}");
+            m_ReservedPath.Remove(reservedTarget); // 예약 소모
+            return reservedTarget;
         }
 
-        // 안 가본 길이 있다면 AI가 자율적으로 즉시 선택하여 전진 (멈추지 않음)
+        // 2. 예약은 되어있으나 현재 위치와 직접 연결되지 않은 경우 -> AI 자율 탐색 중 예약지 방향 우선 고려 가능 (추후 확장)
+
+        // 3. 자율 탐색 (안 가본 방 우선)
         if (unexplored.Count > 0)
         {
             return ChooseNextRoomAI(_current);
         }
 
-        // 막다른 길이라면 자동으로 되돌아감
-        OnLogAdded?.Invoke("더 이상 갈 곳이 없습니다. 왔던 길로 돌아갑니다.");
+        // 4. 막다른 길 대응 (자동 회항)
+        OnLogAdded?.Invoke("[시스템] 더 이상 갈 곳이 없습니다. 왔던 길로 돌아갑니다.");
         return allNeighbors[0]; 
     }
 
-    public void SelectRoomByUser(DungeonRoom _room) => m_UserSelectedRoom = _room;
+    public void ToggleReservation(DungeonRoom _room)
+    {
+        if (_room == m_CurrentRoom) return;
+
+        if (m_ReservedPath.Contains(_room))
+        {
+            m_ReservedPath.Remove(_room);
+            OnLogAdded?.Invoke($"[시스템] {_room.MapPos} 구역 예약을 취소했습니다.");
+        }
+        else
+        {
+            if (m_ReservedPath.Count >= 3)
+            {
+                OnLogAdded?.Invoke("[시스템] 예약은 최대 3곳까지만 가능합니다.");
+                return;
+            }
+            m_ReservedPath.Add(_room);
+            OnLogAdded?.Invoke($"[시스템] {_room.MapPos} 구역을 예약했습니다.");
+        }
+        OnStateChanged?.Invoke(); // UI 색상 즉시 갱신
+    }
 
     private bool IsPartyHealthy() => m_PartyHP > 0 && !m_Party.Any(t => t.Energy.CurrentValue <= 0);
 
@@ -165,10 +184,8 @@ public class DungeonSimulator
     {
         _log.Append("[전투] ");
         if (_isBoss) _log.Append("보스 조우! ");
-        
         float diff = _isBoss ? 30f : 15f;
         float power = m_TotalSTR + (m_TotalAGI * 0.5f) + (m_TotalINT * 0.3f);
-        
         if (Random.value < (m_TotalLUK * 0.05f)) { power *= 1.5f; _log.Append("크리티컬! "); }
 
         if (power > diff)

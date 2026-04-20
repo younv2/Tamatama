@@ -5,37 +5,28 @@ using CD.Core;
 using System.Linq;
 
 /// <summary>
-/// 던전 맵 데이터를 UI 스크롤뷰 내에 시각화하는 컴포넌트 (CDCore 표준 준수)
+/// 던전 맵 데이터를 시각화하고 유저 예약을 처리하는 컴포넌트
 /// </summary>
 public class DungeonMiniMap : MonoBehaviour
 {
     [Header("Prefabs")]
-    [SerializeField] private CDButton m_RoomPrefab; // CDButton으로 교체
+    [SerializeField] private CDButton m_RoomPrefab;
     [SerializeField] private Image m_PathPrefab;
     [SerializeField] private Transform m_MapContent; 
     [SerializeField] private float m_Spacing = 150f;
 
     private DungeonMap m_Map;
-    
-    // CDCore의 SimpleObjectPool 활용
     private SimpleObjectPool<CDButton> m_RoomPool = new SimpleObjectPool<CDButton>();
     private SimpleObjectPool<Image> m_PathPool = new SimpleObjectPool<Image>();
-    
     private Dictionary<DungeonRoom, CDButton> m_RoomObjects = new Dictionary<DungeonRoom, CDButton>();
 
-    // 방 클릭 시 발생할 이벤트 (Popup에서 구독)
-    public System.Action<DungeonRoom> OnRoomSelected;
+    // 팝업에서 전달받은 현재 시뮬레이터 참조
+    private DungeonSimulator m_CurrentSimulator;
 
-    private void Awake()
-    {
-        // 오브젝트 풀 초기화
-        if (m_RoomPrefab != null) m_RoomPool.Init(m_RoomPrefab, m_MapContent);
-        if (m_PathPrefab != null) m_PathPool.Init(m_PathPrefab, m_MapContent);
-    }
-
-    public void Init(DungeonMap _map)
+    public void Init(DungeonMap _map, DungeonSimulator _simulator)
     {
         m_Map = _map;
+        m_CurrentSimulator = _simulator;
         ClearMap();
         DrawMap();
     }
@@ -51,29 +42,24 @@ public class DungeonMiniMap : MonoBehaviour
     {
         if (m_Map == null || m_Map.Rooms.Count == 0) return;
 
-        // 1. Content 피벗/앵커 강제 고정 (CD 표준 좌표계)
         RectTransform contentRect = m_MapContent.GetComponent<RectTransform>();
         contentRect.anchorMin = Vector2.zero;
         contentRect.anchorMax = Vector2.zero;
         contentRect.pivot = Vector2.zero;
 
-        // 2. 맵 범위 계산
         int minX = m_Map.Rooms.Min(r => r.MapPos.x);
         int maxX = m_Map.Rooms.Max(r => r.MapPos.x);
         int minY = m_Map.Rooms.Min(r => r.MapPos.y);
         int maxY = m_Map.Rooms.Max(r => r.MapPos.y);
 
-        // 3. Content 크기 갱신
         float width = (maxX - minX + 2) * m_Spacing;
         float height = (maxY - minY + 2) * m_Spacing;
         contentRect.sizeDelta = new Vector2(width, height);
 
-        // 4. 방(Node) 생성
         foreach (var room in m_Map.Rooms)
         {
             CDButton roomBtn = m_RoomPool.Get();
             RectTransform rect = roomBtn.GetComponent<RectTransform>();
-            
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.zero;
             rect.pivot = new Vector2(0.5f, 0.5f);
@@ -84,13 +70,12 @@ public class DungeonMiniMap : MonoBehaviour
 
             UpdateRoomUI(room, roomBtn.gameObject);
 
-            // [변경] CDButton 전용 콜백 설정 (쿨다운 자동 적용)
-            roomBtn.SetOnClickCallback((btn) => OnRoomClicked(room));
+            // [변경] 클릭 시 예약 토글 호출
+            roomBtn.SetOnClickCallback((btn) => m_CurrentSimulator?.ToggleReservation(room));
 
             m_RoomObjects.Add(room, roomBtn);
         }
 
-        // 5. 길(Path) 생성
         foreach (var room in m_Map.Rooms)
         {
             foreach (var neighbor in room.Neighbors)
@@ -102,7 +87,6 @@ public class DungeonMiniMap : MonoBehaviour
             }
         }
         
-        // 6. 시작 위치 초기화
         var scrollRect = GetComponentInParent<ScrollRect>();
         if (scrollRect != null)
         {
@@ -125,11 +109,9 @@ public class DungeonMiniMap : MonoBehaviour
         Vector2 posB = new Vector2((_to.MapPos.x - _minX + 1) * m_Spacing, (_to.MapPos.y - _minY + 1) * m_Spacing);
 
         rect.anchoredPosition = (posA + posB) / 2f;
-        
         Vector2 dir = posB - posA;
         float angle = Mathf.Atan2(dir.y, dir.x) * Mathf.Rad2Deg;
         rect.rotation = Quaternion.Euler(0, 0, angle);
-        
         rect.sizeDelta = new Vector2(dir.magnitude, 10f);
     }
 
@@ -144,24 +126,37 @@ public class DungeonMiniMap : MonoBehaviour
     private void UpdateRoomUI(DungeonRoom _room, GameObject _obj)
     {
         Image img = _obj.GetComponent<Image>();
-        if (img == null) return;
+        if (img == null || m_CurrentSimulator == null) return;
 
-        Color color = _room.IsExplored ? Color.white : new Color(0.2f, 0.2f, 0.2f, 1f);
-        
-        color = _room.Type switch
+        // [색상 규칙 적용]
+        if (m_CurrentSimulator.CurrentRoom == _room)
         {
-            DungeonRoomType.Start => Color.green,
-            DungeonRoomType.Boss => Color.red,
-            DungeonRoomType.Combat => Color.white,
-            DungeonRoomType.UnknownEvent => Color.cyan,
-            _ => color
-        };
-
-        img.color = color;
+            img.color = Color.green; // 현재 위치 (초록색)
+        }
+        else if (m_CurrentSimulator.ReservedPath.Contains(_room))
+        {
+            img.color = new Color(0.6f, 0.2f, 0.9f); // 예약 (보라색)
+        }
+        else if (_room.IsExplored)
+        {
+            img.color = new Color(0.2f, 0.5f, 1f); // 클리어 (파란색)
+        }
+        else
+        {
+            // 미탐색 상태는 방 타입에 따라 기본 색상 지정
+            img.color = _room.Type switch
+            {
+                DungeonRoomType.Start => Color.green,
+                DungeonRoomType.Boss => Color.red,
+                DungeonRoomType.UnknownEvent => Color.cyan,
+                _ => new Color(0.2f, 0.2f, 0.2f, 1f)
+            };
+        }
     }
 
-    private void OnRoomClicked(DungeonRoom _room)
+    private void Awake()
     {
-        OnRoomSelected?.Invoke(_room);
+        if (m_RoomPrefab != null) m_RoomPool.Init(m_RoomPrefab, m_MapContent);
+        if (m_PathPrefab != null) m_PathPool.Init(m_PathPrefab, m_MapContent);
     }
 }

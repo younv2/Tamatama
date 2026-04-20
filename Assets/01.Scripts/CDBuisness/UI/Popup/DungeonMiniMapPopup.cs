@@ -7,7 +7,7 @@ using TMPro;
 using System.Linq;
 
 /// <summary>
-/// 던전 탐험 실시간 관찰 미니맵 팝업 (CDCore 풀링 기반 로그 시스템 적용)
+/// 던전 탐험 실시간 관찰 미니맵 팝업 (예약 시스템 통합 버전)
 /// </summary>
 public class DungeonMiniMapPopup : BasePopup
 {
@@ -23,7 +23,7 @@ public class DungeonMiniMapPopup : BasePopup
     [SerializeField] private CDToggleButton m_TabPrefab;     
 
     [Header("Events & Logs")]
-    [SerializeField] private TextUI m_LogItemPrefab; // 풀링할 로그 아이템 프리팹
+    [SerializeField] private TextUI m_LogItemPrefab;
     [SerializeField] private ScrollRect m_LogScroll;
     [SerializeField] private Slider m_DecisionTimerBar;
     [SerializeField] private int m_MaxLogCount = 100;
@@ -33,7 +33,6 @@ public class DungeonMiniMapPopup : BasePopup
     private List<TamaSlot> m_PartySlots = new List<TamaSlot>();
     private Dictionary<CDToggleButton, DungeonSimulator> m_TabToSimMap = new Dictionary<CDToggleButton, DungeonSimulator>();
 
-    // 로그 풀링 관리
     private SimpleObjectPool<TextUI> m_LogPool = new SimpleObjectPool<TextUI>();
     private List<TextUI> m_ActiveLogs = new List<TextUI>();
 
@@ -43,7 +42,6 @@ public class DungeonMiniMapPopup : BasePopup
         if (m_TabPrefab != null) m_TabPrefab.gameObject.SetActive(false);
         if (m_DecisionTimerBar != null) m_DecisionTimerBar.gameObject.SetActive(false);
 
-        // 로그 풀 초기화
         if (m_LogItemPrefab != null && m_LogScroll != null)
         {
             m_LogPool.Init(m_LogItemPrefab, m_LogScroll.content);
@@ -77,7 +75,7 @@ public class DungeonMiniMapPopup : BasePopup
             }
             else
             {
-                AddLog("현재 진행 중인 탐험이 없습니다.");
+                AddLog("[안내] 현재 진행 중인 탐험이 없습니다.");
             }
         }
     }
@@ -103,8 +101,8 @@ public class DungeonMiniMapPopup : BasePopup
 
         if (m_MiniMap != null)
         {
-            m_MiniMap.Init(_map);
-            m_MiniMap.OnRoomSelected = (room) => m_Simulator?.SelectRoomByUser(room);
+            // 미니맵에 시뮬레이터도 함께 전달 (예약 처리용)
+            m_MiniMap.Init(_map, m_Simulator);
         }
         
         InitPartySlots();
@@ -112,7 +110,7 @@ public class DungeonMiniMapPopup : BasePopup
 
         if (m_Simulator != null)
         {
-            AddLog($"🚩 [{m_Simulator.DungeonData.Id}] 탐험 관찰 시작.");
+            AddLog($"[시스템] {m_Simulator.DungeonData.Id} 탐험 관찰을 시작합니다.");
         }
     }
 
@@ -144,9 +142,7 @@ public class DungeonMiniMapPopup : BasePopup
     public void SwitchDungeon(DungeonSimulator _targetSim)
     {
         if (_targetSim == null || m_Simulator == _targetSim) return;
-        
-        ClearLogs(); // 로그 비우기
-        CDLogger.Log($"던전 관찰 전환: {_targetSim.DungeonData.Id}", CDLogType.UI);
+        ClearLogs();
         Init(_targetSim, _targetSim.Map, _targetSim.Party);
     }
 
@@ -183,7 +179,6 @@ public class DungeonMiniMapPopup : BasePopup
     {
         if (m_LogPool == null || m_LogScroll == null) return;
 
-        // 1. 최대 개수 관리
         if (m_ActiveLogs.Count >= m_MaxLogCount)
         {
             var oldest = m_ActiveLogs[0];
@@ -191,14 +186,11 @@ public class DungeonMiniMapPopup : BasePopup
             m_ActiveLogs.RemoveAt(0);
         }
 
-        // 2. 로그 아이템 생성 (풀링)
         TextUI logSlot = m_LogPool.Get();
         logSlot.transform.SetAsLastSibling();
         logSlot.SetTextOverride(_msg);
-        
         m_ActiveLogs.Add(logSlot);
 
-        // 3. 하단 스크롤
         ScrollToBottom().Forget();
     }
 
@@ -217,7 +209,6 @@ public class DungeonMiniMapPopup : BasePopup
     public async UniTask StartDecisionTimer(float _duration)
     {
         if (m_DecisionTimerBar == null) return;
-
         m_DecisionTimerBar.gameObject.SetActive(true);
         m_DecisionTimerBar.maxValue = _duration;
         m_DecisionTimerBar.value = _duration;
@@ -229,7 +220,6 @@ public class DungeonMiniMapPopup : BasePopup
             await UniTask.Yield(PlayerLoopTiming.Update);
             elapsed += Time.deltaTime;
         }
-
         m_DecisionTimerBar.gameObject.SetActive(false);
     }
 }
