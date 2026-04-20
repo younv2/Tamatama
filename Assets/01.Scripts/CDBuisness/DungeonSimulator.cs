@@ -13,8 +13,11 @@ using System.Threading;
 public class DungeonSimulator
 {
     private DungeonSettingDataElement m_DungeonData;
+    public DungeonSettingDataElement DungeonData => m_DungeonData;
     private List<TamaData> m_Party;
+    public List<TamaData> Party => m_Party;
     private DungeonMap m_Map;
+    public DungeonMap Map => m_Map;
 
     // 파티 전체 합산 스탯 (계산용)
     private float m_TotalSTR, m_TotalAGI, m_TotalINT, m_TotalLUK, m_TotalVIT, m_TotalEND;

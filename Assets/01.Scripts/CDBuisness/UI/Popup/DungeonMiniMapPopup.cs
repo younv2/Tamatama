@@ -7,7 +7,7 @@ using TMPro;
 using System.Linq;
 
 /// <summary>
-/// 던전 탐험 실시간 관찰 미니맵 팝업
+/// 던전 탐험 실시간 관찰 미니맵 팝업 (CDCore 풀링 기반 로그 시스템 적용)
 /// </summary>
 public class DungeonMiniMapPopup : BasePopup
 {
@@ -16,87 +16,208 @@ public class DungeonMiniMapPopup : BasePopup
     
     [Header("Party Status")]
     [SerializeField] private Transform m_PartySlotContainer;
-    [SerializeField] private TamaSlot m_PartySlotPrefab; // 기존 TamaSlot 재활용
+    [SerializeField] private TamaSlot m_PartySlotPrefab;
+
+    [Header("Dungeon Tabs")]
+    [SerializeField] private CDToggleButtonGroup m_TabGroup; 
+    [SerializeField] private CDToggleButton m_TabPrefab;     
 
     [Header("Events & Logs")]
-    [SerializeField] private TextMeshProUGUI m_LogText;
+    [SerializeField] private TextUI m_LogItemPrefab; // 풀링할 로그 아이템 프리팹
     [SerializeField] private ScrollRect m_LogScroll;
-    [SerializeField] private Slider m_DecisionTimerBar; // 갈림길 대기 게이지
+    [SerializeField] private Slider m_DecisionTimerBar;
+    [SerializeField] private int m_MaxLogCount = 100;
 
     private DungeonSimulator m_Simulator;
     private List<TamaData> m_Party;
-    private List<TamaSlot> m_PartySlots = new();
+    private List<TamaSlot> m_PartySlots = new List<TamaSlot>();
+    private Dictionary<CDToggleButton, DungeonSimulator> m_TabToSimMap = new Dictionary<CDToggleButton, DungeonSimulator>();
+
+    // 로그 풀링 관리
+    private SimpleObjectPool<TextUI> m_LogPool = new SimpleObjectPool<TextUI>();
+    private List<TextUI> m_ActiveLogs = new List<TextUI>();
 
     public override void OnPopupInit()
     {
-        m_PartySlotPrefab.gameObject.SetActive(false);
-        m_DecisionTimerBar.gameObject.SetActive(false);
+        if (m_PartySlotPrefab != null) m_PartySlotPrefab.gameObject.SetActive(false);
+        if (m_TabPrefab != null) m_TabPrefab.gameObject.SetActive(false);
+        if (m_DecisionTimerBar != null) m_DecisionTimerBar.gameObject.SetActive(false);
+
+        // 로그 풀 초기화
+        if (m_LogItemPrefab != null && m_LogScroll != null)
+        {
+            m_LogPool.Init(m_LogItemPrefab, m_LogScroll.content);
+            m_LogItemPrefab.gameObject.SetActive(false);
+        }
+
+        if (m_TabGroup != null)
+        {
+            m_TabGroup.OnToggleChanged = (prev, curr) => 
+            {
+                if (curr != null && m_TabToSimMap.TryGetValue(curr, out var targetSim))
+                {
+                    SwitchDungeon(targetSim);
+                }
+            };
+        }
+    }
+
+    public override void Show()
+    {
+        base.Show();
+        RefreshDungeonTabs();
+
+        if (m_Simulator == null)
+        {
+            var activeSims = DungeonManager.Instance.ActiveSimulators;
+            if (activeSims != null && activeSims.Count > 0)
+            {
+                var firstSim = activeSims[0];
+                Init(firstSim, firstSim.Map, firstSim.Party);
+            }
+            else
+            {
+                AddLog("현재 진행 중인 탐험이 없습니다.");
+            }
+        }
     }
 
     public void Init(DungeonSimulator _simulator, DungeonMap _map, List<TamaData> _party)
     {
+        if (m_Simulator != null && m_Simulator != _simulator)
+        {
+            m_Simulator.OnLogAdded -= AddLog;
+            m_Simulator.OnDecisionWaitStarted -= OnDecisionStarted;
+            m_Simulator.OnStateChanged -= UpdateUI;
+        }
+
         m_Simulator = _simulator;
         m_Party = _party;
         
-        m_MiniMap.Init(_map);
-        
-        // 파티원 슬롯 생성
-        InitPartySlots();
+        if (m_Simulator != null)
+        {
+            m_Simulator.OnLogAdded += AddLog;
+            m_Simulator.OnDecisionWaitStarted += OnDecisionStarted;
+            m_Simulator.OnStateChanged += UpdateUI;
+        }
 
-        m_LogText.text = "🚩 탐험을 시작합니다.";
+        if (m_MiniMap != null)
+        {
+            m_MiniMap.Init(_map);
+            m_MiniMap.OnRoomSelected = (room) => m_Simulator?.SelectRoomByUser(room);
+        }
+        
+        InitPartySlots();
+        RefreshDungeonTabs();
+
+        if (m_Simulator != null)
+        {
+            AddLog($"🚩 [{m_Simulator.DungeonData.Id}] 탐험 관찰 시작.");
+        }
+    }
+
+    private void OnDecisionStarted(float _duration)
+    {
+        StartDecisionTimer(_duration).Forget();
+    }
+
+    private void RefreshDungeonTabs()
+    {
+        foreach (var tab in m_TabToSimMap.Keys) if (tab != null) Destroy(tab.gameObject);
+        m_TabToSimMap.Clear();
+
+        var activeSims = DungeonManager.Instance.ActiveSimulators;
+        if (activeSims == null || activeSims.Count == 0) return;
+
+        foreach (var sim in activeSims)
+        {
+            CDToggleButton newTab = Instantiate(m_TabPrefab, m_TabGroup.transform);
+            newTab.gameObject.SetActive(true);
+            newTab.SetText(sim.DungeonData.Id);
+            newTab.ParentGroup = m_TabGroup; 
+            
+            m_TabToSimMap.Add(newTab, sim);
+            if (sim == m_Simulator) newTab.SetIsOn(true);
+        }
+    }
+
+    public void SwitchDungeon(DungeonSimulator _targetSim)
+    {
+        if (_targetSim == null || m_Simulator == _targetSim) return;
+        
+        ClearLogs(); // 로그 비우기
+        CDLogger.Log($"던전 관찰 전환: {_targetSim.DungeonData.Id}", CDLogType.UI);
+        Init(_targetSim, _targetSim.Map, _targetSim.Party);
     }
 
     private void InitPartySlots()
     {
-        // 기존 슬롯 제거
-        foreach (var slot in m_PartySlots) Destroy(slot.gameObject);
+        foreach (var slot in m_PartySlots) if (slot != null) Destroy(slot.gameObject);
         m_PartySlots.Clear();
+
+        if (m_Party == null) return;
 
         foreach (var tama in m_Party)
         {
             var slot = Instantiate(m_PartySlotPrefab, m_PartySlotContainer);
             slot.gameObject.SetActive(true);
-            slot.SetData(tama); // TODO: TamaSlot에 HP/Energy 실시간 연동 기능 확인 필요
+            slot.SetData(tama); 
             m_PartySlots.Add(slot);
         }
     }
 
-    private void Update()
+    private void Update() => UpdateUI();
+
+    public override void UpdateUI()
     {
-        if (m_Simulator == null) return;
+        if (m_Simulator == null || m_Party == null) return;
+        if (m_MiniMap != null) m_MiniMap.Refresh();
 
-        // 1. 파티 스탯 실시간 갱신 (HP, Energy 슬라이더 등)
-        UpdatePartyStats();
-
-        // 2. 미니맵 갱신 (탐사된 방 강조 등)
-        m_MiniMap.Refresh();
-
-        // 3. 결정 대기 타이머 표시 (갈림길 로직 연동)
-        // 시뮬레이터가 유저 입력을 기다리는 상태인지 체크하는 필드를 simulator에 추가하면 더 정확합니다.
-        // 현재는 단순히 시뮬레이터 내부에서 흐르는 시간을 반영하거나, 별도 이벤트를 받을 수 있습니다.
-    }
-
-    private void UpdatePartyStats()
-    {
-        // 각 슬롯이 들고 있는 TamaData의 실시간 스탯을 UI에 투영
-        foreach (var slot in m_PartySlots)
+        for (int i = 0; i < m_Party.Count; i++)
         {
-            // slot.RefreshStats(); // TamaSlot에 이런 메서드가 있다고 가정
+            if (i < m_PartySlots.Count && m_PartySlots[i] != null) m_PartySlots[i].UpdateUI(); 
         }
     }
 
     public void AddLog(string _msg)
     {
-        m_LogText.text += $"\n{_msg}";
-        Canvas.ForceUpdateCanvases();
-        m_LogScroll.verticalNormalizedPosition = 0f; // 항상 아래로 스크롤
+        if (m_LogPool == null || m_LogScroll == null) return;
+
+        // 1. 최대 개수 관리
+        if (m_ActiveLogs.Count >= m_MaxLogCount)
+        {
+            var oldest = m_ActiveLogs[0];
+            m_LogPool.Release(oldest);
+            m_ActiveLogs.RemoveAt(0);
+        }
+
+        // 2. 로그 아이템 생성 (풀링)
+        TextUI logSlot = m_LogPool.Get();
+        logSlot.transform.SetAsLastSibling();
+        logSlot.SetTextOverride(_msg);
+        
+        m_ActiveLogs.Add(logSlot);
+
+        // 3. 하단 스크롤
+        ScrollToBottom().Forget();
     }
 
-    /// <summary>
-    /// 갈림길 발생 시 타이머 게이지 작동
-    /// </summary>
+    private async UniTaskVoid ScrollToBottom()
+    {
+        await UniTask.Yield(PlayerLoopTiming.LastPostLateUpdate);
+        if (m_LogScroll != null) m_LogScroll.verticalNormalizedPosition = 0f;
+    }
+
+    private void ClearLogs()
+    {
+        m_LogPool.ReleaseAll();
+        m_ActiveLogs.Clear();
+    }
+
     public async UniTask StartDecisionTimer(float _duration)
     {
+        if (m_DecisionTimerBar == null) return;
+
         m_DecisionTimerBar.gameObject.SetActive(true);
         m_DecisionTimerBar.maxValue = _duration;
         m_DecisionTimerBar.value = _duration;
@@ -107,14 +228,8 @@ public class DungeonMiniMapPopup : BasePopup
             m_DecisionTimerBar.value = _duration - elapsed;
             await UniTask.Yield(PlayerLoopTiming.Update);
             elapsed += Time.deltaTime;
-            
-            // 유저가 이미 선택했다면 조기 종료 가능
         }
 
         m_DecisionTimerBar.gameObject.SetActive(false);
-    }
-
-    public override void UpdateUI()
-    {
     }
 }

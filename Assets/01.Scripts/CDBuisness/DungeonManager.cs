@@ -35,7 +35,8 @@ public class DungeonManager : Singleton<DungeonManager>, IInitializable
     }
 
     private Vector3 m_GatePosition = new Vector3(5, 3, 0); // 임시 게이트 좌표
-    private DungeonSimulator m_CurrentSimulator;
+    private List<DungeonSimulator> m_ActiveSimulators = new List<DungeonSimulator>();
+    public List<DungeonSimulator> ActiveSimulators => m_ActiveSimulators;
 
     public async UniTask StartExpeditionAsync(DungeonSettingDataElement _data, List<TamaData> _party)
     {
@@ -56,32 +57,37 @@ public class DungeonManager : Singleton<DungeonManager>, IInitializable
         }
         await UniTask.WhenAll(individualMoveTasks);
 
-        // 2. [변경] 실시간 시뮬레이션 시작
-        m_CurrentSimulator = new DungeonSimulator(_data, _party);
+        // 2. 실시간 시뮬레이터 생성 및 리스트 등록
+        var simulator = new DungeonSimulator(_data, _party);
+        m_ActiveSimulators.Add(simulator);
         
-        // TODO: UI 매니저를 통해 미니맵 팝업을 띄우고 m_CurrentSimulator를 연동
-        // var popup = UIManager.Instance.ShowPopup<DungeonMiniMapPopup>();
-        // popup.Init(m_CurrentSimulator);
+        CDLogger.Log($"[DungeonManager] '{_data.Id}' 탐험이 활성화되었습니다. (현재 진행 중: {m_ActiveSimulators.Count})", CDLogType.Gameplay);
 
-        await m_CurrentSimulator.StartSimulationAsync(default);
+        // 시뮬레이션 시작 (비동기)
+        await simulator.StartSimulationAsync(default);
 
-        // 3. 마을로 귀환
+        // 3. 탐험 종료 후 처리
+        m_ActiveSimulators.Remove(simulator);
+
         foreach (var t in tamaObjs)
         {
             t.transform.position = Vector3.zero;
             t.SetActive(true);
         }
         
-        m_CurrentSimulator = null;
-        CDLogger.Log("[DungeonManager] 탐험 종료. 대원들이 돌아왔습니다.", CDLogType.Gameplay);
+        CDLogger.Log($"[DungeonManager] '{_data.Id}' 탐험 종료. 대원들이 돌아왔습니다.", CDLogType.Gameplay);
     }
 
     /// <summary>
-    /// UI(미니맵)에서 유저가 방을 선택했을 때 시뮬레이터에 알림
+    /// 특정 시뮬레이터의 미니맵 팝업을 엽니다.
     /// </summary>
-    public void NotifyUserRoomSelection(DungeonRoom _room)
+    public void OpenDungeonMiniMap(DungeonSimulator _simulator)
     {
-        m_CurrentSimulator?.SelectRoomByUser(_room);
+        var popup = UIManager.Instance.ShowPopup<DungeonMiniMapPopup>(CanvasType.HUD_Overlay);
+        if (popup != null)
+        {
+            popup.Init(_simulator, _simulator.Map, _simulator.Party);
+        }
     }
 
     private async UniTask MoveAndDisableIndividual(TamaObject _tama, Vector3 _gatePos)
