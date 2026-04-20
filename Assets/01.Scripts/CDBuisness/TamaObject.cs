@@ -62,7 +62,6 @@ public class TamaObject : MonoBehaviour
     public void SetState(TamaState _state)
     {
         if (m_State == _state) return;
-        CDLogger.Log($"[TamaState] '{m_Data.Name}' : {m_State} -> {_state}", CDLogType.Gameplay);
         m_State = _state;
     }
 
@@ -179,6 +178,33 @@ public class TamaObject : MonoBehaviour
             }
         }
 
+        SetState(TamaState.Wandering);
+    }
+
+    public async UniTask CollectItem(LootItemObject _item, CancellationToken _token)
+    {
+        if (_item == null) return;
+
+        StopCurrentAction();
+        SetState(TamaState.Interacting);
+
+        Vector2Int itemCell = GridManager.Instance.WorldToCell(_item.transform.position);
+        Vector3 targetPos = GridManager.Instance.CellToWorld(itemCell);
+
+        CDLogger.Log($"[Collect] '{m_Data.Name}' : '{_item.ItemData.Id}' 수집 이동 시작.", CDLogType.Gameplay);
+
+        // 아이템 위치로 이동
+        await MoveToAsync(targetPos, _token);
+
+        if (_token.IsCancellationRequested) return;
+
+        // 아이템 수집 시도
+        if (Vector3.Distance(transform.position, targetPos) < 0.5f)
+        {
+            _item.OnCollect(this);
+        }
+
+        await UniTask.Delay(500, cancellationToken: _token);
         SetState(TamaState.Wandering);
     }
 

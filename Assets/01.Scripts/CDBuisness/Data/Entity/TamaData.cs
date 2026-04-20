@@ -139,6 +139,9 @@ public class TamaData
     [DefaultValue(1)] public int Level = 1;
     [DefaultValue(0f)] public float Exp;
 
+    // --- [인벤토리 데이터] ---
+    public List<BaseInventoryItemData> Inventory = new List<BaseInventoryItemData>();
+
     // 편의용 스탯 접근 프로퍼티
     [JsonIgnore] public float STR => GetStatValue(StatType.STR);
     [JsonIgnore] public float AGI => GetStatValue(StatType.AGI);
@@ -149,6 +152,27 @@ public class TamaData
 
     [JsonIgnore] public StatBase HP => GetStat(StatType.HP);
     [JsonIgnore] public StatBase Energy => GetStat(StatType.Energy);
+
+    // 인벤토리 편의 프로퍼티
+    [JsonIgnore]
+    public float CurrentWeight
+    {
+        get
+        {
+            float total = 0;
+            var itemDic = DataManager.Instance.GameData.ItemSettingData.ItemDataDic;
+            foreach (var item in Inventory)
+            {
+                if (itemDic.TryGetValue(item.Id, out var meta))
+                {
+                    total += meta.Weight * item.Count;
+                }
+            }
+            return total;
+        }
+    }
+
+    [JsonIgnore] public float WeightCapacity => GetStatValue(StatType.WeightCapacity);
 
     public TamaData()
     {
@@ -240,7 +264,48 @@ public class TamaData
         GetStat(StatType.Crit_Dmg).BaseValue = 1.5f + (luk * 0.01f);
         GetStat(StatType.MoveSpeed).BaseValue = 100f + (agi * 0.5f);
         GetStat(StatType.ActionSpeed).BaseValue = 1.0f + (agi * 0.01f);
-        GetStat(StatType.WeightCapacity).BaseValue = 50f + (str * 2);
+        
+        // [수정] 무게 제한 계산: 기본치 + STR 보너스 + 직업 보너스
+        float baseWeightCap = 50f + (str * 2);
+        if (DataManager.Instance != null && DataManager.Instance.GameData.JobSettingData.JobDataDic.TryGetValue(JobId, out var jobData))
+        {
+            baseWeightCap += jobData.GetBonus("WeightCapacity");
+            // 추가로 계수(Multiplier) 형태의 보너스도 있다면 적용 가능
+            float mult = jobData.GetBonus("WeightMultiplier");
+            if (mult > 0) baseWeightCap *= mult;
+        }
+        GetStat(StatType.WeightCapacity).BaseValue = baseWeightCap;
+
         GetStat(StatType.SearchRange).BaseValue = 5f + (_int * 0.1f);
+    }
+
+    /// <summary>
+    /// 인벤토리에 아이템 추가 시도
+    /// </summary>
+    public bool AddItem(BaseInventoryItemData _item)
+    {
+        var itemDic = DataManager.Instance.GameData.ItemSettingData.ItemDataDic;
+        if (!itemDic.TryGetValue(_item.Id, out var meta)) return false;
+
+        float weightToAdd = meta.Weight * _item.Count;
+        if (CurrentWeight + weightToAdd > WeightCapacity)
+        {
+            CDLogger.Log($"{Name}의 가방이 너무 무겁습니다! ({CurrentWeight + weightToAdd}/{WeightCapacity})", CDLogType.Gameplay);
+            return false;
+        }
+
+        // 기존 스택 확인 (단순화: 일단 리스트에 추가)
+        var existing = Inventory.FirstOrDefault(x => x.Id == _item.Id && x.Grade == _item.Grade);
+        if (existing != null)
+        {
+            existing.Count += _item.Count;
+        }
+        else
+        {
+            Inventory.Add(_item);
+        }
+
+        CDLogger.Log($"{Name}이(가) {_item.Id} x{_item.Count}를 가방에 넣었습니다.", CDLogType.Gameplay);
+        return true;
     }
 }
