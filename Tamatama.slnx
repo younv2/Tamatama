@@ -1,8 +1,12 @@
 ﻿<Solution>
+  <Project Path="VFolders.csproj" />
   <Project Path="Assembly-CSharp.csproj" />
   <Project Path="StompyRobot.SRDebugger.csproj" />
   <Project Path="StompyRobot.SRF.csproj" />
+  <Project Path="VHierarchy.csproj" />
   <Project Path="StompyRobot.SRDebugger.Editor.csproj" />
+  <Project Path="VTabs.csproj" />
   <Project Path="Assembly-CSharp-Editor.csproj" />
+  <Project Path="VInspector.csproj" />
   <Project Path="StompyRobot.SRF.Editor.csproj" />
 </Solution>
