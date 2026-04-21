@@ -5,7 +5,7 @@ using System.Threading;
 using System.Collections.Generic;
 using System;
 
-public enum TamaState { Wandering, MovingToGate, InDungeon, Waiting, Interacting }
+public enum TamaState { Wandering, MovingToGate, InDungeon, Waiting, Interacting, PickedUp }
 
 public class TamaObject : MonoBehaviour
 {
@@ -46,6 +46,48 @@ public class TamaObject : MonoBehaviour
 
     }
 
+    public void OnPickedUp()
+    {
+        StopCurrentAction();
+        SetState(TamaState.PickedUp);
+        PlayAnimation(PlayerState.DEBUFF); // 매달린 연출용 (나중에 수정 가능)
+        m_Behavior?.StopLoop();
+        
+        // 클릭 시 약간 위로 뜨는 효과
+        m_Prefabs.transform.localPosition = new Vector3(0, 0.5f, 0);
+    }
+
+    public void OnDropped(Vector3 _dropPos)
+    {
+        // 1. 상태 및 애니메이션 초기화
+        SetState(TamaState.Wandering);
+        PlayAnimation(PlayerState.IDLE);
+        if (m_Prefabs != null) m_Prefabs.transform.localPosition = Vector3.zero;
+
+        // 2. 드롭 위치의 엔티티 및 안전한 안착 지점 확인
+        Vector2Int dropCell = GridManager.Instance.WorldToCell(_dropPos);
+        
+        // 건물에 갇힘 방지를 위해 반경을 넉넉히 잡고 안전 위치 검색
+        Vector2Int safeCell = GridManager.Instance.GetNearestWalkableCell(dropCell, 10);
+        Vector3 finalPos = GridManager.Instance.CellToWorld(safeCell);
+        
+        transform.position = finalPos;
+
+        // 3. 해당 위치에 상호작용 가능한 건물이 있는지 확인
+        var entity = GridManager.Instance.GetEntityAt(dropCell);
+
+        if (entity is BuildingObject building && building.Data.InteractionType != BuildingInteractionType.None)
+        {
+            CDLogger.Log($"[TamaObject] Dropped on building: {building.EntityId}. Snapping to {safeCell} and starting interaction.", CDLogType.Gameplay);
+            // OnDropped에서 호출할 때는 별도의 취소 토큰 없이 실행 (내부에서 m_ActionCts로 관리)
+            InteractWithBuilding(building, default).Forget();
+        }
+        else
+        {
+            m_Behavior?.RestartLoop();
+        }
+    }
+
     public void PlayAnimation(PlayerState _state, int _index = 0)
     {
         if (m_Prefabs == null) return;
@@ -72,12 +114,14 @@ public class TamaObject : MonoBehaviour
         m_ActionCts = new CancellationTokenSource();
     }
 
-    public async UniTask MoveToAsync(Vector3 _targetPos, CancellationToken _token)
+    public async UniTask MoveToAsync(Vector3 _targetPos, CancellationToken _token, bool _stopCurrent = true)
     {
-        StopCurrentAction(); 
+        if (_stopCurrent) StopCurrentAction(); 
         SetState(TamaState.MovingToGate);
         
-        var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(_token, m_ActionCts.Token);
+        // 인자로 받은 토큰과 현재 오브젝트의 액션 토큰을 병합
+        using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(_token, m_ActionCts.Token);
+        
         List<Vector3> path = Pathfinder.FindPath(transform.position, _targetPos);
         
         if (path != null && path.Count > 0) {
@@ -120,32 +164,35 @@ public class TamaObject : MonoBehaviour
 
         StopCurrentAction();
         SetState(TamaState.Interacting);
+        
+        using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(_token, m_ActionCts.Token);
+        var activeToken = linkedCts.Token;
 
-        // 1. 건물 주변의 이동 가능한 셀 찾기
+        // 1. 건물 주변의 이동 가능한 셀 찾기 (입구 찾기 반경 확장)
         Vector2Int buildingCell = GridManager.Instance.WorldToCell(_building.transform.position);
-        Vector2Int targetCell = GridManager.Instance.GetNearestWalkableCell(buildingCell);
+        Vector2Int targetCell = GridManager.Instance.GetNearestWalkableCell(buildingCell, 5);
         Vector3 targetPos = GridManager.Instance.CellToWorld(targetCell);
 
         CDLogger.Log($"[Interact] '{m_Data.Name}' : {_building.Data.Id}으로 이동 시작. (Target: {targetCell})", CDLogType.Gameplay);
 
-        // 2. 건물 앞으로 이동
-        await MoveToAsync(targetPos, _token);
+        // 2. 건물 앞으로 이동 (이미 위에서 Stop했으므로 _stopCurrent는 false)
+        await MoveToAsync(targetPos, activeToken, false);
         
-        if (_token.IsCancellationRequested) return;
+        if (activeToken.IsCancellationRequested) return;
 
-        // 도착 후 거리 체크 (너무 멀면 실패 처리)
         if (Vector3.Distance(transform.position, targetPos) > 0.5f)
         {
             CDLogger.LogWarning($"[Interact] '{m_Data.Name}' : 건물에 도달하지 못했습니다.");
             SetState(TamaState.Wandering);
+            m_Behavior?.RestartLoop();
             return;
         }
 
-        // 3. 상호작용 연출 (IDLE 애니메이션으로 잠시 대기)
+        // 3. 상호작용 연출
         PlayAnimation(PlayerState.IDLE);
-        UpdateFacing(_building.transform.position.x - transform.position.x); // 건물을 바라보게 함
+        UpdateFacing(_building.transform.position.x - transform.position.x);
         
-        // [추가] 상호작용 종류에 따른 간단한 로그 연출
+        // 상호작용 종류에 따른 메시지 연출
         string interactionMsg = _building.Data.InteractionType switch
         {
             BuildingInteractionType.Eat => "냠냠...",
@@ -154,31 +201,22 @@ public class TamaObject : MonoBehaviour
             _ => "상호작용 중..."
         };
         CDLogger.Log($"[Action] '{m_Data.Name}' : {interactionMsg}", CDLogType.Gameplay);
+        
+        await UniTask.Delay(2000, cancellationToken: activeToken);
+        if (activeToken.IsCancellationRequested) return;
 
-        await UniTask.Delay(2000, cancellationToken: _token);
-
-        // 4. 효과 적용 (다중 효과 지원)
+        // 4. 효과 적용
         foreach (var effect in _building.Data.InteractionEffects)
         {
             if (Enum.TryParse(effect.Key, out StatType statType))
             {
                 var stat = m_Data.GetStat(statType);
-                float prev = stat.CurrentValue;
                 stat.CurrentValue = Mathf.Clamp(stat.CurrentValue + effect.Value, 0, stat.MaxValue);
-                CDLogger.Log($"[Interact] '{m_Data.Name}' 효과 적용: {statType} ({prev} -> {stat.CurrentValue})", CDLogType.Gameplay);
-            }
-        }
-
-        // 5. 비용 지불 (다중 재화 지원 - 우선 Gold만 예시로 처리)
-        foreach (var cost in _building.Data.UsageCost)
-        {
-            if (cost.Key.ToLower() == "gold")
-            {
-                // DataManager.Instance.PlayerData.Gold -= (int)cost.Value;
             }
         }
 
         SetState(TamaState.Wandering);
+        m_Behavior?.RestartLoop(); // 행동 종료 후 AI 루프 재개
     }
 
     public async UniTask CollectItem(LootItemObject _item, CancellationToken _token)
@@ -187,25 +225,25 @@ public class TamaObject : MonoBehaviour
 
         StopCurrentAction();
         SetState(TamaState.Interacting);
+        
+        using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(_token, m_ActionCts.Token);
+        var activeToken = linkedCts.Token;
 
         Vector2Int itemCell = GridManager.Instance.WorldToCell(_item.transform.position);
         Vector3 targetPos = GridManager.Instance.CellToWorld(itemCell);
 
-        CDLogger.Log($"[Collect] '{m_Data.Name}' : '{_item.ItemData.Id}' 수집 이동 시작.", CDLogType.Gameplay);
+        await MoveToAsync(targetPos, activeToken, false);
 
-        // 아이템 위치로 이동
-        await MoveToAsync(targetPos, _token);
+        if (activeToken.IsCancellationRequested) return;
 
-        if (_token.IsCancellationRequested) return;
-
-        // 아이템 수집 시도
         if (Vector3.Distance(transform.position, targetPos) < 0.5f)
         {
             _item.OnCollect(this);
         }
 
-        await UniTask.Delay(500, cancellationToken: _token);
+        await UniTask.Delay(500, cancellationToken: activeToken);
         SetState(TamaState.Wandering);
+        m_Behavior?.RestartLoop(); // 행동 종료 후 AI 루프 재개
     }
 
     public async UniTask HandleWandering(CancellationToken _token)
@@ -218,25 +256,34 @@ public class TamaObject : MonoBehaviour
         }
 
         StopCurrentAction(); 
-        var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(_token, m_ActionCts.Token);
+        using var linkedCts = CancellationTokenSource.CreateLinkedTokenSource(_token, m_ActionCts.Token);
+        var activeToken = linkedCts.Token;
+
         List<Vector3> path = Pathfinder.FindPath(transform.position, target);
 
         if (path != null) {
             foreach (var wp in path) {
-                if (m_State != TamaState.Wandering || linkedCts.Token.IsCancellationRequested) return;
-                await MoveStep(wp, linkedCts.Token);
+                if (m_State != TamaState.Wandering || activeToken.IsCancellationRequested) return;
+                await MoveStep(wp, activeToken);
             }
         }
         
         PlayAnimation(PlayerState.IDLE);
-        await UniTask.Delay(UnityEngine.Random.Range(1000, 3000), cancellationToken: linkedCts.Token);
+        await UniTask.Delay(UnityEngine.Random.Range(1000, 3000), cancellationToken: activeToken);
     }
 
     private Vector3 GetRandomWanderPos() {
+        Vector2Int currentCell = GridManager.Instance.WorldToCell(transform.position);
+        
+        // 현재 위치 근처 (반경 5칸)에서 랜덤한 위치 선택
         for (int i = 0; i < 15; i++) {
-            Vector2Int cell = new Vector2Int(UnityEngine.Random.Range(-10, 10), UnityEngine.Random.Range(-10, 10));
+            Vector2Int offset = new Vector2Int(UnityEngine.Random.Range(-5, 6), UnityEngine.Random.Range(-5, 6));
+            Vector2Int cell = currentCell + offset;
+            
             if (GridManager.Instance.IsWalkable(cell)) return GridManager.Instance.CellToWorld(cell);
         }
+        
+        // 근처에서 못찾으면 그냥 제자리 (또는 제자리 근처 안전한 곳)
         return transform.position;
     }
 

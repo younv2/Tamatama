@@ -154,10 +154,10 @@ public class GridManager : Singleton<GridManager>, IInitializable
         return entity;
     }
 
-    public BuildingObject GetNearestBuilding(Vector3 _currentPos, BuildingInteractionType _type)
+    public BuildingObject GetNearestBuilding(Vector3 _currentPos, BuildingInteractionType _type, float _maxDist = 20.0f)
     {
         BuildingObject closest = null;
-        float minContext = float.MaxValue;
+        float minContext = _maxDist;
 
         foreach (var entity in m_PlacedEntities)
         {

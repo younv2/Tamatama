@@ -76,11 +76,11 @@ public class TamaManager : Singleton<TamaManager>, IInitializable
 
     private Vector3 GetRandomWalkablePos()
     {
-        int retryLimit = 20;
+        int retryLimit = 30;
         while (retryLimit > 0)
         {
-            // 임시 범위 (-5 ~ 5)
-            Vector3 randomPos = new Vector3(Random.Range(-5f, 5f), Random.Range(-5f, 5f), 0);
+            // 임시 범위 (-8 ~ 8)
+            Vector3 randomPos = new Vector3(Random.Range(-8f, 8f), Random.Range(-8f, 8f), 0);
             Vector2Int cell = GridManager.Instance.WorldToCell(randomPos);
             
             if (GridManager.Instance.IsWalkable(cell))
@@ -89,7 +89,9 @@ public class TamaManager : Singleton<TamaManager>, IInitializable
             }
             retryLimit--;
         }
-        return Vector3.zero; // 실패 시 중앙 반환
+        
+        // 정 실패하면 (0,0) 근처에서 찾음
+        return GridManager.Instance.CellToWorld(GridManager.Instance.GetNearestWalkableCell(Vector2Int.zero, 10));
     }
 
     public List<TamaObject> GetTamaObjects(List<TamaData> _dataList)

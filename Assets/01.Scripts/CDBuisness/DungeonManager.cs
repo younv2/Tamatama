@@ -71,7 +71,9 @@ public class DungeonManager : Singleton<DungeonManager>, IInitializable
 
         foreach (var t in tamaObjs)
         {
-            t.transform.position = Vector3.zero;
+            // (0,0) 근처의 안전한 위치를 찾거나 랜덤한 위치로 복귀시킴
+            Vector2Int safeCell = GridManager.Instance.GetNearestWalkableCell(Vector2Int.zero, 5);
+            t.transform.position = GridManager.Instance.CellToWorld(safeCell);
             t.SetActive(true);
         }
         

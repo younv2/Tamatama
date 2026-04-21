@@ -24,10 +24,23 @@ public class TouchManager : MonoSingleton<TouchManager>
     private Vector3 m_CamStartPos;
     private bool m_IsDragging = false;
 
+    // 타마 픽업/클릭 관련 변수
+    private TamaObject m_TargetTama; 
+    private TamaObject m_PickedTama;
+    private float m_ClickTime;
+    private bool m_IsLongPressTriggered = false;
+
+    [Header("Interaction Settings")]
+    public float LongPressThreshold = 0.5f; // 0.5초 이상 누르면 픽업
+
     [Header("Camera Move Settings")]
     public float DragSpeed = 1.0f;
     public Vector2 MinBounds = new Vector2(-50, -50);
     public Vector2 MaxBounds = new Vector2(50, 50);
+
+    [Header("Edge Panning Settings")]
+    public float EdgeThreshold = 0.05f; // 화면 끝 5% 영역
+    public float PanSpeed = 15.0f;
 
     [Header("Camera Zoom Settings")]
     public float ZoomSpeed = 5.0f;
@@ -54,6 +67,12 @@ public class TouchManager : MonoSingleton<TouchManager>
 
     private void Update()
     {
+        // 카메라가 없거나 유효하지 않으면 다시 찾음
+        if (m_MainCam == null)
+        {
+            m_MainCam = Camera.main;
+        }
+        
         if (m_MainCam == null) return;
 
         // 1. 줌 처리 (모든 모드에서 공통으로 지원하는 것이 편함)
@@ -106,40 +125,82 @@ public class TouchManager : MonoSingleton<TouchManager>
 
     private void HandleNormalMode()
     {
-        // 1. 드래그 시작
+        // 1. 드래그/픽업 시작
         if (Input.GetMouseButtonDown(0))
         {
             if (EventSystem.current != null && EventSystem.current.IsPointerOverGameObject())
                 return;
 
-            m_IsDragging = true;
+            Vector3 worldPos = GetMouseWorldPos();
+            m_TargetTama = TamaManager.Instance.GetTamaAtPosition(worldPos, 0.8f);
+            
+            m_ClickTime = Time.time;
+            m_IsLongPressTriggered = false;
             m_DragStartPos = Input.mousePosition;
-            m_CamStartPos = m_MainCam.transform.position;
+
+            if (m_TargetTama != null)
+            {
+                CDLogger.Log($"[Touch] Target detected: {m_TargetTama.Data.Name} at {m_TargetTama.transform.position}", CDLogType.Gameplay);
+                m_TargetTama.StopCurrentAction();
+                m_TargetTama.PlayAnimation(PlayerState.IDLE);
+            }
+            else
+            {
+                m_IsDragging = true;
+                m_CamStartPos = m_MainCam.transform.position;
+            }
         }
 
-        // 2. 드래그 중
-        if (m_IsDragging && Input.GetMouseButton(0))
+        // 2. 드래그/픽업 중
+        if (Input.GetMouseButton(0))
         {
-            Vector3 currentMousePos = Input.mousePosition;
-            Vector3 diff = currentMousePos - m_DragStartPos;
+            if (m_TargetTama != null && m_PickedTama == null)
+            {
+                if (Vector3.Distance(m_DragStartPos, Input.mousePosition) > 20f)
+                {
+                    m_TargetTama = null; 
+                    m_IsDragging = true;
+                    m_CamStartPos = m_MainCam.transform.position;
+                    m_DragStartPos = Input.mousePosition;
+                }
+                else if (Time.time - m_ClickTime > LongPressThreshold)
+                {
+                    m_PickedTama = m_TargetTama;
+                    CDLogger.Log($"[Touch] Picking up {m_PickedTama.Data.Name}", CDLogType.Gameplay);
+                    m_PickedTama.OnPickedUp();
+                    m_IsLongPressTriggered = true;
+                }
+            }
 
-            float camSize = m_MainCam.orthographicSize;
-            float screenHeight = Screen.height;
-            
-            Vector3 move = new Vector3(diff.x / screenHeight * camSize * 2 * m_MainCam.aspect, 
-                                       diff.y / screenHeight * camSize * 2, 0);
-
-            Vector3 targetPos = m_CamStartPos - move;
-            m_MainCam.transform.position = targetPos;
-            
-            // 드래그 중에도 실시간으로 경계 제한 적용
-            ClampCameraPosition();
+            if (m_PickedTama != null)
+            {
+                HandleTamaDragging();
+            }
+            else if (m_IsDragging)
+            {
+                HandleCameraDragging();
+            }
         }
 
-        // 3. 드래그 종료
+        // 3. 드래그/픽업 종료
         if (Input.GetMouseButtonUp(0))
         {
-            if (m_IsDragging)
+            if (m_PickedTama != null)
+            {
+                Vector3 finalPos = m_PickedTama.transform.position;
+                CDLogger.Log($"[Touch] Dropping {m_PickedTama.Data.Name} at {finalPos}", CDLogType.Gameplay);
+                m_PickedTama.OnDropped(finalPos);
+                m_PickedTama = null;
+            }
+            else if (m_TargetTama != null)
+            {
+                if (!m_IsLongPressTriggered)
+                {
+                    OnMapClick();
+                }
+                m_TargetTama = null;
+            }
+            else if (m_IsDragging)
             {
                 if (Vector3.Distance(m_DragStartPos, Input.mousePosition) < 10f)
                 {
@@ -148,6 +209,52 @@ public class TouchManager : MonoSingleton<TouchManager>
                 m_IsDragging = false;
             }
         }
+    }
+
+    private void HandleTamaDragging()
+    {
+        if (m_PickedTama == null) return;
+
+        Vector3 worldPos = GetMouseWorldPos();
+        worldPos.z = 0;
+        m_PickedTama.transform.position = worldPos;
+
+        // 화면 엣지 체크를 통한 카메라 이동
+        Vector3 mousePos = Input.mousePosition;
+        float screenW = Screen.width;
+        float screenH = Screen.height;
+
+        Vector3 moveDir = Vector3.zero;
+
+        if (mousePos.x < screenW * EdgeThreshold) moveDir.x = -1;
+        else if (mousePos.x > screenW * (1 - EdgeThreshold)) moveDir.x = 1;
+
+        if (mousePos.y < screenH * EdgeThreshold) moveDir.y = -1;
+        else if (mousePos.y > screenH * (1 - EdgeThreshold)) moveDir.y = 1;
+
+        if (moveDir != Vector3.zero)
+        {
+            m_MainCam.transform.position += moveDir * PanSpeed * Time.deltaTime;
+            ClampCameraPosition();
+        }
+    }
+
+    private void HandleCameraDragging()
+    {
+        Vector3 currentMousePos = Input.mousePosition;
+        Vector3 diff = currentMousePos - m_DragStartPos;
+
+        float camSize = m_MainCam.orthographicSize;
+        float screenHeight = Screen.height;
+        
+        float unitsPerPixel = (camSize * 2.0f) / screenHeight;
+        Vector3 move = new Vector3(diff.x * unitsPerPixel * m_MainCam.aspect, 
+                                    diff.y * unitsPerPixel, 0);
+
+        Vector3 targetPos = m_CamStartPos - move;
+        m_MainCam.transform.position = targetPos;
+        
+        ClampCameraPosition();
     }
 
     /// <summary>
@@ -223,8 +330,16 @@ public class TouchManager : MonoSingleton<TouchManager>
 
     private Vector3 GetMouseWorldPos()
     {
+        if (m_MainCam == null) return Vector3.zero;
+
         Vector3 mousePos = Input.mousePosition;
-        mousePos.z = 10f;
-        return m_MainCam.ScreenToWorldPoint(mousePos);
+        
+        // Orthographic 카메라 기준 깊이값 보정
+        mousePos.z = 10f; 
+        
+        Vector3 worldPos = m_MainCam.ScreenToWorldPoint(mousePos);
+        worldPos.z = 0; 
+        
+        return worldPos;
     }
 }
