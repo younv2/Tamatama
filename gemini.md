@@ -56,6 +56,13 @@ Search and read only within these folders:
 - **Advanced Data Syncer**: 구글 시트 내에서 `&:&`(키-값)와 `&&`(항목 구분) 구분자를 사용하여 복잡한 딕셔너리/리스트 구조를 시트 한 칸에서 자동으로 파싱하는 기능 구현.
 - **Generic Data Pipeline**: `GameData.cs`에 제네릭 기반 공통 로드 메서드(`LoadDataAsync`, `LoadGroupedDataAsync`)를 도입하여 초기화 코드를 최적화하고 병렬 로딩 처리.
 - **Data Model Alignment**: 개편된 시트 구조에 맞춰 `Race`, `Building`, `Job` 등 주요 데이터 클래스의 필드를 딕셔너리 기반으로 대대적 수정.
+- **GameSystemEditor Enhancement**: 인스펙터 상에서 즉시 데이터 동기화를 실행하거나 동기화 설정 파일을 확인할 수 있는 단축 버튼 추가.
+
+### Economy & Transaction System (New)
+- **Dual-Layer Currency**: 유저(마을 전체 자산)와 타마(개별 소지금)의 자금을 분리 관리. `PlayerData`와 `TamaData`에 각각 `Gold` 필드 및 증감 메서드 구현.
+- **EconomySystem Framework**: 타마 간 거래, 유저 매입/판매, 시설 이용료 정산 등을 총괄하는 `EconomySystem` 정적 클래스 구축.
+- **Dynamic Fee System**: 거래 시 발생하는 수수료(BasicFeeRatio)와 신규 유저 초기 자금(NewUserGoldAmount)을 `GlobalConfig` 데이터와 연동하여 밸런스 조절 용이성 확보.
+- **Transaction Logic**: 타마 간 거래 시 자동으로 수수료를 떼어 유저(마을 금고)에게 귀속시키고, 시설 이용 시 지불 자금이 마을 수익으로 연결되는 순환 구조 기틀 마련.
 
 ### AI & Interaction System
 - **Dynamic Interaction Fix**: 건물의 효과(`InteractionEffects`)와 비용(`UsageCost`)이 딕셔너리로 개편됨에 따라, `TamaObject`가 다중 효과를 한 번에 적용받을 수 있도록 상호작용 로직 업데이트.

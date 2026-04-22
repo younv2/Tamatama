@@ -33,15 +33,21 @@ public class PlayerData
     [JsonProperty("Inventory")] public InventoryData InventoryData { get; private set; } = new();
 
     [JsonProperty("IsNewUser")] public bool IsNewUser = true;
+
+    [JsonProperty("Gold")] public long Gold;
+
     public void Init()
     {
+        var config = DataManager.Instance.GameData.GlobalConfigSettingData;
+
         if (IsNewUser)
         {
             CDLogger.Log("신규 유저다! 초기 아이템을 지급하자.", CDLogType.System);
             GiveStarterItems();
 
-            IsNewUser = false;
+            Gold = config.NewUserGoldAmount; // 초기 자금 연동
 
+            IsNewUser = false;
             SaveManager.Instance.SaveData("PlayerData", this);
         }
         else
@@ -49,16 +55,33 @@ public class PlayerData
             CDLogger.Log("기존 유저 환영합니다.", CDLogType.System);
         }
 
-        var config = DataManager.Instance.GameData.GlobalConfigSettingData;
         HatchData.SetupData(config.MaxNestAmount, config.MaxHatchEggAmountInNest, config.BaseHatchEggAmountInNest);
         InventoryData.SetupData();
 
-
         CDLogger.Log("플레이어 데이터 초기화 완료", CDLogType.Gameplay);
     }
+
+    public void AddGold(long _amount)
+    {
+        Gold += _amount;
+        CDLogger.Log($"유저 골드 변경: +{_amount} (현재: {Gold})", CDLogType.System);
+    }
+
+    public bool UseGold(long _amount)
+    {
+        if (Gold < _amount)
+        {
+            CDLogger.Log($"유저 골드가 부족합니다! (필요: {_amount}, 보유: {Gold})", CDLogType.System);
+            return false;
+        }
+
+        Gold -= _amount;
+        CDLogger.Log($"유저 골드 사용: -{_amount} (현재: {Gold})", CDLogType.System);
+        return true;
+    }
+
     private void GiveStarterItems()
     {
         PlayerInventoryUtil.AddItem("human_egg_01", 3);
     }
-
 }

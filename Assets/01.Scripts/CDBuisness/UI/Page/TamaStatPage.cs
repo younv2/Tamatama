@@ -12,6 +12,7 @@ public class TamaStatPage : TabPage
     [SerializeField] private TextUI m_SpeedText;
     [SerializeField] private TextUI m_WeightText;
     [SerializeField] private TextUI m_SearchRangeText;
+    [SerializeField] private TextUI m_GoldText;
 
     private TamaData m_Data;
 
@@ -63,5 +64,8 @@ public class TamaStatPage : TabPage
 
         if (m_SearchRangeText != null)
             m_SearchRangeText.text = $"{m_Data.GetStat(StatType.SearchRange).MaxValue:F1}m";
+
+        if (m_GoldText != null)
+            m_GoldText.text = m_Data.Gold.ToString("N0");
     }
 }

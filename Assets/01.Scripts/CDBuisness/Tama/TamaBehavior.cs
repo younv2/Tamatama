@@ -29,11 +29,14 @@ public class TamaBehavior
         var isHungry = new BTCondition("IsHungry", () => m_Data.GetStat(StatType.Energy).Ratio < 0.3f);
         var isTired = new BTCondition("IsTired", () => m_Data.GetStat(StatType.HP).Ratio < 0.3f);
         var isStressed = new BTCondition("IsStressed", () => m_Data.GetStat(StatType.Stress).Ratio > 0.7f);
+        var needMarket = new BTCondition("NeedMarket", () => 
+            (m_Data.CurrentWeight / m_Data.WeightCapacity > 0.8f) || m_Data.Debt > 0);
 
         // 2. 액션 노드들 (건물 찾기 및 이용)
         var goToRestaurant = new BTAction("GoToRestaurant", () => TryUseBuilding(BuildingInteractionType.Eat));
         var goToInn = new BTAction("GoToInn", () => TryUseBuilding(BuildingInteractionType.Rest));
         var goToPub = new BTAction("GoToPub", () => TryUseBuilding(BuildingInteractionType.Play));
+        var goToMarket = new BTAction("GoToMarket", () => TryUseBuilding(BuildingInteractionType.Market));
 
         var collectLootAction = new BTAction("CollectLoot", () => TryCollectLoot());
 
@@ -43,11 +46,12 @@ public class TamaBehavior
             return BTStatus.Running;
         });
 
-        // 3. 트리 조립 (우선순위: 배고픔 > 피곤함 > 스트레스 > 수집 > 방황)
+        // 3. 트리 조립 (우선순위: 배고픔 > 피곤함 > 스트레스 > 시장(정리) > 수집 > 방황)
         m_BtRoot = new BTSelector("TamaRoot")
             .AddChild(new BTSequence("EatSequence").AddChild(isHungry).AddChild(goToRestaurant))
             .AddChild(new BTSequence("RestSequence").AddChild(isTired).AddChild(goToInn))
             .AddChild(new BTSequence("RelaxSequence").AddChild(isStressed).AddChild(goToPub))
+            .AddChild(new BTSequence("MarketSequence").AddChild(needMarket).AddChild(goToMarket))
             .AddChild(collectLootAction)
             .AddChild(wanderAction);
     }

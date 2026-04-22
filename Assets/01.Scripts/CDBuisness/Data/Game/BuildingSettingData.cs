@@ -17,7 +17,8 @@ public enum BuildingInteractionType
     Rest,   // 여관 (HP)
     Work,
     Play,   // 오락 (Stress)
-    Eat     // 식당 (Energy)
+    Eat,     // 식당 (Energy)
+    Market  // 시장 (아이템 매매)
 }
 
 [Serializable]

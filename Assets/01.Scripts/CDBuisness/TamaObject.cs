@@ -201,11 +201,54 @@ public class TamaObject : MonoBehaviour
             _ => "상호작용 중..."
         };
         CDLogger.Log($"[Action] '{m_Data.Name}' : {interactionMsg}", CDLogType.Gameplay);
+
+        // [신규] 시장 상호작용: 인벤토리의 모든 아이템 판매
+        if (_building.Data.InteractionType == BuildingInteractionType.Market)
+        {
+            if (m_Data.Inventory.Count > 0)
+            {
+                CDLogger.Log($"[Market] '{m_Data.Name}' : 시장에서 물건 정리를 시작합니다.", CDLogType.Gameplay);
+                
+                // 리스트를 복사하여 순회하며 판매 (리스트 수정 대응)
+                var itemsToSell = new List<BaseInventoryItemData>(m_Data.Inventory);
+                foreach (var item in itemsToSell)
+                {
+                    EconomySystem.SellToMarket(m_Data, item);
+                }
+            }
+            else
+            {
+                CDLogger.Log($"[Market] '{m_Data.Name}' : 팔 물건이 없지만 시장을 구경합니다.", CDLogType.Gameplay);
+            }
+        }
+
+        // 4. 비용 지불 (돈이 없으면 자동 대출 신청)
+        if (_building.Data.UsageCost.TryGetValue("Gold", out float goldCost))
+        {
+            long cost = (long)goldCost;
+            if (!m_Data.PayGold(cost))
+            {
+                CDLogger.Log($"[Interact] '{m_Data.Name}' : 골드 부족. 자동 대출을 신청합니다.", CDLogType.Gameplay);
+                
+                // 부족한 금액만큼 대출 신청 (또는 최소 단위 설정 가능)
+                if (EconomySystem.RequestLoan(m_Data, cost))
+                {
+                    m_Data.PayGold(cost); // 대출 성공 후 재결제
+                }
+                else
+                {
+                    CDLogger.Log($"[Interact] '{m_Data.Name}' : 대출 실패로 상호작용을 중단합니다.", CDLogType.Gameplay);
+                    SetState(TamaState.Wandering);
+                    m_Behavior?.RestartLoop();
+                    return;
+                }
+            }
+        }
         
         await UniTask.Delay(2000, cancellationToken: activeToken);
         if (activeToken.IsCancellationRequested) return;
 
-        // 4. 효과 적용
+        // 5. 효과 적용
         foreach (var effect in _building.Data.InteractionEffects)
         {
             if (Enum.TryParse(effect.Key, out StatType statType))

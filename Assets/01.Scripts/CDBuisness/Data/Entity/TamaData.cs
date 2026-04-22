@@ -139,6 +139,68 @@ public class TamaData
     [DefaultValue(1)] public int Level = 1;
     [DefaultValue(0f)] public float Exp;
 
+    [DefaultValue(0)] public long Gold;
+    [DefaultValue(0)] public long Debt; // 마을에서 빌린 대출금
+
+    public void AddGold(long _amount)
+    {
+        long finalIncome = _amount;
+
+        // 빚이 있다면 수입의 50%를 상환에 사용
+        if (Debt > 0)
+        {
+            long repayment = (long)(_amount * 0.5f);
+            if (repayment > Debt) repayment = Debt;
+
+            Debt -= repayment;
+            finalIncome -= repayment;
+
+            // 상환된 금액은 마을 금고로 환수
+            DataManager.Instance.PlayerData.AddGold(repayment);
+            CDLogger.Log($"{Name}이(가) 대출금을 상환했습니다: {repayment} Gold (남은 빚: {Debt})", CDLogType.Gameplay);
+        }
+
+        Gold += finalIncome;
+        CDLogger.Log($"{Name}의 골드 변경: +{finalIncome} (현재: {Gold})", CDLogType.Gameplay);
+    }
+
+    /// <summary>
+    /// 골드 지불 처리. 
+    /// _receiver가 있으면 거래로 간주하여 수수료를 떼고 전달하며, 없으면 단순 소모(시설 이용 등)로 처리합니다.
+    /// </summary>
+    public bool PayGold(long _amount, TamaData _receiver = null)
+    {
+        if (Gold < _amount)
+        {
+            CDLogger.Log($"{Name}의 골드가 부족합니다! (필요: {_amount}, 보유: {Gold})", CDLogType.Gameplay);
+            return false;
+        }
+
+        Gold -= _amount;
+
+        if (_receiver != null)
+        {
+            // [거래] 타마 간 거래 시 수수료 발생
+            float feeRate = EconomySystem.TransactionFeeRate; 
+            long fee = (long)(_amount * feeRate);
+            long finalAmount = _amount - fee;
+
+            _receiver.AddGold(finalAmount);
+            
+            // 영주(유저)에게 수수료 지급
+            DataManager.Instance.PlayerData.AddGold(fee);
+            CDLogger.Log($"{Name}이(가) {_receiver.Name}에게 {_amount}골드 지불 (수수료 {fee} 제외 {finalAmount} 전달)", CDLogType.Gameplay);
+        }
+        else
+        {
+            // [소모] 시설 이용료 등은 전액 유저에게 귀속 (기획에 따라 변경 가능)
+            DataManager.Instance.PlayerData.AddGold(_amount);
+            CDLogger.Log($"{Name}이(가) 시설 이용료 등으로 {_amount}골드 지불", CDLogType.Gameplay);
+        }
+
+        return true;
+    }
+
     // --- [인벤토리 데이터] ---
     public List<BaseInventoryItemData> Inventory = new List<BaseInventoryItemData>();
 
