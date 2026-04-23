@@ -43,10 +43,7 @@ public class GameSystem : MonoSingleton<GameSystem>
         // Floating Text 매니저 초기화
         await FloatingTextManager.Instance.Init();
 
-        // 초상화 렌더러 매니저 초기화
-        await PortraitManager.Instance.InitAsync();
-
-        // Tama들을 맵에 소환
+        // Tama들을 맵에 소환 (초상화 시스템 포함)
         await TamaManager.Instance.InitAsync();
 
         IsInit = true;

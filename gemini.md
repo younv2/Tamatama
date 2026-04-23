@@ -70,7 +70,7 @@ Search and read only within these folders:
 
 ### Profile & Portrait System (New)
 - **Modular Profile UI**: `HUD`에서 프로필 로직을 분리하여 `ProfileUI` 클래스로 캡슐화. 닉네임, 칭호, 마을 등급, 평판, 인구수, 마을 분위기(이모지+수치)를 통합 표시.
-- **Real-time Portrait Studio**: 맵 밖 먼 곳(-1000, -1000)에 캐릭터 촬영용 `PortraitStudio` 구축. `PortraitManager`를 통해 대표 타마의 외형(DNA)을 실시간으로 렌더링하고 `RenderTexture`를 통해 UI에 송출하는 시스템 구현.
+- **Integrated Portrait Studio**: 별도의 매니저 없이 `TamaManager` 내부에서 초상화 렌더링 스튜디오를 관리. 캐릭터의 얼굴 부위를 클로즈업(Orthographic Size 0.25)하여 UI용 `RenderTexture`로 송출하는 기능을 통합.
 - **Village Grading Logic**: 유저의 평판(Reputation) 점수에 따라 마을의 등급(폐허 -> 작은 캠프 -> 살만한 마을 등)이 자동으로 결정되는 비즈니스 로직 구현.
 
 ### Data Sync & Architecture Optimization

@@ -15,32 +15,101 @@ public class TamaManager : Singleton<TamaManager>, IInitializable
     private CancellationTokenSource m_Cts = new();
     private GameObject m_TamaPrefab;
 
+    [Header("[Portrait Studio]")]
+    private Camera m_PortraitCamera;
+    private Transform m_SpawnPoint;
+    private RenderTexture m_TargetRT;
+    private GameObject m_CurrentPreviewObj;
+    private SPUM_Costume m_CurrentCostume;
+
+    public RenderTexture PortraitRT => m_TargetRT;
+
     public async UniTask InitAsync()
     {
         // 1. 타마들이 모여있을 루트 오브젝트 생성
         m_TamaRoot = new GameObject("TamaRoot").transform;
         Object.DontDestroyOnLoad(m_TamaRoot);
 
-        // 2. [수정] 프리랩을 '먼저' 비동기로 로드합니다.
-        m_TamaPrefab = await ResourcesSystem.Instance.LoadResourceAsync<GameObject>("Prefabs/CharacterBase/Base.prefab");
+        // 2. 프리랩을 '먼저' 비동기로 로드합니다.
+        m_TamaPrefab = await ResourcesSystem.Instance.LoadResourceAsync<GameObject>("Prefabs/Tama/Base.prefab");
         
         if (m_TamaPrefab == null)
         {
-            CDLogger.LogError("[TamaManager] 타마 프리랩 로드 실패! 'Prefabs/CharacterBase/Base.prefab' 경로를 확인하세요.");
+            CDLogger.LogError("[TamaManager] 타마 프리랩 로드 실패! 'Prefabs/Tama/Base.prefab' 경로를 확인하세요.");
             return;
         }
 
-        // 3. [수정] GridManager가 준비될 때까지 대기 (좌표 계산 때문)
+        // 3. 초상화 스튜디오 초기화
+        await InitPortraitStudioAsync();
+
+        // 4. GridManager가 준비될 때까지 대기 (좌표 계산 때문)
         while (GridManager.Instance == null || !GridManager.Instance.IsInit)
         {
             await UniTask.Yield();
         }
 
-        // 4. 초기 소환 (로드된 프리랩 사용)
+        // 5. 초기 소환 (로드된 프리랩 사용)
         SpawnAllCharacters();
 
         m_IsInit = true;
         CDLogger.Log("TamaManager 초기화 완료", CDLogType.System);
+    }
+
+    private async UniTask InitPortraitStudioAsync()
+    {
+        if (m_PortraitCamera == null)
+        {
+            GameObject studio = new GameObject("PortraitStudio");
+            studio.transform.position = new Vector3(-1000, -1000, 0); 
+            Object.DontDestroyOnLoad(studio);
+            
+            GameObject camGo = new GameObject("PortraitCamera");
+            camGo.transform.SetParent(studio.transform);
+            camGo.transform.localPosition = new Vector3(0, 0.85f, -10); // 얼굴 위치(약 0.45)에 맞춰 카메라 높이 조절
+            
+            m_PortraitCamera = camGo.AddComponent<Camera>();
+            m_PortraitCamera.orthographic = true;
+            m_PortraitCamera.orthographicSize = 0.65f; // 얼굴만 보이게 줌 인 (기존 1.0 -> 0.25)
+            m_PortraitCamera.clearFlags = CameraClearFlags.SolidColor;
+            m_PortraitCamera.backgroundColor = new Color(0, 0, 0, 0); 
+            
+            // 조명 설정
+            GameObject lightGo = new GameObject("PortraitLight");
+            lightGo.transform.SetParent(studio.transform);
+            lightGo.transform.localPosition = new Vector3(0, 5, -5);
+            var light = lightGo.AddComponent<Light>();
+            light.type = LightType.Directional;
+            light.intensity = 1.2f;
+
+            m_SpawnPoint = new GameObject("SpawnPoint").transform;
+            m_SpawnPoint.SetParent(studio.transform);
+            m_SpawnPoint.localPosition = Vector3.zero;
+        }
+
+
+        m_TargetRT = new RenderTexture(512, 512, 16, RenderTextureFormat.ARGB32);
+        m_TargetRT.name = "RT_CharacterPortrait_Dynamic";
+        m_PortraitCamera.targetTexture = m_TargetRT;
+    }
+
+    public async UniTask UpdatePortraitAsync(TamaData _data)
+    {
+        if (_data == null) return;
+
+        if (m_CurrentPreviewObj == null)
+        {
+            m_CurrentPreviewObj = Object.Instantiate(m_TamaPrefab, m_SpawnPoint);
+            m_CurrentPreviewObj.transform.localPosition = Vector3.zero;
+            m_CurrentCostume = m_CurrentPreviewObj.GetComponentInChildren<SPUM_Costume>();
+            
+            var animator = m_CurrentPreviewObj.GetComponentInChildren<Animator>();
+            if (animator != null) animator.enabled = false;
+        }
+
+        if (m_CurrentCostume != null)
+        {
+            await m_CurrentCostume.SetVisualDNA(_data.VisualDNA);
+        }
     }
 
     public void SpawnAllCharacters()

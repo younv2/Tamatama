@@ -1,6 +1,7 @@
 using UnityEngine;
 using CD.Core;
 using UnityEngine.UI;
+using Cysharp.Threading.Tasks;
 
 public class ProfileUI : MonoBehaviour
 {
@@ -10,7 +11,7 @@ public class ProfileUI : MonoBehaviour
     [SerializeField] private TextUI m_MoodText;         // 😊 15%
     
     [Header("[Portrait]")]
-    [SerializeField] private RectTransform m_PortraitRoot; // SPUM이 생성될 위치
+    [SerializeField] private RawImage m_PortraitImage; // 초상화가 표시될 UI
 
     public void UpdateUI()
     {
@@ -25,9 +26,14 @@ public class ProfileUI : MonoBehaviour
 
         // [추가] 대표 타마 초상화 갱신 요청
         var repTama = ProfileSystem.RepresentativeTama;
-        if (repTama != null && PortraitManager.Instance != null)
+        if (repTama != null && TamaManager.Instance != null)
         {
-            PortraitManager.Instance.UpdatePortrait(repTama).Forget();
+            TamaManager.Instance.UpdatePortraitAsync(repTama).Forget();
+            
+            if (m_PortraitImage != null)
+            {
+                m_PortraitImage.texture = TamaManager.Instance.PortraitRT;
+            }
         }
     }
 }
