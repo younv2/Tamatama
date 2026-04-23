@@ -9,6 +9,7 @@
 
 using System;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace CD.Core
@@ -38,7 +39,7 @@ namespace CD.Core
             if (ParentGroup != null)
             {
                 ParentGroup.OnClickToggle(this);
-                UpdateVisual();
+                
             }
             else
             {

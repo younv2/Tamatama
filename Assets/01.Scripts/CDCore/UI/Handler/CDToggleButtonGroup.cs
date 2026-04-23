@@ -10,6 +10,7 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using CD.Core;
+using UnityEngine.EventSystems;
 
 namespace CD.Core
 {
@@ -53,6 +54,7 @@ namespace CD.Core
             {
                 m_SelectedToggle.SetIsOn(false);
                 m_SelectedToggle = null;
+                
             }
 
             foreach (var toggle in m_ToggleList)
@@ -71,6 +73,7 @@ namespace CD.Core
                 {
                     _target.SetIsOn(false);
                     m_SelectedToggle = null;
+                    EventSystem.current.SetSelectedGameObject(null);
 
                     OnToggleChanged?.Invoke(_target, null);
                 }
