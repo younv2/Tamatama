@@ -13,6 +13,34 @@ MonoBehaviour:
   m_Name: vFolders Data
   m_EditorClassIdentifier: VFolders::VFolders.VFoldersData
   folderDatas_byGuid:
-    keys: []
-    values: []
-  bookmarks: []
+    keys:
+    - ac70f7879641bc9498a6dc1f5b6a884a
+    - 7a54b4784dd00484db1456ff4ad6c4c3
+    - 45f7505ea2bf52f4e89df8e24ceafc62
+    - adf321d689b871f46bd39444c3e7c61b
+    - c93087f647b382244b0058e5a3782c25
+    values:
+    - iconNameOrGuid: cs Script Icon
+      colorIndex: 1
+      isIconRecursive: 0
+      isColorRecursive: 0
+    - iconNameOrGuid: Light Icon
+      colorIndex: 2
+      isIconRecursive: 0
+      isColorRecursive: 0
+    - iconNameOrGuid: SceneAsset Icon
+      colorIndex: 3
+      isIconRecursive: 0
+      isColorRecursive: 0
+    - iconNameOrGuid: LightProbes Icon
+      colorIndex: 2
+      isIconRecursive: 0
+      isColorRecursive: 0
+    - iconNameOrGuid: Prefab Icon
+      colorIndex: 4
+      isIconRecursive: 0
+      isColorRecursive: 0
+  bookmarks:
+  - guid: ac70f7879641bc9498a6dc1f5b6a884a
+  - guid: 7a54b4784dd00484db1456ff4ad6c4c3
+  - guid: 45f7505ea2bf52f4e89df8e24ceafc62

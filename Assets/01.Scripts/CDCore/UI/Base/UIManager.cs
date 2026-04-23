@@ -73,7 +73,7 @@ namespace CD.Core
             CanvasScaler canvasScaler = canvasObject.AddComponent<CanvasScaler>();
             canvasScaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
 
-            canvasScaler.referenceResolution = new Vector2(1920, 1080);
+            canvasScaler.referenceResolution = new Vector2(1080, 1920);
             canvasScaler.matchWidthOrHeight = 0.5f;
 
             GameObject container = new GameObject($"Container", typeof(RectTransform));

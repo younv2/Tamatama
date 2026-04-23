@@ -40,6 +40,9 @@ public class GameSystem : MonoSingleton<GameSystem>
         await GridManager.Instance.InitAsync();
         await DungeonManager.Instance.InitAsync();
         
+        // Floating Text 매니저 초기화
+        await FloatingTextManager.Instance.Init();
+
         // Tama들을 맵에 소환
         await TamaManager.Instance.InitAsync();
 

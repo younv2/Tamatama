@@ -58,13 +58,17 @@ Search and read only within these folders:
 - **Data Model Alignment**: 개편된 시트 구조에 맞춰 `Race`, `Building`, `Job` 등 주요 데이터 클래스의 필드를 딕셔너리 기반으로 대대적 수정.
 - **GameSystemEditor Enhancement**: 인스펙터 상에서 즉시 데이터 동기화를 실행하거나 동기화 설정 파일을 확인할 수 있는 단축 버튼 추가.
 
-### Economy & Transaction System (New)
-- **Dual-Layer Currency**: 유저(마을 전체 자산)와 타마(개별 소지금)의 자금을 분리 관리. `PlayerData`와 `TamaData`에 각각 `Gold` 필드 및 증감 메서드 구현.
-- **EconomySystem Framework**: 타마 간 거래, 유저 매입/판매, 시설 이용료 정산 등을 총괄하는 `EconomySystem` 정적 클래스 구축.
-- **Dynamic Fee System**: 거래 시 발생하는 수수료(BasicFeeRatio)와 신규 유저 초기 자금(NewUserGoldAmount)을 `GlobalConfig` 데이터와 연동하여 밸런스 조절 용이성 확보.
-- **Transaction Logic**: 타마 간 거래 시 자동으로 수수료를 떼어 유저(마을 금고)에게 귀속시키고, 시설 이용 시 지불 자금이 마을 수익으로 연결되는 순환 구조 기틀 마련.
+### Economy & Transaction System (Refactored)
+- **Market Brokerage System**: 유저(영주)가 '마켓 메이커'가 되는 중개 모델 구축. 타마는 시장에 물건을 즉시 매입가(기본가 90%)로 팔고, 유저는 이를 보관했다가 타마에게 매출가(기본가 100%)로 판매하여 시세 차익(수수료) 획득.
+- **Emergency Loan & Auto-Repayment**: 타마가 파산하여 일을 못 하거나 시설 이용이 불가능할 때 마을 금고에서 자동으로 빌려주는 '긴급 대출' 시스템 구현. 수입 발생 시 수입의 50%를 자동으로 빚 상환에 사용하는 자동 상환 로직 연동.
+- **System Liquidity Backup**: 유저(마을 금고)의 자금이 0일 때도 경제가 멈추지 않도록 시스템에서 긴급 자금을 발행하여 타마의 물건을 매입해주거나 대출해주는 '경제 데드락 방지' 장치 마련.
 
-### AI & Interaction System
+### AI & Visual Feedback
+- **Self-Cleaning AI (Inventory)**: 타마가 가방 무게의 80% 이상을 채우거나 빚이 있을 때 자동으로 마을 '시장(Market)'을 찾아가 전리품을 정리하는 자율 판단 로직 추가.
+- **Automated Interaction Payment**: 시설 이용 시 비용을 체크하고, 부족 시 자동으로 대출을 신청하여 끊김 없는 상호작용 수행.
+- **Optimized Floating Text (World Space)**: `TextWorld` (TMP)를 활용한 고성능 월드 공간 플로팅 텍스트 시스템 구축. Canvas Rebuild를 방지하기 위해 Transform 이동 방식을 채택하고, 오브젝트 풀링을 통해 골드 증감(+/-) 시 시각적 피드백 제공.
+
+### Data Sync & Architecture Optimization
 - **Dynamic Interaction Fix**: 건물의 효과(`InteractionEffects`)와 비용(`UsageCost`)이 딕셔너리로 개편됨에 따라, `TamaObject`가 다중 효과를 한 번에 적용받을 수 있도록 상호작용 로직 업데이트.
 - **Hatch System Logic**: 종족 데이터의 `ReqParts`가 문자열 리스트로 변경됨에 따라 부화 시 외형 DNA를 결정하는 로직 수정.
 

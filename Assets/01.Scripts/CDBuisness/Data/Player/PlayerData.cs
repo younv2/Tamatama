@@ -36,6 +36,13 @@ public class PlayerData
 
     [JsonProperty("Gold")] public long Gold;
 
+    // --- [프로필 데이터] ---
+    [JsonProperty("Nickname")] public string Nickname = "신입 영주";
+    [JsonProperty("Title")] public string Title = "시작하는 자";
+    [JsonProperty("Level")] public int Level = 1;
+    [JsonProperty("Reputation")] public float Reputation = 0; // 영주 평판 (경험치 개념)
+    [JsonProperty("RepTamaId")] public string RepresentativeTamaId; // 대표 타마의 Guid
+
     public void Init()
     {
         var config = DataManager.Instance.GameData.GlobalConfigSettingData;

@@ -38,6 +38,7 @@ namespace CD.Core
             if (ParentGroup != null)
             {
                 ParentGroup.OnClickToggle(this);
+                UpdateVisual();
             }
             else
             {
@@ -57,8 +58,12 @@ namespace CD.Core
 
         private void UpdateVisual()
         {
-            if (m_OnObject != null) m_OnObject.SetActive(m_IsOn);
-            if (m_OffObject != null) m_OffObject.SetActive(!m_IsOn);
+            if (m_OnObject != null) 
+                m_OnObject.SetActive(m_IsOn);
+            else
+                
+            if (m_OffObject != null) 
+                m_OffObject.SetActive(!m_IsOn);
         }
     }
 }

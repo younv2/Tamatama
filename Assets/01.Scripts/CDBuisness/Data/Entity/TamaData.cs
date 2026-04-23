@@ -142,6 +142,8 @@ public class TamaData
     [DefaultValue(0)] public long Gold;
     [DefaultValue(0)] public long Debt; // 마을에서 빌린 대출금
 
+    [JsonIgnore] public Action<long> OnGoldChanged;
+
     public void AddGold(long _amount)
     {
         long finalIncome = _amount;
@@ -161,6 +163,7 @@ public class TamaData
         }
 
         Gold += finalIncome;
+        OnGoldChanged?.Invoke(finalIncome);
         CDLogger.Log($"{Name}의 골드 변경: +{finalIncome} (현재: {Gold})", CDLogType.Gameplay);
     }
 
@@ -177,6 +180,7 @@ public class TamaData
         }
 
         Gold -= _amount;
+        OnGoldChanged?.Invoke(-_amount);
 
         if (_receiver != null)
         {

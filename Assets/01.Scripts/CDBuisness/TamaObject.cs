@@ -30,6 +30,10 @@ public class TamaObject : MonoBehaviour
         m_Costume = GetComponentInChildren<SPUM_Costume>();
         m_Prefabs = GetComponentInChildren<SPUM_Prefabs>();
         
+        // 골드 변경 이벤트 구독
+        m_Data.OnGoldChanged -= OnGoldChanged;
+        m_Data.OnGoldChanged += OnGoldChanged;
+
         // SPUM 애니메이션 시스템 초기화
         if (m_Prefabs != null)
         {
@@ -44,6 +48,14 @@ public class TamaObject : MonoBehaviour
 
         m_Behavior = new TamaBehavior(this, m_Data);
 
+    }
+
+    private void OnGoldChanged(long _amount)
+    {
+        if (FloatingTextManager.Instance != null)
+        {
+            FloatingTextManager.Instance.ShowGold(transform.position, _amount);
+        }
     }
 
     public void OnPickedUp()
@@ -198,6 +210,7 @@ public class TamaObject : MonoBehaviour
             BuildingInteractionType.Eat => "냠냠...",
             BuildingInteractionType.Rest => "휴식...",
             BuildingInteractionType.Play => "룰루~",
+            BuildingInteractionType.Market => "물건 정리 중...",
             _ => "상호작용 중..."
         };
         CDLogger.Log($"[Action] '{m_Data.Name}' : {interactionMsg}", CDLogType.Gameplay);
@@ -343,6 +356,7 @@ public class TamaObject : MonoBehaviour
     }
 
     private void OnDestroy() { 
+        if (m_Data != null) m_Data.OnGoldChanged -= OnGoldChanged;
         m_Behavior?.Dispose();
         m_ActionCts?.Cancel(); m_ActionCts?.Dispose();
     }
