@@ -19,6 +19,8 @@ namespace CD.Editor
 
         public override void OnInspectorGUI()
         {
+            if (GUI.skin == null) return;
+
             serializedObject.Update();
 
             EditorGUILayout.LabelField("Localization Settings", EditorStyles.boldLabel);

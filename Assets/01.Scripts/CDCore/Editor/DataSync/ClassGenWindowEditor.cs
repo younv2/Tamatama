@@ -40,6 +40,8 @@ namespace CD.Core
 
         private void OnGUI()
         {
+            if (GUI.skin == null) return;
+
             GUILayout.Label("로컬 데이터 파일 스캔", EditorStyles.boldLabel);
 
             DrawToolbar();

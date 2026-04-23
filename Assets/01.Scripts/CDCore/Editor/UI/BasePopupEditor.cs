@@ -10,6 +10,8 @@ public class BasePopupEditor : Editor
 {
     public override void OnInspectorGUI()
     {
+        if (GUI.skin == null || EditorStyles.boldLabel == null) return;
+
         serializedObject.Update();
 
         SerializedProperty iterator = serializedObject.GetIterator();

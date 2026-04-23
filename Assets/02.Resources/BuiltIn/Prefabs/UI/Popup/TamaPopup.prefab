@@ -335,6 +335,22 @@ PrefabInstance:
       propertyPath: m_HorizontalAlignment
       value: 2
       objectReference: {fileID: 0}
+    - target: {fileID: 5851833664533391795, guid: f259f0db4d7165b4fb8987be9657becf, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: -55
+      objectReference: {fileID: 0}
+    - target: {fileID: 5851833664533391795, guid: f259f0db4d7165b4fb8987be9657becf, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: -140
+      objectReference: {fileID: 0}
+    - target: {fileID: 5851833664533391795, guid: f259f0db4d7165b4fb8987be9657becf, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 22.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 5851833664533391795, guid: f259f0db4d7165b4fb8987be9657becf, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6211205185285679240, guid: f259f0db4d7165b4fb8987be9657becf, type: 3}
       propertyPath: m_Pivot.x
       value: 0.5

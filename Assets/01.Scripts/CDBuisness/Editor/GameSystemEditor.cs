@@ -8,6 +8,8 @@ public class GameSystemEditor : Editor
 {
     public override void OnInspectorGUI()
     {
+        if (GUI.skin == null || EditorStyles.boldLabel == null) return;
+
         base.OnInspectorGUI();
 
         EditorGUILayout.Space(10);

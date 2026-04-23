@@ -6,6 +6,7 @@ public class TamaDetailPopup : BasePopup
     [SerializeField] private TextUI m_NameText;
     [SerializeField] private TextUI m_LevelText;
     [SerializeField] private TabPageController m_TabController;
+    [SerializeField] private TamaSlot m_TamaSlot;
 
     private TamaData m_Data;
 
@@ -30,7 +31,7 @@ public class TamaDetailPopup : BasePopup
                 else if (info.PageObject is TamaMenuPage menuPage) menuPage.SetData(m_Data);
             }
         }
-
+        m_TamaSlot.SetData(m_Data);
         UpdateUI();
     }
 

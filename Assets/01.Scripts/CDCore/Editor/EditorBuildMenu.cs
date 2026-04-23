@@ -29,11 +29,13 @@ namespace CD.Core
         private static void Initialize()
         {
             SceneView.duringSceneGui += OnSceneGUI;
-            UpdateBuildStatus();
+            EditorApplication.delayCall += UpdateBuildStatus;
         }
 
         private static void OnSceneGUI(SceneView sceneView)
         {
+            if (Event.current == null || GUI.skin == null) return;
+
             if (_statusStyle == null)
             {
                 _statusStyle = new GUIStyle(GUI.skin.box)

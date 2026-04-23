@@ -249,15 +249,15 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 7151243282905426035}
-  - {fileID: 3141813319775243073}
   - {fileID: 9146451947180710612}
+  - {fileID: 3141813319775243073}
   m_Father: {fileID: 1419500108929790212}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
   m_AnchoredPosition: {x: 50, y: 0}
-  m_SizeDelta: {x: 200, y: 0}
-  m_Pivot: {x: 0, y: 0.5}
+  m_SizeDelta: {x: 150, y: 150}
+  m_Pivot: {x: 0, y: 1}
 --- !u!222 &4111500636313347753
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -309,11 +309,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TamaSlot
   m_Background: {fileID: 6311991112191337097}
-  m_ItemIcon: {fileID: 0}
+  m_ItemIcon: {fileID: 9071596816957703299}
   m_ItemEdge: {fileID: 0}
   m_NameText: {fileID: 0}
   m_LevelText: {fileID: 0}
   m_GradeText: {fileID: 0}
+  m_ViewType: 0
 --- !u!1 &844014535265064701
 GameObject:
   m_ObjectHideFlags: 0
@@ -672,7 +673,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
-  m_Text: {fileID: 0}
+  m_Text: {fileID: 3904645992335724550}
   cooldownTime: 0.2
   m_OnObject: {fileID: 0}
   m_OffObject: {fileID: 0}
@@ -1458,7 +1459,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
-  m_Text: {fileID: 0}
+  m_Text: {fileID: 7922886686662516759}
   cooldownTime: 0.2
   m_OnObject: {fileID: 0}
   m_OffObject: {fileID: 0}
@@ -1781,7 +1782,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: -60, y: -60}
+  m_SizeDelta: {x: -40, y: -40}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2599993463490316775
 CanvasRenderer:
@@ -1804,7 +1805,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0, b: 0, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -2304,7 +2305,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10915, guid: 0000000000000000f000000000000000, type: 0}
+  m_Sprite: {fileID: 0}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -2849,7 +2850,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
-  m_Text: {fileID: 0}
+  m_Text: {fileID: 4073798533915279934}
   cooldownTime: 0.2
   m_OnObject: {fileID: 0}
   m_OffObject: {fileID: 0}
@@ -3047,6 +3048,13 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TamaStatPage
   m_StatChart: {fileID: 5326675916040799828}
+  m_AtkText: {fileID: 0}
+  m_DefText: {fileID: 0}
+  m_CritText: {fileID: 0}
+  m_SpeedText: {fileID: 0}
+  m_WeightText: {fileID: 0}
+  m_SearchRangeText: {fileID: 0}
+  m_GoldText: {fileID: 0}
 --- !u!1 &8603471381323965898
 GameObject:
   m_ObjectHideFlags: 0
@@ -3882,3 +3890,4 @@ MonoBehaviour:
   m_NameText: {fileID: 1428781177511589575}
   m_LevelText: {fileID: 303320529511576910}
   m_TabController: {fileID: 3650317156021028255}
+  m_TamaSlot: {fileID: 3636437721335700126}

@@ -64,13 +64,19 @@ Search and read only within these folders:
 - **System Liquidity Backup**: 유저(마을 금고)의 자금이 0일 때도 경제가 멈추지 않도록 시스템에서 긴급 자금을 발행하여 타마의 물건을 매입해주거나 대출해주는 '경제 데드락 방지' 장치 마련.
 
 ### AI & Visual Feedback
+- **Integrated Portrait Studio (Integrated)**: `PortraitManager`를 삭제하고 `TamaManager` 내부로 기능을 통합. 맵 밖(-1000, -1000) 독립 스튜디오에서 캐릭터 얼굴(0.25) 및 전신(0.7) 크롭 촬영 지원.
+- **Sequential Capture System**: `SemaphoreSlim` 기반의 순차 촬영 로직을 도입하여 여러 UI 슬롯이 동시에 서로 다른 타마 이미지를 정확하게 캡처하도록 보장.
 - **Self-Cleaning AI (Inventory)**: 타마가 가방 무게의 80% 이상을 채우거나 빚이 있을 때 자동으로 마을 '시장(Market)'을 찾아가 전리품을 정리하는 자율 판단 로직 추가.
 - **Automated Interaction Payment**: 시설 이용 시 비용을 체크하고, 부족 시 자동으로 대출을 신청하여 끊김 없는 상호작용 수행.
-- **Optimized Floating Text (World Space)**: `TextWorld` (TMP)를 활용한 고성능 월드 공간 플로팅 텍스트 시스템 구축. Canvas Rebuild를 방지하기 위해 Transform 이동 방식을 채택하고, 오브젝트 풀링을 통해 골드 증감(+/-) 시 시각적 피드백 제공.
+- **Optimized Floating Text (World Space)**: `TextWorld` (TMP)를 활용한 고성능 월드 공간 플로팅 텍스트 시스템 구축. 
+
+### Editor & System Stability
+- **GUIStyle Crash Protection**: 에디터 컴파일 및 초기화 시 발생하는 `GUIStyle/EditorStyles` 관련 `NullReferenceException` 해결을 위해 모든 커스텀 에디터에 `GUI.skin` 체크 방어 코드 적용.
+- **Lazy Logger Initialization**: `CDLogger`의 정적 생성자를 제거하고 지연 초기화(Lazy Init) 방식으로 변경하여 에디터 부팅 시점의 리소스 로드 충돌 방지.
+- **Runtime-Safe UI Initialization**: `TamaSlot`, `ProfileUI` 등 실제 사진 촬영이 필요한 UI 요소에 `Application.isPlaying` 체크를 강화하여 에디터 모드에서의 불필요한 시스템 호출 차단.
 
 ### Profile & Portrait System (New)
 - **Modular Profile UI**: `HUD`에서 프로필 로직을 분리하여 `ProfileUI` 클래스로 캡슐화. 닉네임, 칭호, 마을 등급, 평판, 인구수, 마을 분위기(이모지+수치)를 통합 표시.
-- **Integrated Portrait Studio**: 별도의 매니저 없이 `TamaManager` 내부에서 초상화 렌더링 스튜디오를 관리. 캐릭터의 얼굴 부위를 클로즈업(Orthographic Size 0.25)하여 UI용 `RenderTexture`로 송출하는 기능을 통합.
 - **Village Grading Logic**: 유저의 평판(Reputation) 점수에 따라 마을의 등급(폐허 -> 작은 캠프 -> 살만한 마을 등)이 자동으로 결정되는 비즈니스 로직 구현.
 
 ### Data Sync & Architecture Optimization

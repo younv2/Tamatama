@@ -22,6 +22,8 @@ public class DuplicateAddressablePathWindow : EditorWindow
 
     private void OnGUI()
     {
+        if (GUI.skin == null) return;
+
         if (duplicatedPaths == null || duplicatedPaths.Count == 0)
         {
             EditorGUILayout.HelpBox("중복된 경로가 없습니다.", MessageType.Info);

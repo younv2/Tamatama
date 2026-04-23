@@ -100,6 +100,8 @@ public class RadarChart : MaskableGraphic
     }
     public void UpdateElements(float[] _newElements, string[] _elementNames)
     {
+        if (!Application.isPlaying) return;
+
         Elements = _newElements;
         m_ElementNames = _elementNames;
 

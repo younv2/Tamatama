@@ -174,8 +174,8 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 6582227586906423705}
-  - {fileID: 5851833664533391795}
   - {fileID: 2249021772491952405}
+  - {fileID: 5851833664533391795}
   - {fileID: 6211205185285679240}
   - {fileID: 8115418037545870293}
   m_Father: {fileID: 0}
@@ -236,10 +236,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TamaSlot
   m_Background: {fileID: 6935146961221728042}
-  m_TamaIcon: {fileID: 2151048410421998415}
-  m_TamaEdge: {fileID: 3287804952977221920}
+  m_ItemIcon: {fileID: 2151048410421998415}
+  m_ItemEdge: {fileID: 0}
   m_NameText: {fileID: 4215787703343419584}
+  m_LevelText: {fileID: 0}
   m_GradeText: {fileID: 0}
+  m_ViewType: 1
 --- !u!1 &6225657878674598490
 GameObject:
   m_ObjectHideFlags: 0
@@ -515,7 +517,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 0, b: 0, a: 1}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -597,7 +599,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 10915, guid: 0000000000000000f000000000000000, type: 0}
+  m_Sprite: {fileID: 0}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1

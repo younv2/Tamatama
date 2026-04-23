@@ -24,16 +24,23 @@ public class ProfileUI : MonoBehaviour
         if (m_PopulationText != null) m_PopulationText.text = $"👤 {ProfileSystem.CurrentPopulation}/{ProfileSystem.MaxPopulation}";
         if (m_MoodText != null) m_MoodText.text = $"{ProfileSystem.VillageMoodEmoji} {ProfileSystem.AverageStress:F0}%";
 
-        // [추가] 대표 타마 초상화 갱신 요청
-        var repTama = ProfileSystem.RepresentativeTama;
-        if (repTama != null && TamaManager.Instance != null)
+        // [추가] 대표 타마 초상화 갱신 요청 (런타임에서만)
+        if (Application.isPlaying)
         {
-            TamaManager.Instance.UpdatePortraitAsync(repTama).Forget();
-            
-            if (m_PortraitImage != null)
+            var repTama = ProfileSystem.RepresentativeTama;
+            if (repTama != null && TamaManager.Instance != null)
             {
-                m_PortraitImage.texture = TamaManager.Instance.PortraitRT;
+                UpdateProfilePortrait(repTama).Forget();
             }
+        }
+    }
+
+    private async UniTask UpdateProfilePortrait(TamaData _data)
+    {
+        var sprite = await TamaManager.Instance.GetPortraitSpriteAsync(_data, PortraitViewType.Face);
+        if (m_PortraitImage != null && sprite != null)
+        {
+            m_PortraitImage.texture = sprite.texture;
         }
     }
 }

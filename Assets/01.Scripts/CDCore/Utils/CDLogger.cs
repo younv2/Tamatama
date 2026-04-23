@@ -36,8 +36,11 @@ namespace CD.Core
         private static LoggerConfigSO m_Config;
         private static Dictionary<CDLogType, string> m_LogColorDict = new Dictionary<CDLogType, string>();
         private static Dictionary<CDLogType, bool> m_LogEnabledDict = new Dictionary<CDLogType, bool>();
-        static CDLogger()
+
+        private static void CheckConfig()
         {
+            if (m_Config != null) return;
+
             m_Config = UnityEngine.Resources.Load<LoggerConfigSO>("LoggerConfig");
 
             if (m_Config != null)
@@ -49,6 +52,7 @@ namespace CD.Core
                 }
             }
         }
+
         public static bool Assert(bool _condition, string _message, CDLogType _type = CDLogType.System)
         {
             if (!_condition)
@@ -136,10 +140,12 @@ namespace CD.Core
 
         private static bool GetIsEnabled(CDLogType _logType)
         {
+            CheckConfig();
             return m_LogEnabledDict.TryGetValue(_logType, out bool isEnabled) ? isEnabled : true;
         }
         public static string GetColorCode(CDLogType _logType)
         {
+            CheckConfig();
             return m_LogColorDict.TryGetValue(_logType, out string colorCode) ? "#" + colorCode : "#FFFFFF";
         }
     }

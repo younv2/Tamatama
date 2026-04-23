@@ -31,6 +31,8 @@ namespace CD.Core
 
         private void OnGUI()
         {
+            if (GUI.skin == null) return;
+
             GUILayout.Label("구글 API 설정", EditorStyles.boldLabel);
             EditorGUILayout.Space(5);
 

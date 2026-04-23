@@ -3,6 +3,7 @@ using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Cysharp.Threading.Tasks;
 
 public class TamaSlot : BaseSlot
 {
@@ -13,6 +14,9 @@ public class TamaSlot : BaseSlot
     [SerializeField] private TextUI m_NameText;
     [SerializeField] private TextUI m_LevelText;
     [SerializeField] private TextUI m_GradeText;
+
+    [Header("[Settings]")]
+    [SerializeField] private PortraitViewType m_ViewType = PortraitViewType.Full;
 
     private TamaData m_CharacterData;
 
@@ -37,8 +41,22 @@ public class TamaSlot : BaseSlot
         if (m_LevelText != null) m_LevelText.text = $"Lv.{m_CharacterData.Level}";
         if (m_GradeText != null) m_GradeText.text = m_CharacterData.OverallGrade.ToString();
         
-        // 종족별/등급별 테두리 색상 설정 가능
-        // if (m_ItemEdge != null) m_ItemEdge.color = ...;
+        // [추가] 타마 개별 초상화 생성 및 적용 (런타임에서만)
+        if (Application.isPlaying)
+        {
+            UpdatePortraitAsync().Forget();
+        }
+    }
+
+    private async UniTask UpdatePortraitAsync()
+    {
+        if (m_CharacterData == null || m_ItemIcon == null) return;
+        
+        var sprite = await TamaManager.Instance.GetPortraitSpriteAsync(m_CharacterData, m_ViewType);
+        if (sprite != null)
+        {
+            m_ItemIcon.sprite = sprite;
+        }
     }
 
     private void SetClickEvent()

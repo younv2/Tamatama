@@ -13,6 +13,7 @@ public class TestLogInspector : Editor
     private string[] evet_tabs2 = { "Evnet_1", "Event_2" };
     public override void OnInspectorGUI()
     {
+        if (GUI.skin == null) return;
 
         selectedTab = GUILayout.Toolbar(selectedTab, tabs);
 
