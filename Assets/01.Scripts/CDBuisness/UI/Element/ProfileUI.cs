@@ -17,20 +17,17 @@ public class ProfileUI : MonoBehaviour
         var pData = DataManager.Instance?.PlayerData;
         if (pData == null) return;
 
-        // 1. 프로필 정보 (통합 표시)
-        if (m_NameWithTitleText != null) 
-            m_NameWithTitleText.text = $"[{pData.Title}] {pData.Nickname}";
+        // ... (기존 정보 업데이트)
+        if (m_NameWithTitleText != null) m_NameWithTitleText.text = $"[{pData.Title}] {pData.Nickname}";
+        if (m_GradeWithRepText != null) m_GradeWithRepText.text = $"{ProfileSystem.VillageGradeName} / {pData.Reputation:F0}";
+        if (m_PopulationText != null) m_PopulationText.text = $"👤 {ProfileSystem.CurrentPopulation}/{ProfileSystem.MaxPopulation}";
+        if (m_MoodText != null) m_MoodText.text = $"{ProfileSystem.VillageMoodEmoji} {ProfileSystem.AverageStress:F0}%";
 
-        // 2. 마을 등급 및 평판 수치
-        if (m_GradeWithRepText != null)
-            m_GradeWithRepText.text = $"{ProfileSystem.VillageGradeName} / {pData.Reputation:F0}";
-
-        // 3. 마을 통계
-        if (m_PopulationText != null) 
-            m_PopulationText.text = $"👤 {ProfileSystem.CurrentPopulation}/{ProfileSystem.MaxPopulation}";
-        
-        // 4. 마을 분위기 및 스트레스 수치
-        if (m_MoodText != null)
-            m_MoodText.text = $"{ProfileSystem.VillageMoodEmoji} {ProfileSystem.AverageStress:F0}%";
+        // [추가] 대표 타마 초상화 갱신 요청
+        var repTama = ProfileSystem.RepresentativeTama;
+        if (repTama != null && PortraitManager.Instance != null)
+        {
+            PortraitManager.Instance.UpdatePortrait(repTama).Forget();
+        }
     }
 }
