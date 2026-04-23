@@ -68,6 +68,11 @@ Search and read only within these folders:
 - **Automated Interaction Payment**: 시설 이용 시 비용을 체크하고, 부족 시 자동으로 대출을 신청하여 끊김 없는 상호작용 수행.
 - **Optimized Floating Text (World Space)**: `TextWorld` (TMP)를 활용한 고성능 월드 공간 플로팅 텍스트 시스템 구축. Canvas Rebuild를 방지하기 위해 Transform 이동 방식을 채택하고, 오브젝트 풀링을 통해 골드 증감(+/-) 시 시각적 피드백 제공.
 
+### Profile & Portrait System (New)
+- **Modular Profile UI**: `HUD`에서 프로필 로직을 분리하여 `ProfileUI` 클래스로 캡슐화. 닉네임, 칭호, 마을 등급, 평판, 인구수, 마을 분위기(이모지+수치)를 통합 표시.
+- **Real-time Portrait Studio**: 맵 밖 먼 곳(-1000, -1000)에 캐릭터 촬영용 `PortraitStudio` 구축. `PortraitManager`를 통해 대표 타마의 외형(DNA)을 실시간으로 렌더링하고 `RenderTexture`를 통해 UI에 송출하는 시스템 구현.
+- **Village Grading Logic**: 유저의 평판(Reputation) 점수에 따라 마을의 등급(폐허 -> 작은 캠프 -> 살만한 마을 등)이 자동으로 결정되는 비즈니스 로직 구현.
+
 ### Data Sync & Architecture Optimization
 - **Dynamic Interaction Fix**: 건물의 효과(`InteractionEffects`)와 비용(`UsageCost`)이 딕셔너리로 개편됨에 따라, `TamaObject`가 다중 효과를 한 번에 적용받을 수 있도록 상호작용 로직 업데이트.
 - **Hatch System Logic**: 종족 데이터의 `ReqParts`가 문자열 리스트로 변경됨에 따라 부화 시 외형 DNA를 결정하는 로직 수정.
