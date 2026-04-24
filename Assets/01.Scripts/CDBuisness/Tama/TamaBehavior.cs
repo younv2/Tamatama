@@ -131,10 +131,14 @@ public class TamaBehavior
     {
         m_IsActionRunning = true;
         
-        // 방황 중 가끔 무작위 대사 (10% 확률)
-        if (UnityEngine.Random.Range(0, 100) < 10)
+        // 방황 중 가끔 무작위 대사 (25% 확률로 상향)
+        if (UnityEngine.Random.Range(0, 100) < 25)
         {
-            string[] chatters = { "날씨 좋다~", "마을 구경 중!", "룰루랄라~", "어디로 갈까?", "오늘도 평화롭네." };
+            string[] chatters = { 
+                "날씨 좋다~", "마을 구경 중!", "룰루랄라~", 
+                "어디로 갈까?", "오늘도 평화롭네.", "졸려워...", 
+                "누가 맛있는 거 안 주나?", "산책은 즐거워!" 
+            };
             m_Owner.ShowBubbleText(chatters[UnityEngine.Random.Range(0, chatters.Length)]);
         }
 

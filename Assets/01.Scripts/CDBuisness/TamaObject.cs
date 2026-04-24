@@ -33,8 +33,15 @@ public class TamaObject : MonoBehaviour
         m_Data = _data;
         m_Costume = GetComponentInChildren<SPUM_Costume>();
         m_Prefabs = GetComponentInChildren<SPUM_Prefabs>();
-        m_Bubble = GetComponentInChildren<TamaBubble>();
         
+        // [수정] 비활성화된 오브젝트도 찾을 수 있도록 true 인자 추가
+        m_Bubble = GetComponentInChildren<TamaBubble>(true);
+        
+        if (m_Bubble == null)
+        {
+            CDLogger.LogWarning($"[TamaObject] '{m_Data.Name}' : 자식 오브젝트에서 TamaBubble을 찾을 수 없습니다! 프리팹 구성을 확인하세요.");
+        }
+
         // 골드 변경 이벤트 구독
         m_Data.OnGoldChanged -= OnGoldChanged;
         m_Data.OnGoldChanged += OnGoldChanged;
@@ -239,13 +246,16 @@ public class TamaObject : MonoBehaviour
         // 상호작용 종류에 따른 메시지 연출
         string interactionMsg = _building.Data.InteractionType switch
         {
-            BuildingInteractionType.Eat => "냠냠...",
-            BuildingInteractionType.Rest => "휴식...",
-            BuildingInteractionType.Play => "룰루~",
-            BuildingInteractionType.Market => "물건 정리 중...",
+            BuildingInteractionType.Eat => "냠냠... 맛있다!",
+            BuildingInteractionType.Rest => "하암~ 잘 자요.",
+            BuildingInteractionType.Play => "오예! 너무 신나!",
+            BuildingInteractionType.Market => "물건 좀 정리해볼까?",
             _ => "상호작용 중..."
         };
         CDLogger.Log($"[Action] '{m_Data.Name}' : {interactionMsg}", CDLogType.Gameplay);
+        
+        // [추가] 실제로 도착해서 행동할 때 말풍선 띄우기
+        ShowBubbleText(interactionMsg);
 
         // [신규] 시장 상호작용: 인벤토리의 모든 아이템 판매
         if (_building.Data.InteractionType == BuildingInteractionType.Market)
