@@ -13,6 +13,15 @@ public class TamaDetailPage : TabPage
     [SerializeField] private TextUI m_JobText;
     [SerializeField] private TextUI m_JobLevelText;
 
+    [Header("[Stats]")]
+    [SerializeField] private GaugeUI m_EnergyGauge;
+    [SerializeField] private GaugeUI m_StressGauge;
+
+    [Header("[Economy]")]
+    [SerializeField] private TextUI m_GoldText;
+    [SerializeField] private TextUI m_DebtText;
+    [SerializeField] private TextUI m_DevianceText;
+
     [Header("[Skills]")]
     [SerializeField] private SkillSlot m_SkillSlotPrefab;
     [SerializeField] private Transform m_SkillContainer;
@@ -26,6 +35,15 @@ public class TamaDetailPage : TabPage
         {
             m_SkillPool.Init(m_SkillSlotPrefab, m_SkillContainer);
             m_SkillSlotPrefab.gameObject.SetActive(false);
+        }
+    }
+
+    private void Update()
+    {
+        // 페이지가 활성화된 상태에서 실시간으로 스탯 바 갱신
+        if (gameObject.activeInHierarchy && m_Data != null)
+        {
+            UpdateLiveStats();
         }
     }
 
@@ -60,6 +78,8 @@ public class TamaDetailPage : TabPage
         if (m_JobLevelText != null)
             m_JobLevelText.text = $"Lv.{m_Data.JobLevel}";
 
+        UpdateLiveStats();
+
         m_SkillPool.ReleaseAll();
         if (m_Data.FixedSkills != null)
         {
@@ -68,6 +88,33 @@ public class TamaDetailPage : TabPage
                 var slot = m_SkillPool.Get();
                 slot.SetData(skillId);
             }
+        }
+    }
+
+    private void UpdateLiveStats()
+    {
+        if (m_Data == null) return;
+
+        if (m_EnergyGauge != null)
+            m_EnergyGauge.SetGauge(m_Data.GetStat(StatType.Energy).Ratio);
+        
+        if (m_StressGauge != null)
+            m_StressGauge.SetGauge(m_Data.GetStat(StatType.Stress).Ratio);
+
+        if (m_GoldText != null)
+            m_GoldText.text = m_Data.Gold.ToString("N0");
+
+        if (m_DebtText != null)
+        {
+            m_DebtText.text = m_Data.Debt.ToString("N0");
+            m_DebtText.gameObject.SetActive(m_Data.Debt > 0);
+        }
+
+        if (m_DevianceText != null)
+        {
+            float prob = m_Data.GetDevianceProbability();
+            string colorTag = prob > 70 ? "<color=red>" : (prob > 40 ? "<color=yellow>" : "<color=white>");
+            m_DevianceText.text = $"{colorTag}{prob:F1}%</color>";
         }
     }
 }

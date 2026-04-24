@@ -54,9 +54,22 @@ public static class EconomySystem
         // 1. 아이템 정보 및 가격 확인
         if (!DataManager.Instance.GameData.ItemSettingData.ItemDataDic.TryGetValue(_item.Id, out var meta)) return false;
 
-        // 매입가 결정: 기본 가격에서 수수료율만큼 제외 (예: 수수료 10%면 90% 가격으로 매입)
-        float buyRate = 1.0f - TransactionFeeRate;
-        long totalBuyPrice = (long)(meta.Price * _item.Count * buyRate);
+        // [횡령 로직] 규율성에 따른 수수료 탈취 여부 결정
+        float devianceProb = _seller.GetDevianceProbability();
+        bool isEmbezzling = UnityEngine.Random.Range(0f, 100f) < devianceProb;
+
+        // 매입가 결정
+        float feeRate = TransactionFeeRate;
+        long basePrice = (long)(meta.Price * _item.Count);
+        long fee = (long)(basePrice * feeRate);
+        long totalBuyPrice = basePrice - fee;
+
+        if (isEmbezzling)
+        {
+            // 수수료를 자기 주머니에 넣음 (마을 금고는 손해)
+            totalBuyPrice += fee; 
+            CDLogger.Log($"[횡령] {_seller.Name}이(가) 시장 판매 대금 중 수수료({fee} Gold)를 슬쩍했습니다! (확률: {devianceProb:F1}%)", CDLogType.Gameplay);
+        }
 
         // 2. 타마 아이템 보유 확인
         var sellerItem = _seller.Inventory.FirstOrDefault(x => x.Id == _item.Id && x.Grade == _item.Grade);

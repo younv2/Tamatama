@@ -111,6 +111,18 @@ public class TamaBehavior
     private async UniTaskVoid ExecuteBuildingInteraction(BuildingObject _building)
     {
         m_IsActionRunning = true;
+        
+        // 상호작용 시작 시 말풍선 표시
+        string msg = _building.Data.InteractionType switch
+        {
+            BuildingInteractionType.Eat => "배고파! 밥 먹자~",
+            BuildingInteractionType.Rest => "너무 졸려...",
+            BuildingInteractionType.Play => "놀러 가야지!",
+            BuildingInteractionType.Market => "물건 좀 팔아볼까?",
+            _ => "음..."
+        };
+        m_Owner.ShowBubbleText(msg);
+
         await m_Owner.InteractWithBuilding(_building, m_LoopCts.Token);
         m_IsActionRunning = false;
     }
@@ -118,6 +130,14 @@ public class TamaBehavior
     private async UniTaskVoid ExecuteWanderAction()
     {
         m_IsActionRunning = true;
+        
+        // 방황 중 가끔 무작위 대사 (10% 확률)
+        if (UnityEngine.Random.Range(0, 100) < 10)
+        {
+            string[] chatters = { "날씨 좋다~", "마을 구경 중!", "룰루랄라~", "어디로 갈까?", "오늘도 평화롭네." };
+            m_Owner.ShowBubbleText(chatters[UnityEngine.Random.Range(0, chatters.Length)]);
+        }
+
         await m_Owner.HandleWandering(m_LoopCts.Token);
         m_IsActionRunning = false;
     }

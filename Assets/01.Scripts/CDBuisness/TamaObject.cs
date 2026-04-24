@@ -15,6 +15,7 @@ public class TamaObject : MonoBehaviour
     private SPUM_Costume m_Costume;
     private SPUM_Prefabs m_Prefabs;
     private TamaBehavior m_Behavior;
+    private TamaBubble m_Bubble;
 
     private CancellationTokenSource m_ActionCts; // 개별 이동/대기 액션용
 
@@ -24,11 +25,15 @@ public class TamaObject : MonoBehaviour
 
     private float m_TamaScale = 1.3f;
 
+    private float m_StatUpdateTimer = 0f;
+    private const float STAT_UPDATE_INTERVAL = 1.0f;
+
     public void Init(TamaData _data)
     {
         m_Data = _data;
         m_Costume = GetComponentInChildren<SPUM_Costume>();
         m_Prefabs = GetComponentInChildren<SPUM_Prefabs>();
+        m_Bubble = GetComponentInChildren<TamaBubble>();
         
         // 골드 변경 이벤트 구독
         m_Data.OnGoldChanged -= OnGoldChanged;
@@ -48,6 +53,33 @@ public class TamaObject : MonoBehaviour
 
         m_Behavior = new TamaBehavior(this, m_Data);
 
+    }
+
+    public void ShowBubbleText(string _message)
+    {
+        if (m_Bubble != null) m_Bubble.ShowText(_message);
+    }
+
+    public async UniTask ShowBubbleIcon(string _iconPath)
+    {
+        if (m_Bubble == null) return;
+        
+        var sprite = await ResourcesSystem.Instance.LoadResourceAsync<Sprite>(_iconPath);
+        if (sprite != null) m_Bubble.ShowIcon(sprite);
+    }
+
+    private void Update()
+    {
+        // 1초마다 스탯 업데이트 수행
+        m_StatUpdateTimer += Time.deltaTime;
+        if (m_StatUpdateTimer >= STAT_UPDATE_INTERVAL)
+        {
+            m_StatUpdateTimer = 0f;
+            
+            // 업무 중 상태 정의: 상호작용 중이거나 던전에 있거나 (추후 직업 활동 추가 시 확장)
+            bool isWorking = (m_State == TamaState.Interacting || m_State == TamaState.InDungeon);
+            m_Data.UpdateStatsOverTime(STAT_UPDATE_INTERVAL, isWorking);
+        }
     }
 
     private void OnGoldChanged(long _amount)

@@ -346,6 +346,60 @@ public class TamaData
     }
 
     /// <summary>
+    /// 시간 경과에 따른 스탯 변화 처리
+    /// </summary>
+    /// <param name="_deltaTime">경과 시간(초)</param>
+    /// <param name="_isWorking">현재 업무/던전 수행 중인지 여부</param>
+    public void UpdateStatsOverTime(float _deltaTime, bool _isWorking)
+    {
+        var energyStat = GetStat(StatType.Energy);
+        var stressStat = GetStat(StatType.Stress);
+
+        // 1. 에너지 소모
+        float energyDecayRate = _isWorking ? 1.0f : 0.05f; // 업무 중이면 20배 빠르게 소모
+        energyStat.CurrentValue -= energyDecayRate * _deltaTime;
+
+        // 2. 스트레스 변화
+        if (_isWorking)
+        {
+            // 업무 스트레스 (효율성 스탯이 높으면 덜 받음)
+            float stressIncrease = (1.0f - (Tendency.Efficiency / 100f)) * 0.5f;
+            stressStat.CurrentValue += stressIncrease * _deltaTime;
+        }
+        else
+        {
+            // 방황/휴식 중 스트레스 자연 회복 (사회성 스탯이 높으면 더 잘 회복)
+            float stressRecovery = (Tendency.Sociability / 100f) * 0.2f;
+            stressStat.CurrentValue -= stressRecovery * _deltaTime;
+        }
+
+        // 3. 에너지 부족에 따른 패널티
+        if (energyStat.Ratio < 0.1f)
+        {
+            stressStat.CurrentValue += 1.0f * _deltaTime; // 배고프면 스트레스 급증
+        }
+
+        // 범위 보정
+        energyStat.CurrentValue = Mathf.Clamp(energyStat.CurrentValue, 0, energyStat.MaxValue);
+        stressStat.CurrentValue = Mathf.Clamp(stressStat.CurrentValue, 0, stressStat.MaxValue);
+    }
+
+    /// <summary>
+    /// 현재 상태(규율성, 스트레스)에 기반한 탈선(편법) 확률 계산
+    /// </summary>
+    public float GetDevianceProbability()
+    {
+        // 기본 탈선 확률 (규율성이 낮을수록 높음)
+        float baseProb = (100f - Tendency.Mindset); 
+        
+        // 스트레스 가중치 (스트레스가 50% 이상일 때부터 급격히 증가)
+        float stressFactor = Mathf.Max(0, GetStat(StatType.Stress).Ratio - 0.5f) * 2f;
+        
+        // 최종 확률 (0~100 사이)
+        return Mathf.Clamp(baseProb + (stressFactor * 30f), 0, 100f);
+    }
+
+    /// <summary>
     /// 인벤토리에 아이템 추가 시도
     /// </summary>
     public bool AddItem(BaseInventoryItemData _item)
