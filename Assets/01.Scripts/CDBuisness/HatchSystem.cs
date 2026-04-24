@@ -49,6 +49,14 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
         var slotData = DataManager.Instance.PlayerData.HatchData.Nests[_nestIdx].Eggs[_eggIdx];
         double duration = UnityEngine.Random.Range((float)_eggDetail.MinHatchTime, (float)_eggDetail.MaxHatchTime);
         
+        // [수정] 수집률(%) 기반 보너스 적용
+        var progress = DataManager.Instance.PlayerData.EggEncyclopedia.GetProgress(_eggDetail.Id);
+        var milestone = GetCurrentMilestone(progress.DiscoveryPercent);
+        if (milestone != null)
+        {
+            duration = duration * (1.0f - milestone.TimeReduceRate);
+        }
+
         slotData.RaceType = _eggDetail.RaceId;
         slotData.ItemId = _originalItemId;
         slotData.State = HatchState.Hatching;
@@ -56,8 +64,19 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
         slotData.EndTime = slotData.StartTime.AddSeconds(duration);
         slotData.TotalHatchTime = duration;
 
-        CDLogger.Log($"{_originalItemId} 부화 시작!", CDLogType.Gameplay);
+        CDLogger.Log($"{_originalItemId} 부화 시작! (수집률 {progress.DiscoveryPercent:F1}% 반영 후 기간: {duration:F1}s)", CDLogType.Gameplay);
         return true;
+    }
+
+    private EggCollectionMilestoneData GetCurrentMilestone(float _percent)
+    {
+        var milestones = DataManager.Instance.GameData.EggCollectionSettingData.Milestones;
+        if (milestones == null || milestones.Count == 0) return null;
+        
+        // 요구 퍼센트가 현재 퍼센트보다 작거나 같은 것 중 가장 큰 퍼센트 찾기
+        return milestones.Where(m => _percent >= m.MinPercent)
+                         .OrderByDescending(m => m.MinPercent)
+                         .FirstOrDefault();
     }
 
     private bool FindFirstEmptySlot(out int _nestIdx, out int _eggIdx)
@@ -141,42 +160,36 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
         var egg = nests[_nestIdx].Eggs[_eggIdx];
         if (egg.State != HatchState.EndHatch) return;
 
-        // 1. 아이템 데이터에서 TargetId(EggId)를 가져옴
         var itemData = DataManager.Instance.GameData.ItemSettingData.ItemDataDic[egg.ItemId];
-        if (itemData == null) 
-        {
-            CDLogger.LogError($"[HatchSystem] 아이템 데이터를 찾을 수 없습니다: {egg.ItemId}");
-            return;
-        }
-
-        // 2. TargetId를 이용해 실제 부화 데이터(EggDetail)를 조회
         var eggDetail = DataManager.Instance.GameData.EggSettingData.EggDataDic[itemData.TargetId];
         var raceData = DataManager.Instance.GameData.GetRaceData(egg.RaceType);
         var statGrades = DataManager.Instance.GameData.StatGradeSettingData.GradeDatas;
         
-        if (raceData == null || eggDetail == null) 
-        {
-            CDLogger.LogError($"[HatchSystem] 부화 필수 데이터를 찾을 수 없습니다. Race: {egg.RaceType}, EggDetail: {itemData.TargetId}");
-            return;
-        }
+        if (raceData == null || eggDetail == null) return;
 
         TamaData newChar = new TamaData();
         newChar.RaceType = egg.RaceType;
         newChar.Name = $"{egg.RaceType}_{UnityEngine.Random.Range(100, 999)}";
 
-        // 성향 초기화
+        // [복구] 성향 초기화
         var pData = DataManager.Instance.GameData.PersonalitySettingData.PersonalityDataDic;
         newChar.Tendency.Boldness = GetRandomPersonality(pData, "Boldness");
         newChar.Tendency.Efficiency = GetRandomPersonality(pData, "Efficiency");
         newChar.Tendency.Sociability = GetRandomPersonality(pData, "Sociability");
         newChar.Tendency.Mindset = GetRandomPersonality(pData, "Mindset");
 
-        // [수정] 모든 주스탯 초기화
+        // 보너스 계산
+        float gradeBonus = 1.0f;
+        var progress = DataManager.Instance.PlayerData.EggEncyclopedia.GetProgress(eggDetail.Id);
+        var milestone = GetCurrentMilestone(progress.DiscoveryPercent);
+        if (milestone != null) gradeBonus = milestone.GradeBonus;
+
+        // 스탯 생성
         StatType[] mainStats = { StatType.STR, StatType.AGI, StatType.INT, StatType.LUK, StatType.VIT, StatType.END };
         foreach (StatType type in mainStats)
         {
             float baseVal = raceData.GetBaseStat(type);
-            newChar.AllStats[type] = GenerateStatBase(type, baseVal, egg.TotalHatchTime, statGrades);
+            newChar.AllStats[type] = GenerateStatBase(type, baseVal, egg.TotalHatchTime, statGrades, gradeBonus);
         }
 
         newChar.OverallGrade = CalculateOverallGrade(newChar.AllStats);
@@ -185,11 +198,13 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
         newChar.Energy.Refresh(true);
 
         newChar.Aptitude = (AptitudeType)UnityEngine.Random.Range(0, 3);
-        GenerateVisualDNA(newChar, raceData, eggDetail); // Egg 정보를 함께 넘김
+        GenerateVisualDNA(newChar, raceData, eggDetail); 
+
+        // [추가] 수집률 업데이트 (방금 태어난 타마의 파츠 등록)
+        UpdateCollectionProgress(eggDetail, newChar.VisualDNA.Values.ToList());
 
         if (!string.IsNullOrEmpty(raceData.FixedSkill1)) newChar.FixedSkills.Add(raceData.FixedSkill1);
         
-        // 랜덤 스킬 부여
         var allSkills = DataManager.Instance.GameData.SkillSettingData.SkillDatas;
         var randomSkillPool = allSkills.FindAll(x => x.IsRandomGetWhenHatch);
         if (randomSkillPool.Count > 0)
@@ -203,9 +218,27 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
 
         egg.State = HatchState.Empty;
         EventBus.Publish(new HatchCompleteEvent { NestIdx = _nestIdx, EggIdx = _eggIdx });
+        
+        SaveManager.Instance.SaveData("PlayerData", DataManager.Instance.PlayerData);
     }
 
-    private StatBase GenerateStatBase(StatType _type, float _baseVal, double _hatchTime, List<StatGradeSettingDataElement> _grades)
+    private void UpdateCollectionProgress(EggSettingDataElement _egg, List<string> _discoveredParts)
+    {
+        var progress = DataManager.Instance.PlayerData.EggEncyclopedia.GetProgress(_egg.Id);
+        
+        // 이 알에서 나올 수 있는 전체 파츠 수 계산
+        int totalPossible = 0;
+        var allParts = DataManager.Instance.GameData.VisualPartsSettingData.PartsByCategoryDic;
+        foreach (var categoryList in allParts.Values)
+        {
+            // 1. 종족 제한 체크 && 2. 비주얼 풀 체크
+            totalPossible += categoryList.Count(p => p.IsRaceAllowed(_egg.RaceId) && p.IsInPool(_egg.VisualPool));
+        }
+
+        progress.RegisterParts(_discoveredParts, totalPossible);
+    }
+
+    private StatBase GenerateStatBase(StatType _type, float _baseVal, double _hatchTime, List<StatGradeSettingDataElement> _grades, float _bonus = 1.0f)
     {
         StatGrade finalGrade = StatGrade.F;
         var sortedGrades = _grades.OrderBy(g => {
@@ -216,7 +249,7 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
         foreach (var gradeInfo in sortedGrades)
         {
             if (gradeInfo.Grade == "F") continue;
-            float prob = (float)(_hatchTime * gradeInfo.GradeFactor);
+            float prob = (float)(_hatchTime * gradeInfo.GradeFactor * _bonus);
             if (UnityEngine.Random.value < prob)
             {
                 finalGrade = Enum.Parse<StatGrade>(gradeInfo.Grade, true);
@@ -257,7 +290,7 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
                     _char.OverallGrade >= p.MinGrade && 
                     _char.OverallGrade <= p.MaxGrade && 
                     p.IsRaceAllowed(_race.Id) &&
-                    p.IsInPool(_egg.VisualPool) // 알의 풀과 일치하는지 확인
+                    p.IsInPool(_egg.VisualPool)
                 );
 
                 if (candidates.Count > 0)

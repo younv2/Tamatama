@@ -15,5 +15,6 @@ public class EggSettingDataElement
     public RaceType RaceId;       
     public double MinHatchTime; 
     public double MaxHatchTime; 
-    public string VisualPool;   // 추가
+    public string VisualPool;
+    public string CollectionGroupId; // 추가: 도감 성장 템플릿 ID
 }

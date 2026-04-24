@@ -31,6 +31,7 @@ public class PlayerData
     [JsonProperty("Buildings")] public List<BuildingSaveData> PlacedBuildings = new(); 
     [JsonProperty("Hatch")] public HatchData HatchData { get; private set; } = new();
     [JsonProperty("Inventory")] public InventoryData InventoryData { get; private set; } = new();
+    [JsonProperty("Encyclopedia")] public EggEncyclopediaData EggEncyclopedia { get; private set; } = new();
 
     [JsonProperty("IsNewUser")] public bool IsNewUser = true;
 

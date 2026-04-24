@@ -50,6 +50,7 @@ MonoBehaviour:
     - Building
     - Dungeon
     - Job
+    - EggCollection
     IsSplitFiles: 1
     GroupByColumn: 
     KeyColumn: 

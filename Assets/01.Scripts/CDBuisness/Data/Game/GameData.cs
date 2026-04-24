@@ -2,6 +2,7 @@ using CD.Core;
 using System;
 using System.Collections.Generic;
 using Cysharp.Threading.Tasks;
+using System.Linq;
 
 public class GameData
 {
@@ -11,6 +12,7 @@ public class GameData
     public GlobalConfigSettingData GlobalConfigSettingData = new();
     public ItemSettingData ItemSettingData = new();
     public EggSettingData EggSettingData = new();
+    public EggCollectionSettingData EggCollectionSettingData = new();
     public RaceSettingData RaceSettingData = new();
     public JobSettingData JobSettingData = new();
     public StatGradeSettingData StatGradeSettingData = new();
@@ -32,6 +34,7 @@ public class GameData
             LoadDataAsync($"{DataPath}/Race.json", RaceSettingData.RaceDatas, RaceSettingData.RaceDataDic, d => d.Id),
             LoadDataAsync($"{DataPath}/Job.json", JobSettingData.JobDatas, JobSettingData.JobDataDic, d => d.Id),
             LoadDataAsync($"{DataPath}/Egg.json", EggSettingData.EggDatas, EggSettingData.EggDataDic, d => d.Id),
+            LoadEggCollectionAsync($"{DataPath}/EggCollection.json"),
             LoadDataAsync($"{DataPath}/StatGrade.json", StatGradeSettingData.GradeDatas, StatGradeSettingData.GradeDataDic, d => d.Grade),
             LoadDataAsync($"{DataPath}/Personality.json", PersonalitySettingData.PersonalityDatas, PersonalitySettingData.PersonalityDataDic, d => d.Id),
             LoadDataAsync($"{DataPath}/Skill.json", SkillSettingData.SkillDatas, SkillSettingData.SkillDataDic, d => d.Id),
@@ -113,4 +116,18 @@ public class GameData
 
     public RaceSettingDataElement GetRaceData(RaceType _raceType) => 
         (_raceType == RaceType.None) ? null : RaceSettingData.RaceDataDic.GetValueOrDefault(_raceType);
+
+    /// <summary>
+    /// EggCollection 전용 로드 로직 (수집률 마일스톤 리스트 구성)
+    /// </summary>
+    private async UniTask LoadEggCollectionAsync(string path)
+    {
+        var list = await JsonParser.ParseJsonToObjectByPathAsync<List<EggCollectionMilestoneData>>(path);
+        if (list != null)
+        {
+            EggCollectionSettingData.Milestones.Clear();
+            // 수집률 순으로 정렬하여 저장
+            EggCollectionSettingData.Milestones.AddRange(list.OrderBy(m => m.MinPercent));
+        }
+    }
 }

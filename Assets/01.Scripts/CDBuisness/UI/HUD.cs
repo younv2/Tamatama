@@ -13,6 +13,7 @@ public class HUD : BaseUI
     [Header("[Buttons]")]
     [SerializeField] private CDButton m_DungeonBtn;
     [SerializeField] private CDButton m_DungeonPreviewBtn;
+    [SerializeField] private CDButton m_EncyclopediaBtn;
 
     public override void OnInit()
     {
@@ -23,6 +24,9 @@ public class HUD : BaseUI
         m_DungeonPreviewBtn.SetOnClickCallback((_) => {
             var popup = UIManager.Instance.ShowPopup<DungeonMiniMapPopup>(CanvasType.HUD_Overlay);
             popup.Init();
+        });
+        m_EncyclopediaBtn.SetOnClickCallback((_) => {
+            UIManager.Instance.ShowPopup<EncyclopediaPopup>(CanvasType.HUD_Overlay);
         });
 
         UpdateUI();
