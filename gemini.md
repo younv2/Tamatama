@@ -75,19 +75,27 @@ Search and read only within these folders:
 - **Lazy Logger Initialization**: `CDLogger`의 정적 생성자를 제거하고 지연 초기화(Lazy Init) 방식으로 변경하여 에디터 부팅 시점의 리소스 로드 충돌 방지.
 - **Runtime-Safe UI Initialization**: `TamaSlot`, `ProfileUI` 등 실제 사진 촬영이 필요한 UI 요소에 `Application.isPlaying` 체크를 강화하여 에디터 모드에서의 불필요한 시스템 호출 차단.
 
-### Profile & Portrait System (New)
-- **Modular Profile UI**: `HUD`에서 프로필 로직을 분리하여 `ProfileUI` 클래스로 캡슐화. 닉네임, 칭호, 마을 등급, 평판, 인구수, 마을 분위기(이모지+수치)를 통합 표시.
-- **Village Grading Logic**: 유저의 평판(Reputation) 점수에 따라 마을의 등급(폐허 -> 작은 캠프 -> 살만한 마을 등)이 자동으로 결정되는 비즈니스 로직 구현.
+### UI/UX Refactoring & Final Architecture (2026-04-27 Updates)
+- **TamaDetailPopup 30:70 Compressed Layout**: 
+    - **Upper (30% - Fixed Header)**: 좌측(Portrait), 우측(Name, Job, HP/Energy/Stress)의 콤팩트한 배치로 하단 공간 확보.
+    - **Lower (70% - Data Area)**: `TamaStatusPage`와 `TamaManagePage` 2탭 시스템 확정.
+- **Unified Status Page (Data Integration)**:
+    - **Personality Spectrums**: `GaugeUI`의 Fill Origin을 `Center`로 설정하여 중앙 정렬형 바이폴라 슬라이더(Bold vs Careful 등) 시각화.
+    - **Parallel Layout**: 성격 게이지와 6축 레이더 차트(주스탯)를 좌우로 병렬 배치하여 가독성 및 공간 효율 극대화.
+    - **Derived Stats & Equipment**: 공격력, 방어력 등 파생 스탯 그리드와 1x4 장비 슬롯 통합 완료.
+- **GaugeUI Implementation Guide**:
+    - **Survival Stats**: `SetGauge(ratio)`를 호출하여 실시간 상태 반영.
+    - **Personality**: 중앙(0.5)을 기점으로 양방향으로 뻗어 나가는 시각적 성향 표현 방식으로 활용.
 
-### Data Sync & Architecture Optimization
-- **Dynamic Interaction Fix**: 건물의 효과(`InteractionEffects`)와 비용(`UsageCost`)이 딕셔너리로 개편됨에 따라, `TamaObject`가 다중 효과를 한 번에 적용받을 수 있도록 상호작용 로직 업데이트.
-- **Hatch System Logic**: 종족 데이터의 `ReqParts`가 문자열 리스트로 변경됨에 따라 부화 시 외형 DNA를 결정하는 로직 수정.
+### System Stability & Mandates
+- **Hallucination Cleansing**: 존재하지 않는 `Hunger` 스탯을 제거하고 진짜 `StatType`(HP, Energy, Stress) 기반으로 모든 코드 교정.
+- **Class Standardization**: `TamaStatusPage`, `TamaManagePage` 등 타마 전용 접두사를 붙여 클래스 명확화 및 구형 파일 완전 삭제.
 
----
+## 6. AI Agent Mandates (CRITICAL)
+1.  **임의 판단 금지**: 사용자가 지시한 내용 외에 임의로 기능을 추가하거나 할루시네이션에 기반한 데이터(예: 존재하지 않는 스탯)를 절대 생성하지 않는다.
+2.  **철저한 근거 기반**: 작업 전 반드시 관련 코드(`StatType` 등)와 기획 문서(`Docs/Design/*.md`)를 교차 검증한다.
+3.  **불확실성 해결**: 이해가 되지 않거나 데이터/코드 간의 불일치가 발견되는 등 '확실하지 않은 상황'에서는 독단적으로 실행하지 않고, 반드시 사용자에게 되물어 확인을 거친다.
+4.  **특수 명령 ("정리해줘!")**: 사용자가 "정리해줘!"라고 요청하면, 현재까지의 작업 진행 상황을 `gemini.md`의 `Work Progress` 섹션과 관련 기획 문서에 즉시 동기화한다.
+5.  **Core Modification**: `CDCore` 또는 `CDMiddle` 수정 시 반드시 사전에 설명하고 허가를 받는다.
+6.  **Coding Style**: 필드는 `m_`, 파라미터는 `_` 접두어를 사용하며 `CDLogger`를 활용한다.
 
-## 6. AI Agent Mandates
-1. **특수 명령 ("정리해줘!")**: 사용자가 "정리해줘!"라고 요청하면, 현재까지의 작업 진행 상황을 `gemini.md`의 `Work Progress` 섹션과 관련 기획 문서(`Docs/Design/*.md`)에 즉시 동기화하고 정리해야 함.
-2. **Core Modification**: Explain and ask permission before modifying `CDCore` or `CDMiddle`.
-3. **Coding Style**: Follow `m_` prefix for private fields and `_` for parameters. Use `CDLogger`.
-4. **Version Consistency**: Do not jump versions in file headers without permission.
-5. **Validation**: Always verify changes by running/checking relevant systems.
