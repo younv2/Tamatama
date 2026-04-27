@@ -24,5 +24,8 @@ MonoBehaviour:
           iconNameOrGuid: Light Icon
           isIconRecursive: 0
           isColorRecursive: 0
-  bookmarks: []
+  bookmarks:
+  - _go: {fileID: 0}
+    globalId:
+      globalObjectIdString: GlobalObjectId_V1-2-8c9cfa26abfee488c85f1582747f6a02-165792897-0
   bookmarkedScenePaths: []
