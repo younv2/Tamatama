@@ -13,19 +13,24 @@ public class TamaManagePage : TabPage
 
     private TamaData m_Data;
 
-    public override void OnInit(int _prevPageIndex, int _myPageIndex)
+    public override void OnInit()
     {
         m_JobChangeButton?.onClick.AddListener(OnJobChangeClicked);
         m_ExpelButton?.onClick.AddListener(OnExpelClicked);
     }
 
+    public override void OnInit(int _prevPageIndex, int _myPageIndex)
+    {
+        Init();
+    }
+
     public void SetData(TamaData _data)
     {
         m_Data = _data;
-        RefreshUI();
+        UpdateUI();
     }
 
-    public void RefreshUI()
+    public override void UpdateUI()
     {
         if (m_Data == null) return;
     }

@@ -8,6 +8,7 @@ using System.Collections.Generic;
 public class TamaStatusPage : TabPage
 {
     [Header("[Left: Personality - 4 Axes]")]
+    [Tooltip("Order: 0:Boldness, 1:Efficiency, 2:Sociability, 3:Mindset")]
     [SerializeField] private GaugeUI[] m_PersonalityGauges; // Bipolar 슬라이더 (B|C, E|T, S|I, O|P)
     [SerializeField] private TextUI m_PersonalityName;
 
@@ -35,7 +36,7 @@ public class TamaStatusPage : TabPage
     private TamaData m_Data;
     private SimpleObjectPool<SkillSlot> m_SkillPool = new();
 
-    public override void OnInit(int _prevPageIndex, int _myPageIndex)
+    public override void OnInit()
     {
         if (m_SkillSlotPrefab != null && m_SkillContainer != null)
         {
@@ -44,13 +45,19 @@ public class TamaStatusPage : TabPage
         }
     }
 
+    public override void OnInit(int _prevPageIndex, int _myPageIndex)
+    {
+        // TabPageController에서 호출하는 기존 호환성 유지
+        Init();
+    }
+
     public void SetData(TamaData _data)
     {
         m_Data = _data;
-        RefreshUI();
+        UpdateUI();
     }
 
-    public void RefreshUI()
+    public override void UpdateUI()
     {
         if (m_Data == null) return;
 
@@ -86,17 +93,6 @@ public class TamaStatusPage : TabPage
             m_DebtText.gameObject.SetActive(m_Data.Debt > 0);
         }
         if (m_DevianceText != null) m_DevianceText.text = $"{m_Data.GetDevianceProbability():F1}%";
-
-        // 6. 스킬 리스트
-        m_SkillPool.ReleaseAll();
-        if (m_Data.FixedSkills != null)
-        {
-            foreach (var skillId in m_Data.FixedSkills)
-            {
-                var slot = m_SkillPool.Get();
-                slot.SetData(skillId);
-            }
-        }
     }
 
     private void UpdateRadarChart()

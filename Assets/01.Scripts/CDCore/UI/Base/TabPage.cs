@@ -15,13 +15,18 @@ namespace CD.Core
             PageObject = _tabPage;
         }
     }
-    public class TabPage : MonoBehaviour
+    public class TabPage : BaseUI
     {
         protected TabPageController m_PageController;
         public void SetParentController(TabPageController _controller)
         {
             m_PageController = _controller;
         }
+
+        // BaseUI implements
+        public override void OnInit() { }
+        public override void UpdateUI() { }
+
         public virtual void OnInit(int _prevPageIndex, int _myPageIndex)
         {
         }
@@ -31,8 +36,8 @@ namespace CD.Core
         }
         public virtual void SetActive(bool _flag)
         {
-            this.gameObject.SetActive(_flag);
+            if (_flag) Show();
+            else Hide();
         }
-
     }
 }

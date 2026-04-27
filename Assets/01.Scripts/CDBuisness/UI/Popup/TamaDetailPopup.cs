@@ -33,10 +33,16 @@ public class TamaDetailPopup : BasePopup
     {
         m_Data = _data;
 
-        // 1. 고정 헤더 데이터 세팅
+        // 1. 고정 헤더 데이터 세팅 (이미 활성화된 상태)
         if (m_TamaSlot != null) m_TamaSlot.SetData(m_Data);
         
-        // 2. 탭 페이지 데이터 주입
+        // 2. 먼저 페이지를 강제로 활성화 (오브젝트가 Active 상태여야 내부 UI 컴포넌트가 정상 작동함)
+        if (m_TabController != null)
+        {
+            m_TabController.SetPage(0);
+        }
+
+        // 3. 활성화된 후 데이터 주입 (Active 상태이므로 TextUI 등에 즉시 반영됨)
         if (m_TabController != null)
         {
             foreach (var info in m_TabController.TabPageInfos)
@@ -66,11 +72,10 @@ public class TamaDetailPopup : BasePopup
         if (m_EnergyGauge != null) m_EnergyGauge.SetGauge(m_Data.GetStat(StatType.Energy).Ratio);
         if (m_StressGauge != null) m_StressGauge.SetGauge(m_Data.GetStat(StatType.Stress).Ratio);
         
-        // 현재 페이지 리프레시
+        // 현재 페이지 리프레시 (BaseUI의 UpdateUI를 공통 호출)
         if (m_TabController != null && m_TabController.CurrentPage != null)
         {
-            if (m_TabController.CurrentPage is TamaStatusPage statusPage) statusPage.RefreshUI();
-            else if (m_TabController.CurrentPage is TamaManagePage managePage) managePage.RefreshUI();
+            m_TabController.CurrentPage.UpdateUI();
         }
     }
 

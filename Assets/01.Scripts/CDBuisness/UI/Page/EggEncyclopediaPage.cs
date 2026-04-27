@@ -10,7 +10,7 @@ public class EggEncyclopediaPage : TabPage
 
     private SimpleObjectPool<EggEncyclopediaSlot> m_SlotPool = new();
 
-    public override void OnInit(int _prevPageIndex, int _myPageIndex)
+    public override void OnInit()
     {
         if (m_SlotPrefab != null && m_SlotContainer != null)
         {
@@ -19,12 +19,12 @@ public class EggEncyclopediaPage : TabPage
         }
     }
 
-    public void OnShow()
+    public override void OnInit(int _prevPageIndex, int _myPageIndex)
     {
-        RefreshUI();
+        Init();
     }
 
-    public void RefreshUI()
+    public override void UpdateUI()
     {
         if (DataManager.Instance == null || !DataManager.Instance.IsInit) return;
 
