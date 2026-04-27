@@ -76,13 +76,19 @@ Search and read only within these folders:
 - **Runtime-Safe UI Initialization**: `TamaSlot`, `ProfileUI` 등 실제 사진 촬영이 필요한 UI 요소에 `Application.isPlaying` 체크를 강화하여 에디터 모드에서의 불필요한 시스템 호출 차단.
 
 ### UI/UX Refactoring & Final Architecture (2026-04-27 Updates)
+- **Bipolar Personality Spectrum**: 
+    - **GaugeUI Extension**: 중앙(0.5)을 기점으로 양옆으로 차오르는 `Bipolar` 모드 구현. `FillLeft`, `FillRight` 개별 제어 및 `Pointer` 연동 지원.
+    - **Automatic Width Calculation**: 포인터 이동 범위를 런타임에 `RectTransform.rect.width` 기반으로 자동 계산하여 해상도 대응 및 1:1 이동 비율 보장.
+    - **Visual Alignment**: `Horizontal Layout Group`과 `LayoutElement`를 활용한 50:50 분할 구조 최적화.
+- **UI Lifecycle Standardization**:
+    - **BaseUI Integration**: `TabPage`가 `BaseUI`를 상속하도록 구조 개편. 모든 탭 페이지(`TamaStatusPage`, `TamaManagePage`, `EggEncyclopediaPage`)에 `OnInit`, `UpdateUI` 생명주기 적용.
+    - **Instant Data Sync**: `TamaDetailPopup`에서 페이지를 먼저 활성화(`SetPage`)한 뒤 데이터를 주입하는 순서로 교정하여, 비활성 상태에서의 텍스트 갱신 누락 문제 해결.
 - **TamaDetailPopup 30:70 Compressed Layout**: 
     - **Upper (30% - Fixed Header)**: 좌측(Portrait), 우측(Name, Job, HP/Energy/Stress)의 콤팩트한 배치로 하단 공간 확보.
     - **Lower (70% - Data Area)**: `TamaStatusPage`와 `TamaManagePage` 2탭 시스템 확정.
 - **Unified Status Page (Data Integration)**:
-    - **Personality Spectrums**: `GaugeUI`의 Fill Origin을 `Center`로 설정하여 중앙 정렬형 바이폴라 슬라이더(Bold vs Careful 등) 시각화.
+    - **Personality Spectrums**: 성격 4축을 바이폴라 게이지로 시각화하여 '성능'이 아닌 '성향'임을 강조.
     - **Parallel Layout**: 성격 게이지와 6축 레이더 차트(주스탯)를 좌우로 병렬 배치하여 가독성 및 공간 효율 극대화.
-    - **Derived Stats & Equipment**: 공격력, 방어력 등 파생 스탯 그리드와 1x4 장비 슬롯 통합 완료.
 - **GaugeUI Implementation Guide**:
     - **Survival Stats**: `SetGauge(ratio)`를 호출하여 실시간 상태 반영.
     - **Personality**: 중앙(0.5)을 기점으로 양방향으로 뻗어 나가는 시각적 성향 표현 방식으로 활용.

@@ -69,7 +69,7 @@ public class TamaSlot : BaseSlot
         if (m_CharacterData == null) return;
 
         CDLogger.Log($"타마 상세 정보 팝업 열기: {m_CharacterData.Name}", CDLogType.UI);
-        var popup = UIManager.Instance.ShowPopup<TamaDetailPopup>(CanvasType.HUD_Overlay);
+        var popup = UIManager.Instance.ShowPopup<TamaDetailPopup>(CanvasType.GNB_Overlay);
         if (popup != null) popup.SetData(m_CharacterData);
     }
 

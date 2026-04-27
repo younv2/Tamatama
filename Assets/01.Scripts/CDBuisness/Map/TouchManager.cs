@@ -295,7 +295,7 @@ public class TouchManager : MonoSingleton<TouchManager>
         if (tama != null)
         {
             CDLogger.Log($"타마 클릭됨: {tama.Data.Name}", CDLogType.UI);
-            var popup = UIManager.Instance.ShowPopup<TamaDetailPopup>(CanvasType.HUD_Overlay);
+            var popup = UIManager.Instance.ShowPopup<TamaDetailPopup>(CanvasType.GNB_Overlay);
             if (popup != null) popup.SetData(tama.Data);
             return;
         }

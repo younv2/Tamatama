@@ -1,5 +1,6 @@
 using CD.Core;
 using UnityEngine;
+using UnityEngine.SocialPlatforms;
 using UnityEngine.UI;
 
 /// <summary>
@@ -65,7 +66,7 @@ public class TamaDetailPopup : BasePopup
         if (m_NameText != null) m_NameText.text = m_Data.Name;
         
         string jobName = LocalizingManager.Instance.GetText("JobName", m_Data.JobId);
-        if (m_JobLevelText != null) m_JobLevelText.text = $"Lv.{m_Data.Level} {jobName}";
+        if (m_JobLevelText != null) m_JobLevelText.text = $"Lv.{m_Data.Level} / {jobName} / {LocalizingManager.Instance.GetText("RaceName", m_Data.RaceType.ToString())}";
 
         // 생존 게이지 실시간 갱신
         if (m_HpGauge != null) m_HpGauge.SetGauge(m_Data.GetStat(StatType.HP).Ratio);
