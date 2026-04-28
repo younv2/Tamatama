@@ -57,15 +57,18 @@ public class GridManager : Singleton<GridManager>, IInitializable
 
         foreach (var saveInfo in playerData.PlacedBuildings)
         {
-            if (DataManager.Instance.GameData.BuildingSettingData.BuildingDataDic.TryGetValue(saveInfo.BuildingId, out var data))
+            if (DataManager.Instance.GameData.BuildingSettingData.BuildingDataDic.TryGetValue(saveInfo.BuildingId, out var settingData))
             {
-                GameObject go = new GameObject($"Building_{data.Id}");
+                GameObject go = new GameObject($"Building_{settingData.Id}");
                 var building = go.AddComponent<BuildingObject>();
-                building.Init(data);
                 
-                // 스프라이트 로드 (PlacementManager와 중복되는 로직이지만 일단 직접 구현)
+                // 개별 인스턴스 데이터 생성 및 초기화
+                var buildingData = new BuildingData(saveInfo, settingData);
+                building.Init(buildingData);
+                
+                // 스프라이트 로드
                 var sr = go.GetComponent<SpriteRenderer>();
-                var sprite = await ResourcesSystem.Instance.LoadResourceAsync<Sprite>(data.SpritePath);
+                var sprite = await ResourcesSystem.Instance.LoadResourceAsync<Sprite>(settingData.SpritePath);
                 if (sprite != null && sr != null) sr.sprite = sprite;
 
                 PlaceEntity(building, saveInfo.Origin, false); // 로드 시에는 저장하지 않음
@@ -78,6 +81,8 @@ public class GridManager : Singleton<GridManager>, IInitializable
         var playerData = DataManager.Instance?.PlayerData;
         if (playerData == null) return;
 
+        // 실제 배치된 엔티티들로부터 세이브 데이터 리스트 재구축 (참조 유지 필요 시 확장 필요)
+        // 현재는 단순 ID, 좌표, 레벨만 저장하므로 새로 생성해서 덮어씌움
         playerData.PlacedBuildings.Clear();
         foreach (var entity in m_PlacedEntities)
         {
@@ -87,7 +92,7 @@ public class GridManager : Singleton<GridManager>, IInitializable
                 {
                     BuildingId = building.EntityId,
                     Origin = building.Origin,
-                    Level = building.Data?.Level ?? 1
+                    Level = building.BuildingData?.Level ?? 1
                 });
             }
         }
@@ -133,11 +138,20 @@ public class GridManager : Singleton<GridManager>, IInitializable
     {
         if (!CanPlace(_origin, _entity.Size)) return false;
         _entity.OnPlaced(_origin);
+        
+        // 1. 점유 영역 설정
         for (int x = _origin.x; x < _origin.x + _entity.Size.x; x++)
         {
             for (int y = _origin.y; y < _origin.y + _entity.Size.y; y++)
-                m_OccupiedCells[new Vector2Int(x, y)] = _entity;
+            {
+                Vector2Int cell = new Vector2Int(x, y);
+                m_OccupiedCells[cell] = _entity;
+            }
         }
+
+        // 2. [추가] 해당 영역에 있는 타마들 밀어내기
+        NudgeTamasInArea(_origin, _entity.Size);
+
         _entity.transform.position = CellToWorld(_origin);
         m_PlacedEntities.Add(_entity);
 
@@ -145,55 +159,67 @@ public class GridManager : Singleton<GridManager>, IInitializable
         return true;
     }
 
-    public Vector2Int WorldToCell(Vector3 _worldPos) => (Vector2Int)m_MainGrid.WorldToCell(_worldPos);
-    public Vector3 CellToWorld(Vector2Int _cellPos) => m_MainGrid.GetCellCenterWorld((Vector3Int)_cellPos);
-
-    public GridEntity GetEntityAt(Vector2Int _cellPos)
+    private void NudgeTamasInArea(Vector2Int _origin, Vector2Int _size)
     {
-        m_OccupiedCells.TryGetValue(_cellPos, out var entity);
-        return entity;
-    }
+        if (TamaManager.Instance == null) return;
 
-    public BuildingObject GetNearestBuilding(Vector3 _currentPos, BuildingInteractionType _type, float _maxDist = 20.0f)
-    {
-        BuildingObject closest = null;
-        float minContext = _maxDist;
+        Rect area = new Rect(_origin.x - 0.5f, _origin.y - 0.5f, _size.x + 1f, _size.y + 1f);
+        var allTamas = Object.FindObjectsByType<TamaObject>(FindObjectsSortMode.None);
 
-        foreach (var entity in m_PlacedEntities)
+        foreach (var tama in allTamas)
         {
-            if (entity is BuildingObject building && building.Data?.InteractionType == _type)
+            Vector2Int tamaCell = WorldToCell(tama.transform.position);
+            if (tamaCell.x >= _origin.x && tamaCell.x < _origin.x + _size.x &&
+                tamaCell.y >= _origin.y && tamaCell.y < _origin.y + _size.y)
             {
-                float dist = Vector3.Distance(_currentPos, building.transform.position);
-                if (dist < minContext)
-                {
-                    minContext = dist;
-                    closest = building;
-                }
+                // 영역 내에 있으면 가장 가까운 안전한 곳으로 즉시 이동
+                Vector2Int safeCell = GetNearestWalkableCell(tamaCell, 10);
+                tama.transform.position = CellToWorld(safeCell);
+                CDLogger.Log($"[Grid] Nudged '{tama.Data.Name}' to {safeCell} (Building Placed)", CDLogType.Gameplay);
             }
         }
-        return closest;
     }
 
     /// <summary>
     /// 대상 위치 주변에서 가장 가까운 이동 가능한 셀을 찾습니다.
     /// </summary>
-    public Vector2Int GetNearestWalkableCell(Vector2Int _target, int _radius = 2)
+    public Vector2Int GetNearestWalkableCell(Vector2Int _target, int _radius = 5)
     {
+        // 1. 현재 위치가 괜찮으면 바로 반환
         if (IsWalkable(_target)) return _target;
 
+        // 2. 나선형/확장형 탐색
         for (int r = 1; r <= _radius; r++)
         {
             for (int x = -r; x <= r; x++)
             {
                 for (int y = -r; y <= r; y++)
                 {
+                    // 테두리만 검사
                     if (Mathf.Abs(x) != r && Mathf.Abs(y) != r) continue;
                     
                     Vector2Int candidate = _target + new Vector2Int(x, y);
-                    if (IsWalkable(candidate)) return candidate;
+                    if (IsWalkable(candidate)) 
+                    {
+                        // [강화] 고립 방지: 선택한 칸 주변에 최소 1칸 이상의 여유가 더 있는지 확인
+                        if (HasWalkableNeighbor(candidate))
+                            return candidate;
+                    }
                 }
             }
         }
-        return _target; // 못 찾으면 자기 자신 반환 (실패 예고)
+        
+        // 3. 정 안되면 0,0 근처 등 마을 광장 위치(임시) 반환
+        return Vector2Int.zero; 
+    }
+
+    private bool HasWalkableNeighbor(Vector2Int _cell)
+    {
+        Vector2Int[] neighbors = { Vector2Int.up, Vector2Int.down, Vector2Int.left, Vector2Int.right };
+        foreach (var n in neighbors)
+        {
+            if (IsWalkable(_cell + n)) return true;
+        }
+        return false;
     }
 }

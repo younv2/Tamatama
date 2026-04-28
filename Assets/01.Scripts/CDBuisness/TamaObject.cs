@@ -28,6 +28,11 @@ public class TamaObject : MonoBehaviour
     private float m_StatUpdateTimer = 0f;
     private const float STAT_UPDATE_INTERVAL = 1.0f;
 
+    // [고립 방지]
+    private Vector3 m_LastPosition;
+    private float m_StuckCheckTimer = 0f;
+    private const float STUCK_TIME_LIMIT = 3.0f; // 3초간 이동 없으면 고립으로 간주
+
     public void Init(TamaData _data)
     {
         m_Data = _data;
@@ -77,7 +82,7 @@ public class TamaObject : MonoBehaviour
 
     private void Update()
     {
-        // 1초마다 스탯 업데이트 수행
+        // 1. 1초마다 스탯 업데이트 및 고립 상태 체크 수행
         m_StatUpdateTimer += Time.deltaTime;
         if (m_StatUpdateTimer >= STAT_UPDATE_INTERVAL)
         {
@@ -86,7 +91,62 @@ public class TamaObject : MonoBehaviour
             // 업무 중 상태 정의: 상호작용 중이거나 던전에 있거나 (추후 직업 활동 추가 시 확장)
             bool isWorking = (m_State == TamaState.Interacting || m_State == TamaState.InDungeon);
             m_Data.UpdateStatsOverTime(STAT_UPDATE_INTERVAL, isWorking);
+
+            // [추가] 고립 체크
+            CheckStuck();
         }
+    }
+
+    private void CheckStuck()
+    {
+        if (m_State == TamaState.InDungeon || m_State == TamaState.PickedUp) return;
+
+        // 상황 1: 현재 밟고 있는 곳이 건물이 들어서서 못 지나가는 곳이 된 경우
+        Vector2Int currentCell = GridManager.Instance.WorldToCell(transform.position);
+        if (!GridManager.Instance.IsWalkable(currentCell))
+        {
+            RecoverFromStuck();
+            return;
+        }
+
+        // 상황 2: 이동 중인데 일정 시간 동안 위치 변화가 없는 경우
+        if (m_State == TamaState.MovingToGate || m_State == TamaState.Wandering)
+        {
+            float distMoved = Vector3.Distance(transform.position, m_LastPosition);
+            if (distMoved < 0.1f)
+            {
+                m_StuckCheckTimer += STAT_UPDATE_INTERVAL;
+                if (m_StuckCheckTimer >= STUCK_TIME_LIMIT)
+                {
+                    RecoverFromStuck();
+                }
+            }
+            else
+            {
+                m_StuckCheckTimer = 0f;
+            }
+            m_LastPosition = transform.position;
+        }
+        else
+        {
+            m_StuckCheckTimer = 0f;
+        }
+    }
+
+    private void RecoverFromStuck()
+    {
+        Vector2Int currentCell = GridManager.Instance.WorldToCell(transform.position);
+        Vector2Int safeCell = GridManager.Instance.GetNearestWalkableCell(currentCell, 10);
+        
+        CDLogger.LogWarning($"[Stuck] '{m_Data.Name}' 고립 감지! {currentCell} -> {safeCell}로 긴급 탈출", CDLogType.Gameplay);
+        
+        transform.position = GridManager.Instance.CellToWorld(safeCell);
+        m_StuckCheckTimer = 0f;
+        
+        // 현재 진행 중인 모든 액션 취소 후 AI 루프 재개
+        StopCurrentAction();
+        SetState(TamaState.Wandering);
+        m_Behavior?.RestartLoop();
     }
 
     private void OnGoldChanged(long _amount)
@@ -127,7 +187,7 @@ public class TamaObject : MonoBehaviour
         // 3. 해당 위치에 상호작용 가능한 건물이 있는지 확인
         var entity = GridManager.Instance.GetEntityAt(dropCell);
 
-        if (entity is BuildingObject building && building.Data.InteractionType != BuildingInteractionType.None)
+        if (entity is BuildingObject building && building.BuildingData.SettingData.InteractionType != BuildingInteractionType.None)
         {
             CDLogger.Log($"[TamaObject] Dropped on building: {building.EntityId}. Snapping to {safeCell} and starting interaction.", CDLogType.Gameplay);
             // OnDropped에서 호출할 때는 별도의 취소 토큰 없이 실행 (내부에서 m_ActionCts로 관리)
@@ -224,7 +284,7 @@ public class TamaObject : MonoBehaviour
         Vector2Int targetCell = GridManager.Instance.GetNearestWalkableCell(buildingCell, 5);
         Vector3 targetPos = GridManager.Instance.CellToWorld(targetCell);
 
-        CDLogger.Log($"[Interact] '{m_Data.Name}' : {_building.Data.Id}으로 이동 시작. (Target: {targetCell})", CDLogType.Gameplay);
+        CDLogger.Log($"[Interact] '{m_Data.Name}' : {_building.BuildingData.SettingData.Id}으로 이동 시작. (Target: {targetCell})", CDLogType.Gameplay);
 
         // 2. 건물 앞으로 이동 (이미 위에서 Stop했으므로 _stopCurrent는 false)
         await MoveToAsync(targetPos, activeToken, false);
@@ -244,7 +304,7 @@ public class TamaObject : MonoBehaviour
         UpdateFacing(_building.transform.position.x - transform.position.x);
         
         // 상호작용 종류에 따른 메시지 연출
-        string interactionMsg = _building.Data.InteractionType switch
+        string interactionMsg = _building.BuildingData.SettingData.InteractionType switch
         {
             BuildingInteractionType.Eat => "냠냠... 맛있다!",
             BuildingInteractionType.Rest => "하암~ 잘 자요.",
@@ -258,7 +318,7 @@ public class TamaObject : MonoBehaviour
         ShowBubbleText(interactionMsg);
 
         // [신규] 시장 상호작용: 인벤토리의 모든 아이템 판매
-        if (_building.Data.InteractionType == BuildingInteractionType.Market)
+        if (_building.BuildingData.SettingData.InteractionType == BuildingInteractionType.Market)
         {
             if (m_Data.Inventory.Count > 0)
             {
@@ -278,7 +338,7 @@ public class TamaObject : MonoBehaviour
         }
 
         // 4. 비용 지불 (돈이 없으면 자동 대출 신청)
-        if (_building.Data.UsageCost.TryGetValue("Gold", out float goldCost))
+        if (_building.BuildingData.SettingData.UsageCost.TryGetValue("Gold", out float goldCost))
         {
             long cost = (long)goldCost;
             if (!m_Data.PayGold(cost))
@@ -304,7 +364,7 @@ public class TamaObject : MonoBehaviour
         if (activeToken.IsCancellationRequested) return;
 
         // 5. 효과 적용
-        foreach (var effect in _building.Data.InteractionEffects)
+        foreach (var effect in _building.BuildingData.SettingData.InteractionEffects)
         {
             if (Enum.TryParse(effect.Key, out StatType statType))
             {

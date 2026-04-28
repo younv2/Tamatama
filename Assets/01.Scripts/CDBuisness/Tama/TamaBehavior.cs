@@ -97,15 +97,35 @@ public class TamaBehavior
     {
         if (m_IsActionRunning) return BTStatus.Running;
 
-        // 가장 가까운 건물 찾기
-        var building = GridManager.Instance.GetNearestBuilding(m_Owner.transform.position, _type);
-        if (building != null)
+        // 1. 해당 타입의 모든 건물 찾기
+        var buildings = Object.FindObjectsByType<BuildingObject>(FindObjectsSortMode.None);
+        BuildingObject targetBuilding = null;
+        float minDist = float.MaxValue;
+
+        foreach (var b in buildings)
         {
-            ExecuteBuildingInteraction(building).Forget();
+            if (b.BuildingData.SettingData.InteractionType != _type) continue;
+
+            // [추가] 입구가 막혀있는지 사전 체크 (끼임 방지)
+            Vector2Int bCell = GridManager.Instance.WorldToCell(b.transform.position);
+            Vector2Int entrance = GridManager.Instance.GetNearestWalkableCell(bCell, 3);
+            if (entrance == bCell) continue; // 주변에 밟을 수 있는 땅이 아예 없음
+
+            float dist = Vector3.Distance(m_Owner.transform.position, b.transform.position);
+            if (dist < minDist)
+            {
+                minDist = dist;
+                targetBuilding = b;
+            }
+        }
+
+        if (targetBuilding != null)
+        {
+            ExecuteBuildingInteraction(targetBuilding).Forget();
             return BTStatus.Running;
         }
 
-        return BTStatus.Failure; // 건물이 없으면 실패 -> 다음 Selector 자식(방황)으로 넘어감
+        return BTStatus.Failure;
     }
 
     private async UniTaskVoid ExecuteBuildingInteraction(BuildingObject _building)
@@ -113,7 +133,7 @@ public class TamaBehavior
         m_IsActionRunning = true;
         
         // 상호작용 시작 시 말풍선 표시
-        string msg = _building.Data.InteractionType switch
+        string msg = _building.BuildingData.SettingData.InteractionType switch
         {
             BuildingInteractionType.Eat => "배고파! 밥 먹자~",
             BuildingInteractionType.Rest => "너무 졸려...",

@@ -13,6 +13,16 @@ public class ProfileUI : MonoBehaviour
     [Header("[Portrait]")]
     [SerializeField] private RawImage m_PortraitImage; // 초상화가 표시될 UI
 
+    private void Awake()
+    {
+        ProfileSystem.OnPopulationChanged += UpdateUI;
+    }
+
+    private void OnDestroy()
+    {
+        ProfileSystem.OnPopulationChanged -= UpdateUI;
+    }
+
     public void UpdateUI()
     {
         var pData = DataManager.Instance?.PlayerData;

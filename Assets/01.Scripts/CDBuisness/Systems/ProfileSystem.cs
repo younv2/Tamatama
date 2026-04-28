@@ -7,6 +7,9 @@ using CD.Core;
 /// </summary>
 public static class ProfileSystem
 {
+    // [이벤트] 인구수 변동 시 호출
+    public static System.Action OnPopulationChanged;
+
     // [마을 인구 정보]
     public static int CurrentPopulation => DataManager.Instance.PlayerData.Characters.Count;
     public static int MaxPopulation => CalculateMaxPopulation();
@@ -42,8 +45,10 @@ public static class ProfileSystem
 
     private static int CalculateMaxPopulation()
     {
-        // 건물의 레벨이나 개수에 따라 수용 인원 결정 (일단 기본 10명 + 건물당 추가)
-        int baseCap = 10;
+        // GlobalConfig에서 기본 수용 인원 가져오기
+        int baseCap = DataManager.Instance.GameData.GlobalConfigSettingData.MaxTamaCount;
+        if (baseCap <= 0) baseCap = 10; // 방어 코드
+
         // TODO: 주거용 건물(InteractionType.Rest 등)의 개수나 레벨에 따라 합산 로직 추가
         return baseCap;
     }

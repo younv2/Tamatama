@@ -214,6 +214,28 @@ namespace CD.Core
             tama.Init(_data);
             
             m_TamaList.Add(tama);
+
+            // [추가] 인구수 변동 알림
+            ProfileSystem.OnPopulationChanged?.Invoke();
+        }
+
+        /// <summary>
+        /// 특정 타마를 월드에서 제거하고 데이터에서도 삭제합니다.
+        /// </summary>
+        public void DespawnTama(string _tamaId)
+        {
+            var tamaObj = m_TamaList.FirstOrDefault(x => x.Data.TamaId == _tamaId);
+            if (tamaObj != null)
+            {
+                m_TamaList.Remove(tamaObj);
+                Object.Destroy(tamaObj.gameObject);
+            }
+
+            // 데이터에서도 삭제
+            DataManager.Instance.PlayerData.Characters.RemoveAll(x => x.TamaId == _tamaId);
+            
+            // [추가] 인구수 변동 알림
+            ProfileSystem.OnPopulationChanged?.Invoke();
         }
 
         private Vector3 GetRandomWalkablePos()

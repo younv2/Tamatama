@@ -6,8 +6,8 @@ using UnityEngine;
 public class BuildingObject : GridEntity
 {
     private SpriteRenderer m_Renderer;
-    private BuildingSettingDataElement m_Data;
-    public BuildingSettingDataElement Data => m_Data;
+    private BuildingData m_BuildingData;
+    public BuildingData BuildingData => m_BuildingData;
 
     private void Awake()
     {
@@ -15,14 +15,13 @@ public class BuildingObject : GridEntity
         if (m_Renderer == null) m_Renderer = gameObject.AddComponent<SpriteRenderer>();
     }
 
-    public void Init(BuildingSettingDataElement _data)
+    public void Init(BuildingData _data)
     {
-        m_Data = _data;
+        m_BuildingData = _data;
         EntityId = _data.Id;
-        Size = _data.GetSize();
-        IsWalkable = _data.IsWalkable;
+        Size = _data.SettingData.GetSize();
+        IsWalkable = _data.SettingData.IsWalkable;
     }
-
     /// <summary>
     /// 배치 모드일 때의 시각적 피드백 (반투명, 색상 변경 등)
     /// </summary>

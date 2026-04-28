@@ -37,6 +37,16 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
     public bool StartHatch(string _originalItemId, EggSettingDataElement _eggDetail, int _nestIdx = -1, int _eggIdx = -1)
     {
         if (_eggDetail == null) return false;
+
+        // [추가] 인구 제한 체크 (PlayerData와 GlobalConfig 직접 참조)
+        var pData = DataManager.Instance.PlayerData;
+        var config = DataManager.Instance.GameData.GlobalConfigSettingData;
+        if (pData.Characters.Count >= config.MaxTamaCount)
+        {
+            UIManager.Instance.ShowToastMessage("마을 인구수가 가득 찼습니다! (인구 제한)");
+            return false;
+        }
+
         if (_nestIdx == -1 || _eggIdx == -1)
         {
             if (!FindFirstEmptySlot(out _nestIdx, out _eggIdx))
@@ -160,6 +170,15 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
         var egg = nests[_nestIdx].Eggs[_eggIdx];
         if (egg.State != HatchState.EndHatch) return;
 
+        // [추가] 인구 제한 체크 (PlayerData와 GlobalConfig 직접 참조)
+        var playerData = DataManager.Instance.PlayerData;
+        var config = DataManager.Instance.GameData.GlobalConfigSettingData;
+        if (playerData.Characters.Count >= config.MaxTamaCount)
+        {
+            UIManager.Instance.ShowToastMessage("마을 인구수가 가득 찼습니다! (인구 제한)");
+            return;
+        }
+
         var itemData = DataManager.Instance.GameData.ItemSettingData.ItemDataDic[egg.ItemId];
         var eggDetail = DataManager.Instance.GameData.EggSettingData.EggDataDic[itemData.TargetId];
         var raceData = DataManager.Instance.GameData.GetRaceData(egg.RaceType);
@@ -172,11 +191,11 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
         newChar.Name = $"{egg.RaceType}_{UnityEngine.Random.Range(100, 999)}";
 
         // [복구] 성향 초기화
-        var pData = DataManager.Instance.GameData.PersonalitySettingData.PersonalityDataDic;
-        newChar.Tendency.Boldness = GetRandomPersonality(pData, "Boldness");
-        newChar.Tendency.Efficiency = GetRandomPersonality(pData, "Efficiency");
-        newChar.Tendency.Sociability = GetRandomPersonality(pData, "Sociability");
-        newChar.Tendency.Mindset = GetRandomPersonality(pData, "Mindset");
+        var personalityData = DataManager.Instance.GameData.PersonalitySettingData.PersonalityDataDic;
+        newChar.Tendency.Boldness = GetRandomPersonality(personalityData, "Boldness");
+        newChar.Tendency.Efficiency = GetRandomPersonality(personalityData, "Efficiency");
+        newChar.Tendency.Sociability = GetRandomPersonality(personalityData, "Sociability");
+        newChar.Tendency.Mindset = GetRandomPersonality(personalityData, "Mindset");
 
         // 보너스 계산
         float gradeBonus = 1.0f;
