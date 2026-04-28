@@ -42,10 +42,11 @@ public class GridManager : Singleton<GridManager>, IInitializable
         if (m_ObstacleTilemap == null) CDLogger.LogWarning("[GridManager] Obstacle 타일맵이 없습니다.");
         else CDLogger.Log($"[GridManager] Obstacle 타일맵 연결됨: {m_ObstacleTilemap.name}", CDLogType.System);
 
+        // [핵심 수정] 초기화를 먼저 true로 설정하여 TamaManager의 대기를 해제합니다.
+        m_IsInit = true;
+
         // [추가] 저장된 건물 데이터 로드
         await LoadBuildings();
-
-        m_IsInit = true;
     }
 
     public async UniTask LoadBuildings()
@@ -158,6 +159,36 @@ public class GridManager : Singleton<GridManager>, IInitializable
         if (_shouldSave) SaveBuildings();
         return true;
     }
+
+    public Vector2Int WorldToCell(Vector3 _worldPos) => (Vector2Int)m_MainGrid.WorldToCell(_worldPos);
+    public Vector3 CellToWorld(Vector2Int _cellPos) => m_MainGrid.GetCellCenterWorld((Vector3Int)_cellPos);
+
+    public GridEntity GetEntityAt(Vector2Int _cellPos)
+    {
+        m_OccupiedCells.TryGetValue(_cellPos, out var entity);
+        return entity;
+    }
+
+    public BuildingObject GetNearestBuilding(Vector3 _currentPos, BuildingInteractionType _type, float _maxDist = 20.0f)
+    {
+        BuildingObject closest = null;
+        float minContext = _maxDist;
+
+        foreach (var entity in m_PlacedEntities)
+        {
+            if (entity is BuildingObject building && building.BuildingData?.SettingData?.InteractionType == _type)
+            {
+                float dist = Vector3.Distance(_currentPos, building.transform.position);
+                if (dist < minContext)
+                {
+                    minContext = dist;
+                    closest = building;
+                }
+            }
+        }
+        return closest;
+    }
+
 
     private void NudgeTamasInArea(Vector2Int _origin, Vector2Int _size)
     {
