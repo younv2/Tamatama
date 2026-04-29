@@ -20,11 +20,14 @@ namespace CD.Core
         [SerializeField] private GameObject m_OnObject;
         [SerializeField] private GameObject m_OffObject;
 
+        [SerializeField] private bool m_AutoToggle = true;
+
         private bool m_IsOn = false;
 
         public Action<bool> OnStateChange;
 
         public bool IsOn => m_IsOn;
+        public bool AutoToggle { get => m_AutoToggle; set => m_AutoToggle = value; }
 
         public CDToggleButtonGroup ParentGroup { get; set; }
 
@@ -39,9 +42,8 @@ namespace CD.Core
             if (ParentGroup != null)
             {
                 ParentGroup.OnClickToggle(this);
-                
             }
-            else
+            else if (m_AutoToggle)
             {
                 SetIsOn(!m_IsOn);
             }

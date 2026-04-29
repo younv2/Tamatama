@@ -17,8 +17,8 @@ namespace CD.Core
     }
     public class TabPage : BaseUI
     {
-        protected TabPageController m_PageController;
-        public void SetParentController(TabPageController _controller)
+        protected BasePageController m_PageController;
+        public void SetParentController(BasePageController _controller)
         {
             m_PageController = _controller;
         }
