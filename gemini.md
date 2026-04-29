@@ -93,9 +93,19 @@ Search and read only within these folders:
     - **Survival Stats**: `SetGauge(ratio)`를 호출하여 실시간 상태 반영.
     - **Personality**: 중앙(0.5)을 기점으로 양방향으로 뻗어 나가는 시각적 성향 표현 방식으로 활용.
 
-### System Stability & Mandates
-- **Hallucination Cleansing**: 존재하지 않는 `Hunger` 스탯을 제거하고 진짜 `StatType`(HP, Energy, Stress) 기반으로 모든 코드 교정.
-- **Class Standardization**: `TamaStatusPage`, `TamaManagePage` 등 타마 전용 접두사를 붙여 클래스 명확화 및 구형 파일 완전 삭제.
+### UI Architecture & Detail Popup Refactoring (2026-04-29 Updates)
+- **Decoupled Page Navigation**: 
+    - **BasePageController**: 버튼 의존성이 없는 순수 페이지 전환 관리 클래스 신설.
+    - **Direct Tab Management**: `TabPageController`가 `CDToggleButtonGroup` 없이 `TabPageInfo`를 통해 버튼과 페이지를 1:1로 직접 관리하도록 개편하여 에디터 설정 편의성 극대화.
+    - **Manual Toggle Support**: `CDToggleButton`에 `AutoToggle` 옵션을 추가하여 외부 컨트롤러에서 비주얼 상태를 완벽히 제어 가능하도록 개선.
+- **TamaDetailPopup 3-Tab System**:
+    - **Status (상태)**: 성격 4축, 6축 레이더 차트, 상세 전투/작업 스탯, **4개 고정 패시브 슬롯**(종족/랜덤/선택) 배치.
+    - **Inventory (가방)**: 장비 슬롯(머리/몸통/무기/장신구), 가방 그리드, **골드/대출금 정보**, **무게(Weight) 게이지** 통합.
+    - **Manage (관리)**: 전직 및 관리 기능 유지.
+- **Fixed Passive Display**:
+    - 패시브 스킬 리스트를 확장성 있는 풀링 방식으로 유지하되, UI상으로는 무조건 4개의 슬롯(Fixed, Random x2, Elective)을 노출하여 시각적 안정성 및 성장 기대감 부여.
+- **Data-Driven Inventory**: 
+    - `TamaData`의 인벤토리 리스트와 무게 제한(STR/직업 보너스 반영)을 실시간으로 UI 게이지에 연동.
 
 ## 6. AI Agent Mandates (CRITICAL)
 1.  **임의 판단 금지**: 사용자가 지시한 내용 외에 임의로 기능을 추가하거나 할루시네이션에 기반한 데이터(예: 존재하지 않는 스탯)를 절대 생성하지 않는다.

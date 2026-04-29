@@ -78,18 +78,29 @@ public class TamaStatusPage : TabPage
     {
         m_SkillPool.ReleaseAll();
 
-        // 모든 패시브 스킬 ID 수집 (종족 -> 랜덤 -> 선택 순)
-        List<string> allSkillIds = new List<string>();
-        if (m_Data.FixedSkills != null) allSkillIds.AddRange(m_Data.FixedSkills);
-        if (m_Data.RandomSkills != null) allSkillIds.AddRange(m_Data.RandomSkills);
-        if (m_Data.ElectiveSkills != null) allSkillIds.AddRange(m_Data.ElectiveSkills);
+        // 4개 고정 리스트 생성 (기획: 종족 1, 랜덤 2, 선택 1)
+        List<string> displayIds = new List<string> { null, null, null, null };
 
-        foreach (var skillId in allSkillIds)
+        // 1. 종족 고유 (Fixed)
+        if (m_Data.FixedSkills != null && m_Data.FixedSkills.Count > 0)
+            displayIds[0] = m_Data.FixedSkills[0];
+
+        // 2. 랜덤 스킬 (Random x2)
+        if (m_Data.RandomSkills != null)
         {
-            if (string.IsNullOrEmpty(skillId)) continue;
-            
+            if (m_Data.RandomSkills.Count > 0) displayIds[1] = m_Data.RandomSkills[0];
+            if (m_Data.RandomSkills.Count > 1) displayIds[2] = m_Data.RandomSkills[1];
+        }
+
+        // 3. 추후 선택 (Elective)
+        if (m_Data.ElectiveSkills != null && m_Data.ElectiveSkills.Count > 0)
+            displayIds[3] = m_Data.ElectiveSkills[0];
+
+        // 무조건 4개의 슬롯 생성
+        foreach (var skillId in displayIds)
+        {
             var slot = m_SkillPool.Get();
-            slot.SetData(skillId);
+            slot.SetData(skillId); // null이 들어가면 SkillSlot에서 빈 칸으로 처리함
             slot.UpdateUI();
         }
     }
