@@ -1688,7 +1688,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uC2A4\uD15F"
+  m_text: "\uC131\uACA9"
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 28c974967ceb38e4aa4affcafc1d4028, type: 2}
   m_sharedMaterial: {fileID: -5876338173598151039, guid: 28c974967ceb38e4aa4affcafc1d4028, type: 2}
@@ -3803,13 +3803,13 @@ MonoBehaviour:
   - 0.6
   - 0.9
   - 0.4
-  ChartSize: 100
+  ChartSize: 120
   FillColor: {r: 0.2, g: 0.5, b: 0.9, a: 0.6}
-  GridColor: {r: 0.5, g: 0.5, b: 0.5, a: 0.5}
+  GridColor: {r: 0, g: 0, b: 0, a: 0.5}
   GridLevels: 7
   LineThickness: 2
   LabelPrefab: {fileID: 5553958274972780778}
-  LabelOffset: 30
+  LabelOffset: 20
 --- !u!1 &5164964337973360697
 GameObject:
   m_ObjectHideFlags: 0

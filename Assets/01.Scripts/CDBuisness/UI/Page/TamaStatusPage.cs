@@ -21,15 +21,10 @@ public class TamaStatusPage : TabPage
     [SerializeField] private TextUI m_SpeedText;
     [SerializeField] private TextUI m_CritText;
 
-    [Header("[Equipment - 1x4 Row]")]
-    [SerializeField] private ItemSlot[] m_EquipSlots; // Head, Body, Weapon, Acc 순서 가정
-
-    [Header("[Economy & Status]")]
-    [SerializeField] private TextUI m_GoldText;
-    [SerializeField] private TextUI m_DebtText;
+    [Header("[Status Info]")]
     [SerializeField] private TextUI m_DevianceText;
 
-    [Header("[Skills]")]
+    [Header("[Passive Skills - Expandable List]")]
     [SerializeField] private SkillSlot m_SkillSlotPrefab;
     [SerializeField] private Transform m_SkillContainer;
 
@@ -83,16 +78,31 @@ public class TamaStatusPage : TabPage
         if (m_SpeedText != null) m_SpeedText.text = $"{m_Data.GetStat(StatType.MoveSpeed).MaxValue:F1}";
         if (m_CritText != null) m_CritText.text = $"{m_Data.GetStat(StatType.Crit_Rate).MaxValue * 100:F0}%";
         
-        // 4. 장비 슬롯 업데이트 (TODO: 실제 장착 데이터 연동 필요 시 확장)
-        
-        // 5. 경제 정보
-        if (m_GoldText != null) m_GoldText.text = m_Data.Gold.ToString("N0");
-        if (m_DebtText != null)
-        {
-            m_DebtText.text = m_Data.Debt.ToString("N0");
-            m_DebtText.gameObject.SetActive(m_Data.Debt > 0);
-        }
+        // 4. 탈선 확률
         if (m_DevianceText != null) m_DevianceText.text = $"{m_Data.GetDevianceProbability():F1}%";
+
+        // 5. 패시브 스킬 갱신
+        UpdateSkills();
+    }
+
+    private void UpdateSkills()
+    {
+        m_SkillPool.ReleaseAll();
+
+        // 모든 패시브 스킬 ID 수집 (종족 -> 랜덤 -> 선택 순)
+        List<string> allSkillIds = new List<string>();
+        if (m_Data.FixedSkills != null) allSkillIds.AddRange(m_Data.FixedSkills);
+        if (m_Data.RandomSkills != null) allSkillIds.AddRange(m_Data.RandomSkills);
+        if (m_Data.ElectiveSkills != null) allSkillIds.AddRange(m_Data.ElectiveSkills);
+
+        foreach (var skillId in allSkillIds)
+        {
+            if (string.IsNullOrEmpty(skillId)) continue;
+            
+            var slot = m_SkillPool.Get();
+            slot.SetData(skillId);
+            slot.UpdateUI();
+        }
     }
 
     private void UpdateRadarChart()
@@ -108,7 +118,7 @@ public class TamaStatusPage : TabPage
         {
             var stat = m_Data.GetStat(mainTypes[i]);
             stats[i] = (int)(stat.Grade + 1) / (float)(maxGradeVal + 1);
-            labels[i] = $"{mainTypes[i].ToString()[0]}\n{stat.Grade}"; // 공간 절약을 위해 첫 글자만 표시 (S, A, I 등)
+            labels[i] = $"{mainTypes[i].ToString()}({stat.Grade})";
         }
 
         m_StatChart.UpdateElements(stats, labels);

@@ -51,6 +51,7 @@ public class TamaDetailPopup : BasePopup
                 if (info.PageObject == null) continue;
 
                 if (info.PageObject is TamaStatusPage statusPage) statusPage.SetData(m_Data);
+                else if (info.PageObject is TamaInventoryPage inventoryPage) inventoryPage.SetData(m_Data);
                 else if (info.PageObject is TamaManagePage managePage) managePage.SetData(m_Data);
             }
         }
