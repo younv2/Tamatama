@@ -21,9 +21,6 @@ public class TamaStatusPage : TabPage
     [SerializeField] private TextUI m_SpeedText;
     [SerializeField] private TextUI m_CritText;
 
-    [Header("[Status Info]")]
-    [SerializeField] private TextUI m_DevianceText;
-
     [Header("[Passive Skills - Expandable List]")]
     [SerializeField] private SkillSlot m_SkillSlotPrefab;
     [SerializeField] private Transform m_SkillContainer;
@@ -42,7 +39,6 @@ public class TamaStatusPage : TabPage
 
     public override void OnInit(int _prevPageIndex, int _myPageIndex)
     {
-        // TabPageController에서 호출하는 기존 호환성 유지
         Init();
     }
 
@@ -56,7 +52,6 @@ public class TamaStatusPage : TabPage
     {
         if (m_Data == null) return;
 
-        // 1. 성격 스펙트럼 업데이트 (중앙 정렬 게이지)
         var tendency = m_Data.Tendency;
         if (m_PersonalityGauges != null && m_PersonalityGauges.Length >= 4)
         {
@@ -69,19 +64,13 @@ public class TamaStatusPage : TabPage
         if (m_PersonalityName != null)
             m_PersonalityName.text = tendency.GetPersonalityType().GetLocalizedName();
 
-        // 2. 레이더 차트 업데이트
         UpdateRadarChart();
 
-        // 3. 상세 스탯 업데이트
         if (m_AtkText != null) m_AtkText.text = $"{m_Data.GetStat(StatType.ATK_Phys).MaxValue:F0}";
         if (m_DefText != null) m_DefText.text = $"{m_Data.GetStat(StatType.DEF_Phys).MaxValue:F0}";
         if (m_SpeedText != null) m_SpeedText.text = $"{m_Data.GetStat(StatType.MoveSpeed).MaxValue:F1}";
         if (m_CritText != null) m_CritText.text = $"{m_Data.GetStat(StatType.Crit_Rate).MaxValue * 100:F0}%";
-        
-        // 4. 탈선 확률
-        if (m_DevianceText != null) m_DevianceText.text = $"{m_Data.GetDevianceProbability():F1}%";
 
-        // 5. 패시브 스킬 갱신
         UpdateSkills();
     }
 

@@ -6,7 +6,6 @@ public class SkillSlot : BaseUI
 {
     [SerializeField] private Image m_Icon;
     [SerializeField] private TextUI m_NameText;
-    [SerializeField] private TextUI m_TypeText; // Passive/Active
 
     private string m_SkillId;
 
@@ -20,22 +19,19 @@ public class SkillSlot : BaseUI
         if (string.IsNullOrEmpty(m_SkillId))
         {
             if (m_NameText != null) m_NameText.text = "-";
-            if (m_TypeText != null) m_TypeText.text = "";
             return;
         }
 
         var skillDataDic = DataManager.Instance.GameData.SkillSettingData.SkillDataDic;
         if (skillDataDic.TryGetValue(m_SkillId, out var skillData))
         {
-            if (m_NameText != null) m_NameText.text = skillData.Id; // TODO: 로컬라이징 적용
-            if (m_TypeText != null) m_TypeText.text = skillData.Type.ToString();
+            if (m_NameText != null) m_NameText.text = skillData.Id;
             
             // TODO: 아이콘 로드 로직 (Addressables 등)
         }
         else
         {
             if (m_NameText != null) m_NameText.text = "Unknown Skill";
-            if (m_TypeText != null) m_TypeText.text = "";
         }
     }
 
