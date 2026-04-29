@@ -106,6 +106,14 @@ Search and read only within these folders:
     - 패시브 스킬 리스트를 확장성 있는 풀링 방식으로 유지하되, UI상으로는 무조건 4개의 슬롯(Fixed, Random x2, Elective)을 노출하여 시각적 안정성 및 성장 기대감 부여.
 - **Data-Driven Inventory**: 
     - `TamaData`의 인벤토리 리스트와 무게 제한(STR/직업 보너스 반영)을 실시간으로 UI 게이지에 연동.
+- **Centralized Enum Management (GameEnums)**:
+    - **Global Enum Consolidation**: 프로젝트 전반에 흩어져 있던 30여 개의 Enum을 `Assets/01.Scripts/CDMiddle/Data/GameEnums.cs` 단일 파일로 통합.
+    - **Namespace Cleanup**: 모든 공통 Enum을 글로벌 네임스페이스로 이동하여 접근성을 극대화하고 코드 복잡도 감소.
+    - **Equipment Spectrum**: 신규 `EquipmentType` (Head, BodyArmor, Weapon, Accessory)을 정의하여 체계적인 장비 시스템 기반 마련.
+- **Initial Equipment System Implementation**:
+    - **Equipment Metadata**: `ItemSettingData`에 `EquipType` 필드를 추가하여 아이템별 장착 부위 정의 가능하도록 확장.
+    - **Character Equipment State**: `TamaData`에 `EquippedItems` 딕셔너리를 추가하여 실시간 장착 상태 관리.
+    - **Inventory UI Integration**: `TamaInventoryPage` 상단의 4개 전용 슬롯에 `EquipmentType`을 매핑하여 장착된 아이템이 시각적으로 즉시 반영되도록 연동 완료.
 
 ## 6. AI Agent Mandates (CRITICAL)
 1.  **임의 판단 금지**: 사용자가 지시한 내용 외에 임의로 기능을 추가하거나 할루시네이션에 기반한 데이터(예: 존재하지 않는 스탯)를 절대 생성하지 않는다.
