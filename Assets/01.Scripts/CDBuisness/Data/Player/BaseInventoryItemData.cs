@@ -3,22 +3,6 @@ using System.Collections.Generic;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-public enum ItemType
-{
-    None,
-    Goods,
-    Egg,
-    Build
-}
-
-public enum ItemGrade 
-{ 
-    Normal, 
-    Rare, 
-    Epic, 
-    Legend 
-}
-
 /// <summary>
 /// 아이템 데이터의 기본 클래스. 
 /// </summary>

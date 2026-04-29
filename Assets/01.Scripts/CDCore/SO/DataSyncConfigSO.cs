@@ -13,7 +13,6 @@ using UnityEngine;
 
 namespace CD.Core
 {
-    public enum ExportFormat { JSON, CSV }
     [Serializable]
     public class SheetInfo
     {

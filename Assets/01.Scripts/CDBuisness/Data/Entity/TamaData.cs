@@ -8,84 +8,6 @@ using System.Linq;
 using System.ComponentModel;
 
 [Serializable]
-public enum AptitudeType
-{
-    Gathering,
-    Combat,
-    Crafting
-}
-
-[Serializable]
-public enum SkillType
-{
-    None = 0,
-    Passive,
-    Active
-}
-
-/// <summary>
-/// 확장된 스탯 타입 (주스탯 + 상세스탯 + 소모스탯)
-/// </summary>
-[Serializable]
-public enum StatType
-{
-    None = 0,
-    // 주스탯 (Base)
-    STR, AGI, INT, LUK, VIT, END,
-    // 상세/파생 스탯 (Derived)
-    ATK_Phys, ATK_Mag,
-    DEF_Phys, DEF_Mag,
-    Crit_Rate, Crit_Dmg,
-    MoveSpeed, ActionSpeed,
-    WeightCapacity, SearchRange,
-
-    // 소모성 상태 스탯 (Consumable)
-    HP, Energy, Stress
-}
-
-[Serializable]
-public enum StatGrade
-{
-    F = 0, E, D, C, B, A, S, SS, SSS, MaxGrade
-}
-
-[Serializable]
-public enum RaceType
-{
-    None = 0, Human, Devil, Golem, ALL = 99
-}
-
-[Serializable]
-public enum VisualPartType
-{
-    None = 0,
-    Body,       // 피부 (기본 몸체)
-    Eyes,       // 눈
-    Hair,       // 머리카락
-    FaceHair,   // 수염
-    Helmet,     // 투구/모자
-    Cloth,      // 의상 (몸통 + 팔 세트)
-    Armor,      // 갑옷 (몸통 + 팔 세트)
-    Pants,      // 바지 (다리 좌/우 세트)
-    Back,       // 망토/날개
-    Weapon      // 무기
-}
-
-public enum PersonalityType
-{
-    BSLO, BSLP, BSIO, BSIP, BTLO, BTLP, BTIO, BTIP,
-    CSLO, CSLP, CSIO, CSIP, CTLO, CTLP, CTIO, CTIP
-}
-
-public static class PersonalityExtensions
-{
-    public static string GetLocalizedName(this PersonalityType type)
-    {
-        return LocalizingManager.Instance.GetText("PersonalityType", type.ToString());
-    }
-}
-
-[Serializable]
 public class TendencyData
 {
     public float Boldness = 50f;
@@ -207,6 +129,7 @@ public class TamaData
 
     // --- [인벤토리 데이터] ---
     public List<BaseInventoryItemData> Inventory = new List<BaseInventoryItemData>();
+    public Dictionary<EquipmentType, BaseInventoryItemData> EquippedItems = new Dictionary<EquipmentType, BaseInventoryItemData>();
 
     // 편의용 스탯 접근 프로퍼티
     [JsonIgnore] public float STR => GetStatValue(StatType.STR);

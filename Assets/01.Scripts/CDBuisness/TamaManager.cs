@@ -7,12 +7,6 @@ using System.Threading;
 
 namespace CD.Core
 {
-    public enum PortraitViewType
-    {
-        Face,   // 얼굴 크롭
-        Full,   // 전신
-    }
-
     public class TamaManager : Singleton<TamaManager>, IInitializable
     {
         private List<TamaObject> m_TamaList = new();

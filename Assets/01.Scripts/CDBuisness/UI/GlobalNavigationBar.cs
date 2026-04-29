@@ -3,15 +3,6 @@ using CD.Core;
 using System;
 using System.Collections.Generic;
 
-public enum GNBType { 
-    None = -1,
-    Building,
-    Tama,
-    HatchStation,
-    Shop,
-    Inventory
-}
-
 public class GlobalNavigationBar : BaseUI
 {
     private CDToggleButtonGroup m_ToggleButtonGroup;

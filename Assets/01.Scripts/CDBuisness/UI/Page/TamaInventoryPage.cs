@@ -61,11 +61,38 @@ public class TamaInventoryPage : TabPage
         if (m_WeightGauge != null) m_WeightGauge.SetGauge(currentWeight / maxWeight);
         if (m_WeightText != null) m_WeightText.text = $"{currentWeight:F1} / {maxWeight:F0} kg";
 
-        // 3. 장비 슬롯 갱신 (추후 장비 데이터 연동 시 확장)
-        // for (int i = 0; i < m_EquipSlots.Length; i++) { ... }
+        // 3. 장비 슬롯 갱신
+        RefreshEquipSlots();
 
         // 4. 인벤토리 그리드 갱신
         RefreshInventoryGrid();
+    }
+
+    private void RefreshEquipSlots()
+    {
+        if (m_EquipSlots == null || m_EquipSlots.Length < 4) return;
+
+        // Enum 순서에 맞춰 슬롯 셋팅 (Head:1, BodyArmor:2, Weapon:3, Accessory:4)
+        SetEquipSlot(EquipmentType.Head, m_EquipSlots[0]);
+        SetEquipSlot(EquipmentType.BodyArmor, m_EquipSlots[1]);
+        SetEquipSlot(EquipmentType.Weapon, m_EquipSlots[2]);
+        SetEquipSlot(EquipmentType.Accessory, m_EquipSlots[3]);
+    }
+
+    private void SetEquipSlot(EquipmentType _type, ItemSlot _slot)
+    {
+        if (_slot == null) return;
+
+        if (m_Data.EquippedItems.TryGetValue(_type, out var itemData))
+        {
+            _slot.SetItem(itemData);
+            _slot.UpdateUI();
+        }
+        else
+        {
+            _slot.SetItem(null);
+            _slot.UpdateUI();
+        }
     }
 
     private void RefreshInventoryGrid()

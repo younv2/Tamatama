@@ -14,13 +14,6 @@ using UnityEngine.Audio;
 
 namespace CD.Core
 {
-    public enum SoundType 
-    { 
-        Master,
-        BGM,
-        FX
-    }
-
     public class SoundManager : MonoSingleton<SoundManager>, IInitializable
     {
         [SerializeField] private AudioMixer m_MainMixer;

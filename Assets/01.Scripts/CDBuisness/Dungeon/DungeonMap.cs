@@ -2,14 +2,6 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-public enum DungeonRoomType
-{
-    Start,      // 시작점
-    Combat,     // 일반 전투
-    UnknownEvent, // [신규] 미지의 이벤트 (럭키/언럭키 미정)
-    Boss        // 최종 보스
-}
-
 [Serializable]
 public class DungeonRoom
 {

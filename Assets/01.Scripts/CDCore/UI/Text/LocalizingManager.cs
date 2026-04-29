@@ -11,10 +11,6 @@ using UnityEngine;
 
 namespace CD.Core
 {
-    public enum LocalizationLanguage
-    {
-        KO, EN
-    }
     public class LocalizingData
     {
         public string Category;

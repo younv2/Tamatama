@@ -58,4 +58,12 @@ public static class ItemMetaDataUtil
         }
         return data.Grade;
     }
+
+    // [추가] 장착 부위 추출
+    public static EquipmentType GetEquipType(string _itemId)
+    {
+        var data = GetItemMetaData(_itemId);
+        if (data == null) return EquipmentType.None;
+        return data.EquipType;
     }
+}

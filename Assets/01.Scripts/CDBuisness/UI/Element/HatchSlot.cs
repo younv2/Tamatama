@@ -3,13 +3,6 @@
 using CD.Core;
 using UnityEngine;
 using UnityEngine.UI;
-public enum HatchState
-{
-    Empty,
-    Locked,
-    Hatching,
-    EndHatch
-}
 public class HatchSlot : BaseSlot, IPoolable
 {
 

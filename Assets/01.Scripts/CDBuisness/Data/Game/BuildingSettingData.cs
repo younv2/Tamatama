@@ -4,23 +4,6 @@ using Newtonsoft.Json;
 using CD.Core;
 using UnityEngine;
 
-public enum BuildingType
-{
-    None,
-    Building,
-    Decoration
-}
-
-public enum BuildingInteractionType
-{
-    None,
-    Rest,   // 여관 (HP)
-    Work,
-    Play,   // 오락 (Stress)
-    Eat,     // 식당 (Energy)
-    Market  // 시장 (아이템 매매)
-}
-
 [Serializable]
 public class BuildingSettingData
 {

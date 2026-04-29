@@ -15,22 +15,6 @@ using UnityEngine;
 
 namespace CD.Core
 {
-    public enum LogLevel
-    {
-        Info,
-        Warning,
-        Error
-    }
-    public enum CDLogType
-    {
-        System,
-        Gameplay,
-        UI,
-        Network,
-        Audio,
-        Performance,
-        Custom
-    }
     public static class CDLogger
     {
         private static LoggerConfigSO m_Config;

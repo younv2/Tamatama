@@ -5,8 +5,6 @@ using System.Threading;
 using System.Collections.Generic;
 using System;
 
-public enum TamaState { Wandering, MovingToGate, InDungeon, Waiting, Interacting, PickedUp }
-
 public class TamaObject : MonoBehaviour
 {
     private TamaData m_Data;

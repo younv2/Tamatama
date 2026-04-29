@@ -2,13 +2,6 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using CD.Core;
 
-public enum GameInputMode
-{
-    None,
-    Normal,
-    Placement
-}
-
 /// <summary>
 /// 모든 터치 입력을 중앙에서 관리하고 현재 모드에 따라 적절한 시스템에 전달
 /// </summary>

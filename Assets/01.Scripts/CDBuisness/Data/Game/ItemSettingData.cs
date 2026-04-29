@@ -20,5 +20,6 @@ public class ItemSettingDataElement
     // 명시적 속성 필드
     public ItemType Type;
     public ItemGrade Grade;
+    public EquipmentType EquipType; // [추가] 장착 부위 타입
     public string TargetId; // 추가 (건물 ID 등 연관 데이터 연결용)
 }
