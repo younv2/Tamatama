@@ -4,7 +4,7 @@ using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UI;
 
-public class ItemSlot : BaseSlot
+public class ItemSlot : BaseSlot, IPoolable
 {
     [Header("[UI Components]")]
     [SerializeField] private Image m_Background;
@@ -18,31 +18,48 @@ public class ItemSlot : BaseSlot
     {
         m_ItemData = _item;
         SetClickEvent();
-        Init();
     }
 
     public override void OnInit() { }
 
     public override void UpdateUI()
     {
-        if (m_ItemData == null)
+        if (m_ItemData == null || string.IsNullOrEmpty(m_ItemData.Id))
         {
-            ClearSlot();
+            ResetVisual();
             return;
         }
 
         var meta = ItemMetaDataUtil.GetItemMetaData(m_ItemData.Id);
         if (meta != null)
         {
-            if (m_ItemIcon != null && !string.IsNullOrEmpty(meta.IconImagePath))
+            if (m_ItemIcon != null)
             {
-                LoadIconAsync(meta.IconImagePath).Forget();
+                m_ItemIcon.gameObject.SetActive(true);
+                if (!string.IsNullOrEmpty(meta.IconImagePath))
+                    LoadIconAsync(meta.IconImagePath).Forget();
             }
         }
 
         if (m_CountText != null)
         {
             m_CountText.text = m_ItemData.Count > 1 ? m_ItemData.Count.ToString() : string.Empty;
+            m_CountText.gameObject.SetActive(m_ItemData.Count > 1);
+        }
+    }
+
+    private void ResetVisual()
+    {
+        if (m_ItemIcon != null)
+        {
+            m_ItemIcon.sprite = null;
+            m_ItemIcon.gameObject.SetActive(false);
+        }
+
+        if (m_CountText != null)
+        {
+            m_CountText.text = string.Empty;
+            m_CountText.gameObject.SetActive(false);
         }
     }
 
@@ -63,6 +80,7 @@ public class ItemSlot : BaseSlot
 
     private void OnClick(BaseSlot _slot)
     {
+        if (m_ItemData == null) return;
         var popup = UIManager.Instance.ShowPopup<ItemDetailPopup>(CanvasType.HUD_Overlay);
         if (popup != null) popup.SetItemData(m_ItemData);
     }
@@ -76,6 +94,7 @@ public class ItemSlot : BaseSlot
     public void OnRelease()
     {
         m_ItemData = null;
+        ResetVisual();
         ClearSlot();
     }
 }

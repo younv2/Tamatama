@@ -7,8 +7,15 @@ using System.Collections.Generic;
 /// </summary>
 public class TamaInventoryPage : TabPage
 {
+    [System.Serializable]
+    public struct EquipSlotMap
+    {
+        public EquipmentType Type;
+        public ItemSlot Slot;
+    }
+
     [Header("[Equipment - Top]")]
-    [SerializeField] private ItemSlot[] m_EquipSlots; // 0:Head, 1:Body, 2:Weapon, 3:Acc
+    [SerializeField] private List<EquipSlotMap> m_EquipSlotMaps; 
 
     [Header("[Inventory Grid - Center]")]
     [SerializeField] private ItemSlot m_ItemSlotPrefab;
@@ -70,13 +77,12 @@ public class TamaInventoryPage : TabPage
 
     private void RefreshEquipSlots()
     {
-        if (m_EquipSlots == null || m_EquipSlots.Length < 4) return;
+        if (m_EquipSlotMaps == null) return;
 
-        // Enum 순서에 맞춰 슬롯 셋팅 (Head:1, BodyArmor:2, Weapon:3, Accessory:4)
-        SetEquipSlot(EquipmentType.Head, m_EquipSlots[0]);
-        SetEquipSlot(EquipmentType.BodyArmor, m_EquipSlots[1]);
-        SetEquipSlot(EquipmentType.Weapon, m_EquipSlots[2]);
-        SetEquipSlot(EquipmentType.Accessory, m_EquipSlots[3]);
+        foreach (var map in m_EquipSlotMaps)
+        {
+            SetEquipSlot(map.Type, map.Slot);
+        }
     }
 
     private void SetEquipSlot(EquipmentType _type, ItemSlot _slot)
