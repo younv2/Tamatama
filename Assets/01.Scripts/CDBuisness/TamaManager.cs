@@ -52,8 +52,24 @@ namespace CD.Core
             // 5. 초기 소환 (로드된 프리랩 사용)
             SpawnAllCharacters();
 
+            // [추가] 모든 타마 초상화 미리 캡처 (백그라운드)
+            PreCaptureAllPortraitsAsync().Forget();
+
             m_IsInit = true;
             CDLogger.Log("TamaManager 초기화 완료", CDLogType.System);
+        }
+
+        private async UniTask PreCaptureAllPortraitsAsync()
+        {
+            if (DataManager.Instance.PlayerData == null) return;
+            
+            var characters = DataManager.Instance.PlayerData.Characters;
+            foreach (var data in characters)
+            {
+                // 자주 사용되는 얼굴/전신 미리 캡처
+                await GetPortraitSpriteAsync(data, PortraitViewType.Face);
+                await GetPortraitSpriteAsync(data, PortraitViewType.Full);
+            }
         }
 
         private async UniTask InitPortraitStudioAsync()
@@ -115,6 +131,12 @@ namespace CD.Core
 
             try
             {
+                // 1-1. 락 획득 대기 중에 이미 다른 요청으로 생성되었는지 재확인
+                if (m_PortraitCache.TryGetValue(cacheKey, out cachedSprite))
+                {
+                    return cachedSprite;
+                }
+
                 // 2. 뷰 타입에 따른 카메라 세팅
                 float targetZoom = 0.5f;
                 Vector3 targetPos = new Vector3(0, 0.5f, -10);
@@ -134,11 +156,11 @@ namespace CD.Core
                 m_PortraitCamera.orthographicSize = targetZoom;
                 m_PortraitCamera.transform.localPosition = targetPos;
 
-                // 3. 렌더링 업데이트
-                await UpdatePortraitAsync(_data);
+                // 3. 렌더링 업데이트 (비주얼 교체)
+                await SetupStudioTamaAsync(_data);
 
-                // 4. 한 프레임 대기 (렌더링 완료 보장)
-                await UniTask.WaitForEndOfFrame();
+                // 4. 수동 렌더링 (즉시 갱신 - WaitForEndOfFrame 제거로 성능 향상)
+                m_PortraitCamera.Render();
 
                 // 5. RenderTexture를 Texture2D로 변환
                 RenderTexture.active = m_TargetRT;
@@ -159,7 +181,7 @@ namespace CD.Core
             }
         }
 
-        public async UniTask UpdatePortraitAsync(TamaData _data)
+        public async UniTask SetupStudioTamaAsync(TamaData _data)
         {
             if (_data == null) return;
 
@@ -211,6 +233,10 @@ namespace CD.Core
 
             // [추가] 인구수 변동 알림
             ProfileSystem.OnPopulationChanged?.Invoke();
+
+            // [추가] 새로 소환된 타마 초상화 미리 캡처
+            GetPortraitSpriteAsync(_data, PortraitViewType.Face).Forget();
+            GetPortraitSpriteAsync(_data, PortraitViewType.Full).Forget();
         }
 
         /// <summary>

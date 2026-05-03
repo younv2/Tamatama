@@ -1,4 +1,5 @@
 using System;
+using UnityEngine;
 
 #region Equipment Enums
 public enum EquipmentType
@@ -84,6 +85,26 @@ public static class PersonalityExtensions
     public static string GetLocalizedName(this PersonalityType type)
     {
         return CD.Core.LocalizingManager.Instance.GetText("PersonalityType", type.ToString());
+    }
+}
+
+public static class StatGradeExtensions
+{
+    public static Color GetColor(this StatGrade grade)
+    {
+        return grade switch
+        {
+            StatGrade.F => new Color(0.7f, 0.7f, 0.7f), // Gray
+            StatGrade.E => new Color(0.9f, 0.9f, 0.9f), // Light Gray
+            StatGrade.D => Color.white,
+            StatGrade.C => new Color(0.4f, 0.8f, 0.4f), // Green
+            StatGrade.B => new Color(0.3f, 0.6f, 1.0f), // Blue
+            StatGrade.A => new Color(0.7f, 0.4f, 1.0f), // Purple
+            StatGrade.S => new Color(1.0f, 0.7f, 0.2f), // Orange
+            StatGrade.SS => new Color(1.0f, 0.3f, 0.3f), // Red
+            StatGrade.SSS => new Color(1.0f, 0.9f, 0.0f), // Gold
+            _ => Color.white
+        };
     }
 }
 

@@ -39,7 +39,21 @@ public class TamaSlot : BaseSlot
 
         if (m_NameText != null) m_NameText.text = m_CharacterData.Name;
         if (m_LevelText != null) m_LevelText.text = $"Lv.{m_CharacterData.Level}";
-        if (m_GradeText != null) m_GradeText.text = m_CharacterData.OverallGrade.ToString();
+        
+        // 등급 텍스트 및 색상 적용
+        if (m_GradeText != null) 
+        {
+            m_GradeText.text = m_CharacterData.OverallGrade.ToString();
+            m_GradeText.color = m_CharacterData.OverallGrade.GetColor();
+        }
+
+        // 배경색 적용 (티어 기반, 약간의 투명도 부여)
+        if (m_Background != null)
+        {
+            Color color = m_CharacterData.OverallGrade.GetColor();
+            color.a = 0.6f; // 배경은 살짝 투명하게
+            m_Background.color = color;
+        }
         
         // [추가] 타마 개별 초상화 생성 및 적용 (런타임에서만)
         if (Application.isPlaying)
