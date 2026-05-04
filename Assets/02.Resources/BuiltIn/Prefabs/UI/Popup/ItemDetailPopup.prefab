@@ -1247,7 +1247,7 @@ MonoBehaviour:
   m_TitleTxt: {fileID: 7626231018168158094}
   m_CloseBtn: {fileID: 4833224683464276666}
   m_CloseCensor: {fileID: 5798523417062877543}
-  m_ItemSlot: {fileID: 0}
+  m_ItemSlot: {fileID: 5888682620336175604}
   m_ItemName: {fileID: 7038771026461250280}
   m_UseBtn: {fileID: 5929453639824784074}
 --- !u!1001 &4347544643892408090
@@ -1352,3 +1352,14 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 2909823090917920619, guid: 4f0dd7e266903124fa6404b329d08dc5, type: 3}
   m_PrefabInstance: {fileID: 4347544643892408090}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &5888682620336175604 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 7921085678735890158, guid: 4f0dd7e266903124fa6404b329d08dc5, type: 3}
+  m_PrefabInstance: {fileID: 4347544643892408090}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 95c87f5b606b26d499f7635aa25c409f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ItemSlot

@@ -309,5 +309,5 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ItemBarUI
   m_TargetItemId: gold
   m_UseComma: 1
-  m_IconImage: {fileID: 0}
-  m_CountText: {fileID: 0}
+  m_IconImage: {fileID: 2891504445514932013}
+  m_CountText: {fileID: 5547905956234230883}

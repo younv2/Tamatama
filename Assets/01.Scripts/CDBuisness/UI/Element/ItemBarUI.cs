@@ -57,18 +57,32 @@ public class ItemBarUI : BaseUI, IPoolable
         if (m_IconImage == null) return;
 
         var meta = ItemMetaDataUtil.GetItemMetaData(m_TargetItemId);
-        if (meta != null && !string.IsNullOrEmpty(meta.IconImagePath))
+        if (meta == null)
+        {
+            CDLogger.LogWarning($"[ItemBarUI] 아이템 데이터를 찾을 수 없습니다: {m_TargetItemId}");
+            return;
+        }
+
+        if (!string.IsNullOrEmpty(meta.IconImagePath))
         {
             LoadIconAsync(meta.IconImagePath).Forget();
+        }
+        else
+        {
+            CDLogger.LogWarning($"[ItemBarUI] 아이콘 경로가 비어있습니다: {m_TargetItemId}");
         }
     }
 
     private async UniTaskVoid LoadIconAsync(string _path)
     {
         var sprite = await ResourcesSystem.Instance.LoadResourceAsync<Sprite>(_path);
-        if (sprite != null && m_IconImage != null)
+        if (sprite != null)
         {
-            m_IconImage.sprite = sprite;
+            if (m_IconImage != null) m_IconImage.sprite = sprite;
+        }
+        else
+        {
+            CDLogger.LogError($"[ItemBarUI] 아이콘 로드 실패: {_path}");
         }
     }
 

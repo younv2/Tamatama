@@ -9,6 +9,8 @@ public class BuildingObject : GridEntity
     private BuildingData m_BuildingData;
     public BuildingData BuildingData => m_BuildingData;
 
+    public bool IsPreview { get; private set; } = false;
+
     private void Awake()
     {
         m_Renderer = GetComponentInChildren<SpriteRenderer>();
@@ -27,6 +29,7 @@ public class BuildingObject : GridEntity
     /// </summary>
     public void SetPreviewMode(bool _isInvalid)
     {
+        IsPreview = true;
         if (m_Renderer == null) return;
         
         // 설치 불가능할 때는 붉은색, 가능할 때는 반투명 흰색
@@ -36,6 +39,7 @@ public class BuildingObject : GridEntity
     public override void OnPlaced(Vector2Int _origin)
     {
         base.OnPlaced(_origin);
+        IsPreview = false;
         if (m_Renderer != null)
         {
             m_Renderer.color = Color.white; // 불투명 원색으로 복구

@@ -104,6 +104,9 @@ public class TamaBehavior
 
         foreach (var b in buildings)
         {
+            // [수정] 배치 중인 프리뷰이거나, 아직 데이터가 초기화되지 않은 건물은 무시 (NRE 방지)
+            if (b.IsPreview || b.BuildingData == null || b.BuildingData.SettingData == null) continue;
+
             if (b.BuildingData.SettingData.InteractionType != _type) continue;
 
             // [추가] 입구가 막혀있는지 사전 체크 (끼임 방지)
