@@ -4,6 +4,7 @@ using CD.Core.AI.BT;
 using Cysharp.Threading.Tasks;
 using System.Threading;
 using System.Collections.Generic;
+using System.Linq;
 
 public class TamaBehavior
 {
@@ -37,6 +38,7 @@ public class TamaBehavior
         var goToInn = new BTAction("GoToInn", () => TryUseBuilding(BuildingInteractionType.Rest));
         var goToPub = new BTAction("GoToPub", () => TryUseBuilding(BuildingInteractionType.Play));
         var goToMarket = new BTAction("GoToMarket", () => TryUseBuilding(BuildingInteractionType.Market));
+        var goToForge = new BTAction("GoToForge", () => TryUseBuilding(BuildingInteractionType.Work));
 
         var collectLootAction = new BTAction("CollectLoot", () => TryCollectLoot());
 
@@ -52,20 +54,48 @@ public class TamaBehavior
             return BTStatus.Failure; // 다음 행동으로 넘어가기 위해 Failure
         });
 
-        // [추가] 룬 자율 강화 액션
+        // [추가] 룬 자율 매각 로직 (시장에서 실행)
+        var cleanUpRuneAction = new BTAction("CleanUpRune", () => {
+            RuneEvaluationUtil.CleanUpTrashRunes(m_Data);
+            return BTStatus.Success;
+        });
+
+        // [추가] 룬 자율 강화 액션 (대장간에서 대장장이와 상호작용)
         var selfEnhanceAction = new BTAction("SelfEnhanceRune", () => {
-            RuneEvaluationUtil.TrySelfEnhanceRune(m_Data);
+            var buildings = Object.FindObjectsByType<BuildingObject>(FindObjectsSortMode.None);
+            BuildingObject forge = buildings.FirstOrDefault(b => 
+                !b.IsPreview && b.BuildingData?.SettingData?.InteractionType == BuildingInteractionType.Work);
+
+            if (forge != null)
+            {
+                var blacksmiths = Object.FindObjectsByType<TamaObject>(FindObjectsSortMode.None);
+                var workingBlacksmith = blacksmiths.FirstOrDefault(t => 
+                    t.Data.JobId == "Blacksmith" && 
+                    Vector3.Distance(t.transform.position, forge.transform.position) < 2.0f);
+
+                if (workingBlacksmith != null)
+                {
+                    RuneEvaluationUtil.TrySelfEnhanceRune(m_Data, workingBlacksmith.Data);
+                    return BTStatus.Success;
+                }
+            }
             return BTStatus.Failure; 
         });
 
-        // 3. 트리 조립 (우선순위: 배고픔 > 피곤함 > 스트레스 > 시장(정리) > 룬 최적화/강화 > 수집 > 방황)
+        // 3. 트리 조립
         m_BtRoot = new BTSelector("TamaRoot")
             .AddChild(new BTSequence("EatSequence").AddChild(isHungry).AddChild(goToRestaurant))
             .AddChild(new BTSequence("RestSequence").AddChild(isTired).AddChild(goToInn))
             .AddChild(new BTSequence("RelaxSequence").AddChild(isStressed).AddChild(goToPub))
-            .AddChild(new BTSequence("MarketSequence").AddChild(needMarket).AddChild(goToMarket))
+            .AddChild(new BTSequence("MarketSequence")
+                .AddChild(needMarket)
+                .AddChild(goToMarket)
+                .AddChild(cleanUpRuneAction))
+            .AddChild(new BTSequence("EnhanceSequence")
+                .AddChild(new BTCondition("WantsToEnhance", () => m_Data.Gold > 10000))
+                .AddChild(goToForge)
+                .AddChild(selfEnhanceAction))
             .AddChild(optimizeRuneAction)
-            .AddChild(selfEnhanceAction)
             .AddChild(collectLootAction)
             .AddChild(wanderAction);
     }
@@ -156,6 +186,7 @@ public class TamaBehavior
             BuildingInteractionType.Rest => "너무 졸려...",
             BuildingInteractionType.Play => "놀러 가야지!",
             BuildingInteractionType.Market => "물건 좀 팔아볼까?",
+            BuildingInteractionType.Work => "장비를 더 강하게 만들어야겠어!",
             _ => "음..."
         };
         m_Owner.ShowBubbleText(msg);

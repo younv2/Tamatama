@@ -104,53 +104,60 @@ public static class RuneEvaluationUtil
     }
 
     /// <summary>
-    /// 타마가 소지한 모든 룬 중 "잠재력"이 가장 높은 룬을 골라 자율 강화를 시도합니다.
+    /// 대장장이 타마의 도움을 받아 강화를 시도합니다.
     /// </summary>
-    public static void TrySelfEnhanceRune(TamaData _tama)
+    public static void TrySelfEnhanceRune(TamaData _requester, TamaData _blacksmith)
     {
-        if (_tama == null) return;
+        if (_requester == null || _blacksmith == null) return;
 
-        // 1. 내가 가진 모든 룬 모으기 (장착 중 + 가방 안)
-        var allMyRunes = _tama.EquippedRunes.Values.ToList();
-        allMyRunes.AddRange(_tama.Inventory.OfType<RuneInventoryItemData>());
-
-        if (allMyRunes.Count == 0) return;
-
-        // 2. 잠재력 점수가 가장 높은 룬 찾기 (강화 불가능한 룬 제외)
+        // 1. 내가 가진 룬 중 가장 잠재력 높은 룬 찾기
+        var allMyRunes = _requester.EquippedRunes.Values.ToList();
+        allMyRunes.AddRange(_requester.Inventory.OfType<RuneInventoryItemData>());
+        
         var targetRune = allMyRunes
             .Where(r => !r.IsLocked && r.SubStats.Count < 6)
-            .OrderByDescending(r => EvaluatePotential(_tama, r))
+            .OrderByDescending(r => EvaluatePotential(_requester, r))
             .FirstOrDefault();
 
         if (targetRune == null) return;
 
+        // 2. 비용 및 확률 계산 (대장장이 수준 반영)
         var runeData = DataManager.Instance.GameData.RuneSettingData;
         var unlockSteps = runeData.GetUnlockSteps();
         int nextStepIdx = targetRune.UnlockedBonusSlots;
-        
         if (nextStepIdx >= unlockSteps.Count) return;
+
         var stepConfig = unlockSteps[nextStepIdx];
+        
+        // 대장장이 레벨에 따른 가중치 (예: 레벨당 5% 확률 증가, 1000골드 추가 수수료)
+        float successBonus = (_blacksmith.JobLevel - 1) * 0.05f;
+        long serviceFee = (_blacksmith.JobLevel - 1) * 1000;
+        long totalCost = stepConfig.Amount + serviceFee;
 
         // [판단] 자금 여유 체크
-        if (_tama.Gold < stepConfig.Amount * 3) return;
+        if (_requester.Gold < totalCost * 2) return;
 
-        // [판단] 최소 투자 가치 (잠재력 점수가 일정 수준 이상일 때만)
-        if (EvaluatePotential(_tama, targetRune) < 40f) return;
-
-        // 3. 강화 실행
-        if (_tama.PayGold(stepConfig.Amount))
+        // 3. 결제 및 실행
+        if (_requester.PayGold(totalCost))
         {
-            if (UnityEngine.Random.value <= stepConfig.Prob)
+            // 수수료는 대장장이에게 지급 (경제 순환)
+            if (serviceFee > 0) _blacksmith.AddGold(serviceFee);
+
+            float finalProb = Mathf.Clamp(stepConfig.Prob + successBonus, 0, 0.95f); // 최대 95%
+
+            if (UnityEngine.Random.value <= finalProb)
             {
                 targetRune.UnlockedBonusSlots++;
                 AddRandomSubStatToRune(targetRune);
-                _tama.RefreshDerivedStats();
-                _tama.ShowBubbleText("미래를 위한 투자! 강화 성공!");
+                _requester.RefreshDerivedStats();
+                _requester.ShowBubbleText("역시 장인의 솜씨야! 성공!");
+                _blacksmith.ShowBubbleText("이 정도쯤이야, 식은 죽 먹기지.");
             }
             else
             {
                 targetRune.IsLocked = true;
-                _tama.ShowBubbleText("하아... 내 돈... (강화 실패)");
+                _requester.ShowBubbleText("돈만 날렸잖아! 이게 뭐야!");
+                _blacksmith.ShowBubbleText("미안하구만... 운이 없었어.");
             }
         }
     }
@@ -163,5 +170,39 @@ public static class RuneEvaluationUtil
             Value = UnityEngine.Random.Range(1, 10), 
             IsPercent = UnityEngine.Random.value > 0.5f 
         });
+    }
+
+    /// <summary>
+    /// 가방 속의 가치 없는 룬(Locked이면서 점수 낮음 등)을 정리하여 시장에 판매합니다.
+    /// </summary>
+    public static void CleanUpTrashRunes(TamaData _tama)
+    {
+        if (_tama == null || _tama.Inventory.Count == 0) return;
+
+        // 판매할 룬 리스트 추출 (장착 중이지 않은 룬만 대상)
+        var trashRunes = _tama.Inventory
+            .OfType<RuneInventoryItemData>()
+            .Where(r => {
+                // 판단 기준: 강화 동결(Locked)인데 점수가 매우 낮거나(10점 미만), 
+                // 빈 슬롯이 없는 최하위 등급(F) 등
+                float score = EvaluateRune(_tama, r);
+                bool isLockedTrash = r.IsLocked && score < 15f;
+                bool isWeakRune = r.Grade == ItemGrade.F && score < 5f;
+                return isLockedTrash || isWeakRune;
+            })
+            .ToList();
+
+        if (trashRunes.Count == 0) return;
+
+        foreach (var rune in trashRunes)
+        {
+            // 임시 판매 가격 계산 (강화 횟수나 등급에 비례)
+            long sellPrice = (int)rune.Grade * 500 + 100;
+            
+            _tama.Inventory.Remove(rune);
+            _tama.AddGold(sellPrice);
+            
+            CDLogger.Log($"{_tama.Name}이(가) 가치가 낮은 룬({rune.Id}, 점수: {EvaluateRune(_tama, rune):F1})을 시장에 {sellPrice}골드에 판매했습니다.", CDLogType.Gameplay);
+        }
     }
 }

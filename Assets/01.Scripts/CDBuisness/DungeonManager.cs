@@ -66,8 +66,27 @@ public class DungeonManager : Singleton<DungeonManager>, IInitializable
         // 시뮬레이션 시작 (비동기)
         await simulator.StartSimulationAsync(default);
 
-        // 3. 탐험 종료 후 처리
+        // 3. 탐험 종료 후 전리품 및 골드 분배 (살아있는 대원만)
         m_ActiveSimulators.Remove(simulator);
+
+        var survivors = tamaObjs.FindAll(t => t.Data.HP.CurrentValue > 0);
+        if (survivors.Count > 0)
+        {
+            // 골드 분배 (1/n)
+            long goldPerTama = simulator.EarnedGold / survivors.Count;
+            if (goldPerTama > 0)
+            {
+                foreach (var t in survivors) t.Data.AddGold(goldPerTama);
+                CDLogger.Log($"[던전 보상] 대원들이 각각 {goldPerTama} 골드를 나누어 가졌습니다.", CDLogType.Gameplay);
+            }
+
+            // 아이템 분배 (랜덤하게 분배)
+            foreach (var item in simulator.LootItems)
+            {
+                var luckyTama = survivors[UnityEngine.Random.Range(0, survivors.Count)];
+                luckyTama.Data.AddItem(item);
+            }
+        }
 
         foreach (var t in tamaObjs)
         {
@@ -75,6 +94,9 @@ public class DungeonManager : Singleton<DungeonManager>, IInitializable
             Vector2Int safeCell = GridManager.Instance.GetNearestWalkableCell(Vector2Int.zero, 5);
             t.transform.position = GridManager.Instance.CellToWorld(safeCell);
             t.SetActive(true);
+            
+            // 귀환 후 행동을 위해 AI 재시작
+            t.Behavior?.RestartLoop();
         }
         
         CDLogger.Log($"[DungeonManager] '{_data.Id}' 탐험 종료. 대원들이 돌아왔습니다.", CDLogType.Gameplay);

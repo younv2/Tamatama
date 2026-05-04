@@ -191,17 +191,28 @@ public class TamaData
 
     private float GetSetBonusValue(RuneSetType _set, int _count, StatType _stat)
     {
-        // TODO: 나중에 구글 시트 데이터 기반으로 분리 필요
-        if (_count < 2) return 0;
-
-        // 예시: 맹공(Attack) 2세트 = ATK +10%, 4세트 = ATK +30%
-        if (_set == RuneSetType.Attack && _stat == StatType.ATK_Phys)
+        var runeData = DataManager.Instance.GameData.RuneSettingData;
+        var effects = runeData.GetSetEffects(_set);
+        
+        float totalValue = 0;
+        foreach (var effect in effects)
         {
-            if (_count >= 4) return GetStat(StatType.ATK_Phys).BaseValue * 0.3f;
-            if (_count >= 2) return GetStat(StatType.ATK_Phys).BaseValue * 0.1f;
+            if (effect.Stat == _stat && _count >= effect.Count)
+            {
+                // 기획에 따라 합산할지, 가장 높은 단계만 적용할지 결정 (여기서는 중첩 적용 예시)
+                // 만약 0.1(10%) 같은 소수점이면 베이스 값에 곱해서 반환
+                if (effect.Value < 1.0f)
+                {
+                    totalValue += GetStat(_stat).BaseValue * effect.Value;
+                }
+                else
+                {
+                    totalValue += effect.Value;
+                }
+            }
         }
         
-        return 0;
+        return totalValue;
     }
 
     // 편의용 스탯 접근 프로퍼티

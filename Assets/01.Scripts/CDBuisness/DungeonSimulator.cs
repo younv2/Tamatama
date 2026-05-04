@@ -240,6 +240,11 @@ public class DungeonSimulator
         {
             _log.Append("승리했습니다.");
             m_LootItems.Add(new BaseInventoryItemData { Id = _isBoss ? "Boss_Token" : "Monster_Drop", Count = 1 });
+            
+            // [경제 시스템] 승리 시 골드 획득 (난이도 및 럭에 비례)
+            long goldDrop = (long)(Random.Range(500, 1500) * (_isBoss ? 5 : 1) * (1 + m_TotalLUK * 0.05f));
+            EarnedGold += goldDrop;
+            _log.Append($" ({goldDrop} Gold 획득)");
         }
         else
         {
