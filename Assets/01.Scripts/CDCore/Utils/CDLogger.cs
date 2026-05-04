@@ -20,17 +20,23 @@ namespace CD.Core
         private static LoggerConfigSO m_Config;
         private static Dictionary<CDLogType, string> m_LogColorDict = new Dictionary<CDLogType, string>();
         private static Dictionary<CDLogType, bool> m_LogEnabledDict = new Dictionary<CDLogType, bool>();
+        private static bool m_IsInitAttempted = false;
 
         private static void CheckConfig()
         {
-            if (m_Config != null) return;
+            if (m_IsInitAttempted) return;
+            m_IsInitAttempted = true;
 
             m_Config = UnityEngine.Resources.Load<LoggerConfigSO>("LoggerConfig");
 
             if (m_Config != null)
             {
+                m_LogColorDict.Clear();
+                m_LogEnabledDict.Clear();
+
                 foreach(var data in m_Config.LoggerConfigs)
                 {
+                    if (data == null) continue;
                     m_LogColorDict[data.LogType] = ColorUtility.ToHtmlStringRGB(data.Color);
                     m_LogEnabledDict[data.LogType] = data.IsEnabled;
                 }

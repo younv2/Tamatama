@@ -738,7 +738,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1926199907266140325}
   m_Layer: 5
-  m_Name: InfoContainer (1)
+  m_Name: DetailContainer
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1026,7 +1026,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 5370215775126961858, guid: 4aa119a73ec20334b8726dcaa4648a0c, type: 3}
       propertyPath: m_text
-      value: "\uC0C1\uC138 \uC815\uBCF4"
+      value: '[ItemDetailPopup::Title]'
       objectReference: {fileID: 0}
     - target: {fileID: 5370215775126961858, guid: 4aa119a73ec20334b8726dcaa4648a0c, type: 3}
       propertyPath: m_Localizer.m_Key
@@ -1340,7 +1340,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4038674214787864664, guid: 4f0dd7e266903124fa6404b329d08dc5, type: 3}
       propertyPath: m_Name
-      value: ItemSlot (1)
+      value: ItemSlot
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
