@@ -54,7 +54,7 @@ public static class ItemMetaDataUtil
         if (data == null)
         {
             CDLogger.LogError($"[ItemMetaDataUtil] 아이템 데이터를 찾을 수 없어 등급을 알 수 없습니다: {_itemId}");
-            return ItemGrade.Normal;
+            return ItemGrade.F;
         }
         return data.Grade;
     }

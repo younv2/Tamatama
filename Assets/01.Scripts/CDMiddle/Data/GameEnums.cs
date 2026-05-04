@@ -130,17 +130,35 @@ public enum ItemType
 {
     None,
     Currency,
+    Rune,       // 장비 대신 룬 사용
     Goods,
     Egg,
     Build
 }
 
-public enum ItemGrade 
-{ 
-    Normal, 
-    Rare, 
-    Epic, 
-    Legend 
+public enum RuneShape
+{
+    None = 0,
+    Triangle, // 1번 슬롯
+    Square,   // 2번 슬롯
+    Pentagon, // 3번 슬롯
+    Hexagon   // 4번 슬롯
+}
+
+public enum RuneSetType
+{
+    None = 0,
+    Attack,     // 맹공 (공격력)
+    Life,       // 활력 (체력)
+    Speed,      // 신속 (이속/공속)
+    Focus,      // 집중 (치명타)
+    Craft,      // 연마 (제작 숙련도)
+    Gathering,  // 채집 (채집 효율)
+}
+
+public enum ItemGrade
+{
+    F = 0, E, D, C, B, A, S, SS, SSS
 }
 #endregion
 

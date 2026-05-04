@@ -46,12 +46,26 @@ public class TamaBehavior
             return BTStatus.Running;
         });
 
-        // 3. 트리 조립 (우선순위: 배고픔 > 피곤함 > 스트레스 > 시장(정리) > 수집 > 방황)
+        // [추가] 룬 최적화 액션 (즉시 실행)
+        var optimizeRuneAction = new BTAction("OptimizeRune", () => {
+            RuneEvaluationUtil.OptimizeRunes(m_Data);
+            return BTStatus.Failure; // 다음 행동으로 넘어가기 위해 Failure
+        });
+
+        // [추가] 룬 자율 강화 액션
+        var selfEnhanceAction = new BTAction("SelfEnhanceRune", () => {
+            RuneEvaluationUtil.TrySelfEnhanceRune(m_Data);
+            return BTStatus.Failure; 
+        });
+
+        // 3. 트리 조립 (우선순위: 배고픔 > 피곤함 > 스트레스 > 시장(정리) > 룬 최적화/강화 > 수집 > 방황)
         m_BtRoot = new BTSelector("TamaRoot")
             .AddChild(new BTSequence("EatSequence").AddChild(isHungry).AddChild(goToRestaurant))
             .AddChild(new BTSequence("RestSequence").AddChild(isTired).AddChild(goToInn))
             .AddChild(new BTSequence("RelaxSequence").AddChild(isStressed).AddChild(goToPub))
             .AddChild(new BTSequence("MarketSequence").AddChild(needMarket).AddChild(goToMarket))
+            .AddChild(optimizeRuneAction)
+            .AddChild(selfEnhanceAction)
             .AddChild(collectLootAction)
             .AddChild(wanderAction);
     }

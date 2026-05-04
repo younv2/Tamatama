@@ -8,14 +8,14 @@ using System.Collections.Generic;
 public class TamaInventoryPage : TabPage
 {
     [System.Serializable]
-    public struct EquipSlotMap
+    public struct RuneSlotMap
     {
-        public EquipmentType Type;
+        public RuneShape Shape;
         public ItemSlot Slot;
     }
 
-    [Header("[Equipment - Top]")]
-    [SerializeField] private List<EquipSlotMap> m_EquipSlotMaps; 
+    [Header("[Rune Slots - Top]")]
+    [SerializeField] private List<RuneSlotMap> m_RuneSlotMaps; 
 
     [Header("[Inventory Grid - Center]")]
     [SerializeField] private ItemSlot m_ItemSlotPrefab;
@@ -77,21 +77,21 @@ public class TamaInventoryPage : TabPage
 
     private void RefreshEquipSlots()
     {
-        if (m_EquipSlotMaps == null) return;
+        if (m_RuneSlotMaps == null) return;
 
-        foreach (var map in m_EquipSlotMaps)
+        foreach (var map in m_RuneSlotMaps)
         {
-            SetEquipSlot(map.Type, map.Slot);
+            SetRuneSlot(map.Shape, map.Slot);
         }
     }
 
-    private void SetEquipSlot(EquipmentType _type, ItemSlot _slot)
+    private void SetRuneSlot(RuneShape _shape, ItemSlot _slot)
     {
         if (_slot == null) return;
 
-        if (m_Data.EquippedItems.TryGetValue(_type, out var itemData))
+        if (m_Data.EquippedRunes.TryGetValue(_shape, out var runeData))
         {
-            _slot.SetItem(itemData);
+            _slot.SetItem(runeData);
             _slot.UpdateUI();
         }
         else

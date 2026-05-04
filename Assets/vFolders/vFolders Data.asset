@@ -20,6 +20,7 @@ MonoBehaviour:
     - adf321d689b871f46bd39444c3e7c61b
     - c93087f647b382244b0058e5a3782c25
     - 70c2f9ab6dd43ec40b65db6d94927796
+    - 0b7f177d042a83b43bad76cd16c245e3
     values:
     - iconNameOrGuid: cs Script Icon
       colorIndex: 1
@@ -45,9 +46,14 @@ MonoBehaviour:
       colorIndex: 6
       isIconRecursive: 0
       isColorRecursive: 0
+    - iconNameOrGuid: TextAsset Icon
+      colorIndex: 8
+      isIconRecursive: 0
+      isColorRecursive: 0
   bookmarks:
   - guid: ac70f7879641bc9498a6dc1f5b6a884a
   - guid: 7a54b4784dd00484db1456ff4ad6c4c3
   - guid: 45f7505ea2bf52f4e89df8e24ceafc62
   - guid: c93087f647b382244b0058e5a3782c25
   - guid: 70c2f9ab6dd43ec40b65db6d94927796
+  - guid: 0b7f177d042a83b43bad76cd16c245e3

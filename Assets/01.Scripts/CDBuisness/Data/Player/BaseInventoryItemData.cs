@@ -10,7 +10,7 @@ using Newtonsoft.Json.Linq;
 [JsonConverter(typeof(ItemDataConverter))]
 public class BaseInventoryItemData
 {
-    [JsonProperty("Type")] public virtual string Discriminator => "Base"; 
+    [JsonProperty("Type")] public virtual string ItemType => "Base"; 
     [JsonProperty("Id")] public string Id;
     [JsonProperty("Count")] public long Count;
     [JsonProperty("Grade")] public ItemGrade Grade;
@@ -19,14 +19,14 @@ public class BaseInventoryItemData
 [Serializable]
 public class EggInventoryItemData : BaseInventoryItemData
 {
-    [JsonProperty("Type")] public override string Discriminator => "Egg";
+    [JsonProperty("Type")] public override string ItemType => "Egg";
     [JsonProperty("Temp")] public float Temperature; 
 }
 
 [Serializable]
 public class GoodsInventoryItemData : BaseInventoryItemData
 {
-    [JsonProperty("Type")] public override string Discriminator => "Goods";
+    [JsonProperty("Type")] public override string ItemType => "Goods";
     [JsonProperty("Dur")] public int Durability; 
 }
 
@@ -44,26 +44,34 @@ public class ItemDataConverter : JsonConverter
     {
         if (reader.TokenType == JsonToken.Null) return null;
 
-        JObject jo = JObject.Load(reader);
-        string type = jo["Type"]?.Value<string>();
+        JObject jsonObject = JObject.Load(reader);
+        string type = jsonObject["Type"]?.Value<string>();
 
         BaseInventoryItemData item = type switch
         {
             "Egg" => new EggInventoryItemData(),
             "Goods" => new GoodsInventoryItemData(),
+            "Rune" => new RuneInventoryItemData(),
             _ => new BaseInventoryItemData()
         };
 
         // 수동 할당으로 재귀 호출 차단 (StackOverflow 방지)
-        if (jo["Id"] != null) item.Id = jo["Id"].ToString();
-        if (jo["Count"] != null) item.Count = jo["Count"].Value<long>();
-        if (jo["Grade"] != null) Enum.TryParse(jo["Grade"].ToString(), out item.Grade);
+        if (jsonObject["Id"] != null) item.Id = jsonObject["Id"].ToString();
+        if (jsonObject["Count"] != null) item.Count = jsonObject["Count"].Value<long>();
+        if (jsonObject["Grade"] != null) Enum.TryParse(jsonObject["Grade"].ToString(), out item.Grade);
 
         // 자식 클래스 전용 필드 처리
-        if (item is EggInventoryItemData egg && jo["Temp"] != null)
-            egg.Temperature = jo["Temp"].Value<float>();
-        else if (item is GoodsInventoryItemData goods && jo["Dur"] != null)
-            goods.Durability = jo["Dur"].Value<int>();
+        if (item is EggInventoryItemData egg && jsonObject["Temp"] != null)
+            egg.Temperature = jsonObject["Temp"].Value<float>();
+        else if (item is GoodsInventoryItemData goods && jsonObject["Dur"] != null)
+            goods.Durability = jsonObject["Dur"].Value<int>();
+        else if (item is RuneInventoryItemData rune)
+        {
+            if (jsonObject["Shape"] != null) Enum.TryParse(jsonObject["Shape"].ToString(), out rune.Shape);
+            if (jsonObject["SetType"] != null) Enum.TryParse(jsonObject["SetType"].ToString(), out rune.SetType);
+            if (jsonObject["Level"] != null) rune.Level = jsonObject["Level"].Value<int>();
+            if (jsonObject["SubStats"] != null) rune.SubStats = jsonObject["SubStats"].ToObject<List<StatModifier>>();
+        }
 
         return item;
     }

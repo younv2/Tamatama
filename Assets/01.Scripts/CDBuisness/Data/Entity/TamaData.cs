@@ -127,9 +127,82 @@ public class TamaData
         return true;
     }
 
-    // --- [인벤토리 데이터] ---
+    // --- [룬 장착 데이터] ---
     public List<BaseInventoryItemData> Inventory = new List<BaseInventoryItemData>();
-    public Dictionary<EquipmentType, BaseInventoryItemData> EquippedItems = new Dictionary<EquipmentType, BaseInventoryItemData>();
+    public Dictionary<RuneShape, RuneInventoryItemData> EquippedRunes = new Dictionary<RuneShape, RuneInventoryItemData>();
+
+    [JsonIgnore] private Dictionary<RuneSetType, int> m_ActiveSetCounts = new();
+
+    public void EquipRune(RuneInventoryItemData _rune)
+    {
+        if (_rune == null) return;
+        
+        // 해당 모양 슬롯에 장착
+        EquippedRunes[_rune.Shape] = _rune;
+        RefreshDerivedStats();
+        
+        CDLogger.Log($"{Name}이(가) {_rune.Shape} 슬롯에 룬을 장착했습니다.", CDLogType.Gameplay);
+    }
+
+    public void UnEquipRune(RuneShape _shape)
+    {
+        if (EquippedRunes.Remove(_shape))
+        {
+            RefreshDerivedStats();
+            CDLogger.Log($"{Name}이(가) {_shape} 슬롯의 룬을 해제했습니다.", CDLogType.Gameplay);
+        }
+    }
+
+    private void UpdateSetBonuses()
+    {
+        m_ActiveSetCounts.Clear();
+        foreach (var rune in EquippedRunes.Values)
+        {
+            if (rune.SetType == RuneSetType.None) continue;
+            
+            if (!m_ActiveSetCounts.ContainsKey(rune.SetType))
+                m_ActiveSetCounts[rune.SetType] = 0;
+            
+            m_ActiveSetCounts[rune.SetType]++;
+        }
+    }
+
+    public float GetRuneStatBonus(StatType _type)
+    {
+        float bonus = 0;
+
+        // 1. 개별 룬 옵션 합산 (부옵션만 존재)
+        foreach (var rune in EquippedRunes.Values)
+        {
+            foreach (var sub in rune.SubStats)
+            {
+                if (sub.StatType == _type) bonus += sub.Value;
+            }
+        }
+
+        // 2. 세트 보너스 합산 (기획에 따라 별도 테이블로 관리 권장, 여기선 하드코딩 예시)
+        foreach (var set in m_ActiveSetCounts)
+        {
+            bonus += GetSetBonusValue(set.Key, set.Value, _type);
+        }
+
+        return bonus;
+    }
+
+    private float GetSetBonusValue(RuneSetType _set, int _count, StatType _stat)
+    {
+        // TODO: 나중에 구글 시트 데이터 기반으로 분리 필요
+        if (_count < 2) return 0;
+
+        // 예시: 맹공(Attack) 2세트 = ATK +10%, 4세트 = ATK +30%
+        if (_set == RuneSetType.Attack && _stat == StatType.ATK_Phys)
+        {
+            if (_count >= 4) return GetStat(StatType.ATK_Phys).BaseValue * 0.3f;
+            if (_count >= 2) return GetStat(StatType.ATK_Phys).BaseValue * 0.1f;
+        }
+        
+        return 0;
+    }
 
     // 편의용 스탯 접근 프로퍼티
     [JsonIgnore] public float STR => GetStatValue(StatType.STR);
@@ -238,24 +311,34 @@ public class TamaData
 
     public void RefreshDerivedStats()
     {
+        // 0. 세트 보너스 사전 계산
+        UpdateSetBonuses();
+
         float str = STR, agi = AGI, _int = INT, luk = LUK, vit = VIT, end = END;
 
-        GetStat(StatType.HP).BaseValue = (vit * 20) + (end * 10);
-        GetStat(StatType.Energy).BaseValue = (vit * 2) + end;
-        GetStat(StatType.Stress).BaseValue = 100f;
-        
-        GetStat(StatType.ATK_Phys).BaseValue = str * 5;
-        GetStat(StatType.DEF_Phys).BaseValue = end * 3;
+        // 기초 스탯 계산
+        float hpBase = (vit * 20) + (end * 10);
+        float energyBase = (vit * 2) + end;
+        float atkPhysBase = str * 5;
+        // ... (나머지 기초 로직)
 
-        GetStat(StatType.ATK_Mag).BaseValue = _int * 5;
-        GetStat(StatType.DEF_Mag).BaseValue = _int * 2;
-        GetStat(StatType.Crit_Rate).BaseValue = luk * 0.1f;
-        GetStat(StatType.Crit_Dmg).BaseValue = 1.5f + (luk * 0.01f);
-        GetStat(StatType.MoveSpeed).BaseValue = 100f + (agi * 0.5f);
-        GetStat(StatType.ActionSpeed).BaseValue = 1.0f + (agi * 0.01f);
+        // 1. 기초값 할당 + 룬 보너스 합산
+        GetStat(StatType.HP).BaseValue = hpBase + GetRuneStatBonus(StatType.HP);
+        GetStat(StatType.Energy).BaseValue = energyBase + GetRuneStatBonus(StatType.Energy);
+        GetStat(StatType.Stress).BaseValue = 100f + GetRuneStatBonus(StatType.Stress);
         
-        // [수정] 무게 제한 계산: 기본치 + STR 보너스 + 직업 보너스
-        float baseWeightCap = 50f + (str * 2);
+        GetStat(StatType.ATK_Phys).BaseValue = atkPhysBase + GetRuneStatBonus(StatType.ATK_Phys);
+        GetStat(StatType.DEF_Phys).BaseValue = (end * 3) + GetRuneStatBonus(StatType.DEF_Phys);
+
+        GetStat(StatType.ATK_Mag).BaseValue = (_int * 5) + GetRuneStatBonus(StatType.ATK_Mag);
+        GetStat(StatType.DEF_Mag).BaseValue = (_int * 2) + GetRuneStatBonus(StatType.DEF_Mag);
+        GetStat(StatType.Crit_Rate).BaseValue = (luk * 0.1f) + GetRuneStatBonus(StatType.Crit_Rate);
+        GetStat(StatType.Crit_Dmg).BaseValue = 1.5f + (luk * 0.01f) + GetRuneStatBonus(StatType.Crit_Dmg);
+        GetStat(StatType.MoveSpeed).BaseValue = 100f + (agi * 0.5f) + GetRuneStatBonus(StatType.MoveSpeed);
+        GetStat(StatType.ActionSpeed).BaseValue = 1.0f + (agi * 0.01f) + GetRuneStatBonus(StatType.ActionSpeed);
+        
+        // 무게 제한 계산
+        float baseWeightCap = 50f + (str * 2) + GetRuneStatBonus(StatType.WeightCapacity);
         if (DataManager.Instance != null && DataManager.Instance.GameData.JobSettingData.JobDataDic.TryGetValue(JobId, out var jobData))
         {
             baseWeightCap += jobData.GetBonus("WeightCapacity");

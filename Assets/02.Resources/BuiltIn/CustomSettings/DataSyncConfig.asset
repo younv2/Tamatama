@@ -51,9 +51,22 @@ MonoBehaviour:
     - Dungeon
     - Job
     - EggCollection
+    - Rune
     IsSplitFiles: 1
     GroupByColumn: 
     KeyColumn: 
     IsKeyValueFormat: 0
+    SplitExportColumns: []
+    SubFolder: 
+  - FileName: Rune
+    SheetId: 1qoDld5j-F5qvgTxgeP1vj_Y9k6jr7uUFKo9dQnPN3u4
+    TabName:
+    - RuneConfig
+    - RuneSet
+    - RunePool
+    IsSplitFiles: 0
+    GroupByColumn: 
+    KeyColumn: 
+    IsKeyValueFormat: 1
     SplitExportColumns: []
     SubFolder: 
