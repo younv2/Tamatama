@@ -129,6 +129,7 @@ public enum PortraitViewType
 public enum ItemType
 {
     None,
+    Currency,
     Goods,
     Egg,
     Build

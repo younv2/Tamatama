@@ -6,18 +6,22 @@ public class HUD : BaseUI
 {
     [Header("[Sub UI]")]
     [SerializeField] private ProfileUI m_ProfileUI;
-
-    [Header("[User Resources]")]
-    [SerializeField] private TextUI m_GoldText;
+    [SerializeField] private ItemBars itemBars;
 
     [Header("[Buttons]")]
     [SerializeField] private CDButton m_DungeonBtn;
     [SerializeField] private CDButton m_DungeonPreviewBtn;
     [SerializeField] private CDButton m_EncyclopediaBtn;
 
+
     public override void OnInit()
     {
-        // ... (Click callbacks)
+        SetButtonCallback();
+        InitItemBars();
+        UpdateUI();
+    }
+    private void SetButtonCallback()
+    {
         m_DungeonBtn.SetOnClickCallback((_) => {
             UIManager.Instance.ShowPopup<DungeonListPopup>(CanvasType.HUD_Overlay);
         });
@@ -28,19 +32,20 @@ public class HUD : BaseUI
         m_EncyclopediaBtn.SetOnClickCallback((_) => {
             UIManager.Instance.ShowPopup<EncyclopediaPopup>(CanvasType.HUD_Overlay);
         });
-
-        UpdateUI();
     }
 
+    private void InitItemBars()
+    {
+        if (itemBars == null)
+            return;
+        itemBars.Init();
+        itemBars.AddBar("gold");
+    }
     public override void UpdateUI()
     {
         var pData = DataManager.Instance?.PlayerData;
         if (pData == null) return;
 
-        // 1. 자원 정보
-        if (m_GoldText != null) m_GoldText.text = pData.Gold.ToString("N0");
-
-        // 2. 프로필 Sub UI 업데이트
         if (m_ProfileUI != null) m_ProfileUI.UpdateUI();
     }
 }

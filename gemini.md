@@ -110,10 +110,15 @@ Search and read only within these folders:
     - **Global Enum Consolidation**: 프로젝트 전반에 흩어져 있던 30여 개의 Enum을 `Assets/01.Scripts/CDMiddle/Data/GameEnums.cs` 단일 파일로 통합.
     - **Namespace Cleanup**: 모든 공통 Enum을 글로벌 네임스페이스로 이동하여 접근성을 극대화하고 코드 복잡도 감소.
     - **Equipment Spectrum**: 신규 `EquipmentType` (Head, BodyArmor, Weapon, Accessory)을 정의하여 체계적인 장비 시스템 기반 마련.
-- **Initial Equipment System Implementation**:
-    - **Equipment Metadata**: `ItemSettingData`에 `EquipType` 필드를 추가하여 아이템별 장착 부위 정의 가능하도록 확장.
-    - **Character Equipment State**: `TamaData`에 `EquippedItems` 딕셔너리를 추가하여 실시간 장착 상태 관리.
-    - **Inventory UI Integration**: `TamaInventoryPage` 상단의 4개 전용 슬롯에 `EquipmentType`을 매핑하여 장착된 아이템이 시각적으로 즉시 반영되도록 연동 완료.
+- **Unified Inventory & Currency System**: 
+    - **Currency as Items**: `ItemType.Currency`를 추가하여 골드 및 특수 재화를 일반 아이템과 동일한 시스템(`PlayerInventoryUtil`)으로 통합.
+    - **Universal ItemBarUI**: 특정 아이템 ID만 지정하면 아이콘과 현재 보유량을 자동으로 추적하여 표시하는 범용 재화 바 구현. `InventoryUpdateEvent`를 통한 실시간 UI 갱신 지원.
+- **Inventory UI Refactoring**:
+    - **InventoryPopup Implementation**: `TabPageController`를 활용한 탭 시스템(전체, 소모품, 알 등) 기반 인벤토리 팝업 완성.
+    - **Generic InventoryPage**: 특정 `ItemType` 필터를 적용하여 아이템 목록을 출력하는 범용 그리드 페이지 구현.
+    - **Lifecycle Standardization**: 팝업 및 UI 요소의 이벤트 구독/해제 시점을 `Show()`와 `Hide()`로 통일하여 프로젝트 컨벤션 준수 및 안정성 확보.
+- **Utility Enhancement**:
+    - **GetItemCount**: `PlayerInventoryUtil`에 아이템 ID 기반 보유량 확인 헬퍼 메서드 추가.
 
 ## 6. AI Agent Mandates (CRITICAL)
 1.  **임의 판단 금지**: 사용자가 지시한 내용 외에 임의로 기능을 추가하거나 할루시네이션에 기반한 데이터(예: 존재하지 않는 스탯)를 절대 생성하지 않는다.

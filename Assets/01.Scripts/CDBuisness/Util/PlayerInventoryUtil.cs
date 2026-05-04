@@ -139,6 +139,14 @@ public static class PlayerInventoryUtil
         return new List<BaseInventoryItemData>();
     }
 
+    public static long GetItemCount(string _itemId)
+    {
+        if (string.IsNullOrEmpty(_itemId)) return 0;
+
+        var item = GetItemDataById(_itemId);
+        return item?.Count ?? 0;
+    }
+
     public static BaseInventoryItemData GetItemDataById(string _itemId)
     {
         if (string.IsNullOrEmpty(_itemId)) return null;
