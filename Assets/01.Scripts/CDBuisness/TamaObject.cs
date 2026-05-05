@@ -13,6 +13,7 @@ public class TamaObject : MonoBehaviour
     private SPUM_Costume m_Costume;
     private SPUM_Prefabs m_Prefabs;
     private TamaBehavior m_Behavior;
+    public TamaBehavior Behavior => m_Behavior;
     private TamaBubble m_Bubble;
 
     private CancellationTokenSource m_ActionCts; // 개별 이동/대기 액션용

@@ -18,6 +18,7 @@ public class DataManager : Singleton<DataManager>, IInitializable
         if (IsInit) return;
 
         m_PlayerData = SaveManager.Instance.LoadData<PlayerData>("PlayerData");
+        if (m_PlayerData == null) m_PlayerData = new PlayerData();
 
         await m_GameData.InitAsync();
         

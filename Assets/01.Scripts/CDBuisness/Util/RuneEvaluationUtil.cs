@@ -106,17 +106,20 @@ public static class RuneEvaluationUtil
     /// <summary>
     /// 대장장이 타마의 도움을 받아 강화를 시도합니다.
     /// </summary>
-    public static void TrySelfEnhanceRune(TamaData _requester, TamaData _blacksmith)
+    public static void TrySelfEnhanceRune(TamaObject _requesterObj, TamaObject _blacksmithObj)
     {
-        if (_requester == null || _blacksmith == null) return;
+        if (_requesterObj == null || _blacksmithObj == null) return;
+
+        var requester = _requesterObj.Data;
+        var blacksmith = _blacksmithObj.Data;
 
         // 1. 내가 가진 룬 중 가장 잠재력 높은 룬 찾기
-        var allMyRunes = _requester.EquippedRunes.Values.ToList();
-        allMyRunes.AddRange(_requester.Inventory.OfType<RuneInventoryItemData>());
+        var allMyRunes = requester.EquippedRunes.Values.ToList();
+        allMyRunes.AddRange(requester.Inventory.OfType<RuneInventoryItemData>());
         
         var targetRune = allMyRunes
             .Where(r => !r.IsLocked && r.SubStats.Count < 6)
-            .OrderByDescending(r => EvaluatePotential(_requester, r))
+            .OrderByDescending(r => EvaluatePotential(requester, r))
             .FirstOrDefault();
 
         if (targetRune == null) return;
@@ -130,18 +133,18 @@ public static class RuneEvaluationUtil
         var stepConfig = unlockSteps[nextStepIdx];
         
         // 대장장이 레벨에 따른 가중치 (예: 레벨당 5% 확률 증가, 1000골드 추가 수수료)
-        float successBonus = (_blacksmith.JobLevel - 1) * 0.05f;
-        long serviceFee = (_blacksmith.JobLevel - 1) * 1000;
+        float successBonus = (blacksmith.JobLevel - 1) * 0.05f;
+        long serviceFee = (blacksmith.JobLevel - 1) * 1000;
         long totalCost = stepConfig.Amount + serviceFee;
 
         // [판단] 자금 여유 체크
-        if (_requester.Gold < totalCost * 2) return;
+        if (requester.Gold < totalCost * 2) return;
 
         // 3. 결제 및 실행
-        if (_requester.PayGold(totalCost))
+        if (requester.PayGold(totalCost))
         {
             // 수수료는 대장장이에게 지급 (경제 순환)
-            if (serviceFee > 0) _blacksmith.AddGold(serviceFee);
+            if (serviceFee > 0) blacksmith.AddGold(serviceFee);
 
             float finalProb = Mathf.Clamp(stepConfig.Prob + successBonus, 0, 0.95f); // 최대 95%
 
@@ -149,22 +152,22 @@ public static class RuneEvaluationUtil
             {
                 targetRune.UnlockedBonusSlots++;
                 AddRandomSubStatToRune(targetRune);
-                _requester.RefreshDerivedStats();
-                _requester.ShowBubbleText("역시 장인의 솜씨야! 성공!");
-                _blacksmith.ShowBubbleText("이 정도쯤이야, 식은 죽 먹기지.");
+                requester.RefreshDerivedStats();
+                _requesterObj.ShowBubbleText("역시 장인의 솜씨야! 성공!");
+                _blacksmithObj.ShowBubbleText("이 정도쯤이야, 식은 죽 먹기지.");
             }
             else
             {
                 targetRune.IsLocked = true;
-                _requester.ShowBubbleText("돈만 날렸잖아! 이게 뭐야!");
-                _blacksmith.ShowBubbleText("미안하구만... 운이 없었어.");
+                _requesterObj.ShowBubbleText("돈만 날렸잖아! 이게 뭐야!");
+                _blacksmithObj.ShowBubbleText("미안하구만... 운이 없었어.");
             }
         }
     }
 
     private static void AddRandomSubStatToRune(RuneInventoryItemData _rune)
     {
-        _rune.SubStats.Add(new StatModifier 
+        _rune.SubStats.Add(new() 
         { 
             StatType = (StatType)UnityEngine.Random.Range((int)StatType.STR, (int)StatType.WeightCapacity), 
             Value = UnityEngine.Random.Range(1, 10), 

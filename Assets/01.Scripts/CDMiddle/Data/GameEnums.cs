@@ -41,6 +41,7 @@ public enum StatType
     Crit_Rate, Crit_Dmg,
     MoveSpeed, ActionSpeed,
     WeightCapacity, SearchRange,
+    Crafting,
 
     // 소모성 상태 스탯 (Consumable)
     HP, Energy, Stress

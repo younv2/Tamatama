@@ -51,7 +51,6 @@ MonoBehaviour:
     - Dungeon
     - Job
     - EggCollection
-    - Rune
     IsSplitFiles: 1
     GroupByColumn: 
     KeyColumn: 

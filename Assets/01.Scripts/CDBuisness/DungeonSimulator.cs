@@ -23,6 +23,8 @@ public class DungeonSimulator
     private float m_MaxPartyHP => m_Party.Sum(t => t.HP.MaxValue);
 
     private List<BaseInventoryItemData> m_LootItems = new List<BaseInventoryItemData>();
+    public List<BaseInventoryItemData> LootItems => m_LootItems;
+    public long EarnedGold { get; private set; }
     private bool m_IsManualRetreat = false;
     private bool m_IsSimulating = false;
 

@@ -75,7 +75,7 @@ public class TamaBehavior
 
                 if (workingBlacksmith != null)
                 {
-                    RuneEvaluationUtil.TrySelfEnhanceRune(m_Data, workingBlacksmith.Data);
+                    RuneEvaluationUtil.TrySelfEnhanceRune(m_Owner, workingBlacksmith);
                     return BTStatus.Success;
                 }
             }
