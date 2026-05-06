@@ -70,7 +70,7 @@ public class TamaBehavior
             {
                 var blacksmiths = Object.FindObjectsByType<TamaObject>(FindObjectsSortMode.None);
                 var workingBlacksmith = blacksmiths.FirstOrDefault(t => 
-                    t.Data.JobId == "Blacksmith" && 
+                    t.Data.JobType == JobType.Blacksmith && 
                     Vector3.Distance(t.transform.position, forge.transform.position) < 2.0f);
 
                 if (workingBlacksmith != null)

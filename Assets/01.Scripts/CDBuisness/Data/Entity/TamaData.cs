@@ -51,7 +51,17 @@ public class TamaData
     public List<string> RandomSkills = new List<string>();
     public List<string> ElectiveSkills = new List<string>();
 
-    [DefaultValue("Novice")] public string JobId = "Novice";
+    [DefaultValue(JobType.Novice)] public JobType JobType = JobType.Novice;
+    [JsonIgnore] public string JobId => JobType.ToString();
+    
+    [JsonIgnore] public JobSettingDataElement JobData 
+    {
+        get
+        {
+            if (DataManager.Instance == null) return null;
+            return DataManager.Instance.GameData.JobSettingData.JobDataDic.GetValueOrDefault(JobId);
+        }
+    }
     [DefaultValue(1)] public int JobLevel = 1;
     [DefaultValue(0f)] public float JobExp = 0;
 

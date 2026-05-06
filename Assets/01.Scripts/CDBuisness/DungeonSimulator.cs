@@ -51,9 +51,13 @@ public class DungeonSimulator
         m_TotalSTR = m_TotalAGI = m_TotalINT = m_TotalLUK = m_TotalVIT = m_TotalEND = 0;
         foreach (var tama in m_Party)
         {
-            m_TotalSTR += tama.STR;
-            m_TotalAGI += tama.AGI;
-            m_TotalINT += tama.INT;
+            // [추가] 전투직(Adventurer, Porter, Scout)은 전투 스탯 1.5배 보너스
+            bool isCombatJob = (tama.JobType == JobType.Adventurer || tama.JobType == JobType.Porter || tama.JobType == JobType.Scout);
+            float bonus = isCombatJob ? 1.5f : 1.0f;
+
+            m_TotalSTR += tama.STR * bonus;
+            m_TotalAGI += tama.AGI * bonus;
+            m_TotalINT += tama.INT * bonus;
             m_TotalLUK += tama.LUK;
             m_TotalVIT += tama.VIT;
             m_TotalEND += tama.END;
@@ -112,7 +116,14 @@ public class DungeonSimulator
         OnStateChanged?.Invoke(); 
         
         foreach (var tama in m_Party)
-            tama.Energy.ChangeCurrentValue(-m_DungeonData.EnergyCostPerRoom);
+        {
+            // [추가] 생활직(전투직 및 Novice 제외)은 에너지 소모 2배
+            bool isCombatJob = (tama.JobType == JobType.Adventurer || tama.JobType == JobType.Porter || tama.JobType == JobType.Scout);
+            bool isNovice = (tama.JobType == JobType.Novice);
+            float energyMult = (isCombatJob || isNovice) ? 1.0f : 2.0f;
+
+            tama.Energy.ChangeCurrentValue(-m_DungeonData.EnergyCostPerRoom * energyMult);
+        }
 
         if (wasExplored)
         {

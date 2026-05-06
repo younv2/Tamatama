@@ -124,6 +124,26 @@ public enum PortraitViewType
     Face,   // 얼굴 크롭
     Full,   // 전신
 }
+
+public enum JobType
+{
+    None = 0,
+    Novice,
+    Adventurer,
+    Porter,
+    Scout,
+    Police,
+    Blacksmith,
+    Chef,
+    Alchemist,
+    Merchant,
+    Doctor,
+    Farmer,
+    Architect,
+    Scholar,
+    Bard,
+    Priest
+}
 #endregion
 
 #region Item & Economy Enums

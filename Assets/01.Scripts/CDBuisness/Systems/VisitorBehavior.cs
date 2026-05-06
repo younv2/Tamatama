@@ -39,7 +39,7 @@ public class VisitorBehavior : MonoBehaviour
             if (target.BuildingData.SettingData.InteractionType == BuildingInteractionType.Work)
             {
                 var blacksmith = Object.FindObjectsByType<TamaObject>(FindObjectsSortMode.None)
-                    .FirstOrDefault(t => t.Data.JobId == "Blacksmith" && 
+                    .FirstOrDefault(t => t.Data.JobType == JobType.Blacksmith && 
                                        Vector3.Distance(t.transform.position, target.transform.position) < 3.0f);
 
                 if (blacksmith != null)

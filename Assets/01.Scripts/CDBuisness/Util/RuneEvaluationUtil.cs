@@ -15,7 +15,7 @@ public static class RuneEvaluationUtil
     {
         if (_tama == null || _rune == null) return 0f;
 
-        var jobData = DataManager.Instance.GameData.JobSettingData.JobDataDic.GetValueOrDefault(_tama.JobId);
+        var jobData = _tama.JobData;
         if (jobData == null) return 0f;
 
         float totalScore = 0f;

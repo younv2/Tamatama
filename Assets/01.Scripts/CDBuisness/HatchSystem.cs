@@ -217,6 +217,32 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
         newChar.Energy.Refresh(true);
 
         newChar.Aptitude = (AptitudeType)UnityEngine.Random.Range(0, 3);
+
+        // [추가] 직업 할당 (Novice 1%, 전문직 99% 균등 분배)
+        float rand = UnityEngine.Random.value;
+        if (rand < 0.01f) // 1% 확률로 Novice
+        {
+            newChar.JobType = JobType.Novice;
+        }
+        else // 나머지 99% 확률로 전문직 중 하나
+        {
+            // None과 Novice를 제외한 실제 전문직 중 선택
+            var jobTypes = Enum.GetValues(typeof(JobType))
+                               .Cast<JobType>()
+                               .Where(j => j != JobType.None && j != JobType.Novice)
+                               .ToList();
+                               
+            if (jobTypes.Count > 0)
+            {
+                newChar.JobType = jobTypes[UnityEngine.Random.Range(0, jobTypes.Count)];
+            }
+            else
+            {
+                newChar.JobType = JobType.Novice;
+            }
+        }
+        CDLogger.Log($"[부화] {newChar.Name}의 직업이 {newChar.JobType}로 결정되었습니다.", CDLogType.Gameplay);
+
         GenerateVisualDNA(newChar, raceData, eggDetail); 
 
         // [추가] 수집률 업데이트 (방금 태어난 타마의 파츠 등록)
