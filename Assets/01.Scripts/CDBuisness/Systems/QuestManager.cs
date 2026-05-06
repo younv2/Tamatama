@@ -20,7 +20,7 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
     public async UniTask InitAsync()
     {
         await UniTask.WaitUntil(() => DataManager.Instance != null && DataManager.Instance.IsInit);
-        
+
         LoadActiveQuest();
         SubscribeEvents();
 
