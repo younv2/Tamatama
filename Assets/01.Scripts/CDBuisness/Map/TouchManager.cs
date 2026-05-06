@@ -299,8 +299,7 @@ public class TouchManager : MonoSingleton<TouchManager>
         if (entity != null)
         {
             CDLogger.Log($"건물 클릭됨: {entity.EntityId}", CDLogType.UI);
-            // 여기에 건물의 종류에 따른 팝업 호출 로직 추가 가능
-            // 예: entity.OnClicked();
+            entity.OnClicked();
             return;
         }
 

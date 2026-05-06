@@ -20,9 +20,54 @@ public class BuildingData
         m_SettingData = _settingData;
     }
 
-    public void Upgrade()
+    public void RefreshSettingData()
     {
+        var newData = DataManager.Instance.GameData.BuildingSettingData.GetLevelData(Id, Level);
+        if (newData != null)
+        {
+            m_SettingData = newData;
+        }
+    }
+
+    public bool CanUpgrade(out BuildingSettingDataElement _nextLevelData)
+    {
+        _nextLevelData = DataManager.Instance.GameData.BuildingSettingData.GetLevelData(Id, Level + 1);
+        if (_nextLevelData == null) return false; // 다음 레벨 데이터 없음 (만렙)
+
+        // 비용 체크
+        foreach (var cost in _nextLevelData.BuildCost)
+        {
+            if (cost.Key.ToLower() == "gold")
+            {
+                if (DataManager.Instance.PlayerData.Gold < cost.Value) return false;
+            }
+            else
+            {
+                if (PlayerInventoryUtil.GetItemCount(cost.Key) < cost.Value) return false;
+            }
+        }
+
+        return true;
+    }
+
+    public bool TryUpgrade()
+    {
+        if (!CanUpgrade(out var nextData)) return false;
+
+        // 비용 지불
+        foreach (var cost in nextData.BuildCost)
+        {
+            if (cost.Key.ToLower() == "gold") DataManager.Instance.PlayerData.UseGold((long)cost.Value);
+            else PlayerInventoryUtil.RemoveItem(cost.Key, (int)cost.Value);
+        }
+
         m_SaveData.Level++;
-        CDLogger.Log($"{Id} 건물 레벨업! (현재: {m_SaveData.Level})", CDLogType.Gameplay);
+        m_SettingData = nextData;
+
+        CDLogger.Log($"{Id} 건물 레벨업! (Lv.{Level - 1} -> Lv.{Level})", CDLogType.Gameplay);
+        
+        // 데이터 저장
+        DataManager.Instance.SaveData();
+        return true;
     }
 }

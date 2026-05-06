@@ -42,7 +42,7 @@ public class GameData
             LoadDataAsync($"{DataPath}/StatGrade.json", StatGradeSettingData.GradeDatas, StatGradeSettingData.GradeDataDic, d => d.Grade),
             LoadDataAsync($"{DataPath}/Personality.json", PersonalitySettingData.PersonalityDatas, PersonalitySettingData.PersonalityDataDic, d => d.Id),
             LoadDataAsync($"{DataPath}/Skill.json", SkillSettingData.SkillDatas, SkillSettingData.SkillDataDic, d => d.Id),
-            LoadDataAsync($"{DataPath}/Building.json", BuildingSettingData.BuildingDatas, BuildingSettingData.BuildingDataDic, d => d.Id),
+            LoadDataAsync($"{DataPath}/Building.json", BuildingSettingData.BuildingDatas, null, d => d.Id), // Dic은 Init에서 수동 생성
             LoadDataAsync($"{DataPath}/Dungeon.json", DungeonSettingData.DungeonDatas, DungeonSettingData.DungeonDataDic, d => d.Id),
             LoadDataAsync($"{DataPath}/Quest.json", QuestSettingData.QuestDatas, QuestSettingData.QuestDataDic, d => d.Id),
             LoadGroupedDataAsync($"{DataPath}/Dialogue.json", DialogueSettingData.DialogueGroupDic, d => d.GroupId),
@@ -66,6 +66,7 @@ public class GameData
         QuestSettingData.Init();
         DialogueSettingData.Init();
         ContentUnlockSettingData.Init();
+        BuildingSettingData.Init();
 
         CDLogger.Log("게임 데이터 초기화 완료", CDLogType.System);
     }

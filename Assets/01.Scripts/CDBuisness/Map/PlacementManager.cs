@@ -81,8 +81,9 @@ public class PlacementManager : Singleton<PlacementManager>
 
         if (GridManager.Instance.CanPlace(cellPos, m_CurrentPreview.Size))
         {
-            // [추가] 실제 배치 시점에 데이터 생성 및 초기화
-            if (DataManager.Instance.GameData.BuildingSettingData.BuildingDataDic.TryGetValue(m_CurrentPreview.EntityId, out var settingData))
+            // [추가] 실제 배치 시점에 데이터 생성 및 초기화 (신규 건물은 Level 1)
+            var settingData = DataManager.Instance.GameData.BuildingSettingData.GetLevelData(m_CurrentPreview.EntityId, 1);
+            if (settingData != null)
             {
                 var saveData = new BuildingSaveData { BuildingId = settingData.Id, Origin = cellPos, Level = 1 };
                 var buildingData = new BuildingData(saveData, settingData);

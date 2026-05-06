@@ -35,4 +35,6 @@ public abstract class GridEntity : MonoBehaviour
     // 타마가 상호작용을 시작할 때 호출될 가상 메서드
     public virtual void OnInteractionStart(TamaObject _tama) { }
     public virtual void OnInteractionEnd(TamaObject _tama) { }
+
+    public virtual void OnClicked() { }
 }

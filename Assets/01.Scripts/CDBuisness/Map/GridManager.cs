@@ -58,7 +58,8 @@ public class GridManager : Singleton<GridManager>, IInitializable
 
         foreach (var saveInfo in playerData.PlacedBuildings)
         {
-            if (DataManager.Instance.GameData.BuildingSettingData.BuildingDataDic.TryGetValue(saveInfo.BuildingId, out var settingData))
+            var settingData = DataManager.Instance.GameData.BuildingSettingData.GetLevelData(saveInfo.BuildingId, saveInfo.Level);
+            if (settingData != null)
             {
                 GameObject go = new GameObject($"Building_{settingData.Id}");
                 var building = go.AddComponent<BuildingObject>();

@@ -125,6 +125,43 @@ public static class PlayerInventoryUtil
 
         return true;
     }
+
+    /// <summary>
+    /// 아이템 효과 발동 없이 단순히 개수만 차감합니다. (건설 비용 등)
+    /// </summary>
+    public static bool RemoveItem(string _itemId, long _count)
+    {
+        if (_count <= 0) return true;
+
+        if (!ItemMetaDataUtil.IsValidItemId(_itemId))
+        {
+            CDLogger.LogError($"존재하지 않는 아이템 ID : {_itemId}");
+            return false;
+        }
+
+        ItemType type = ItemMetaDataUtil.GetItemTypeInId(_itemId);
+        var playerInventory = DataManager.Instance.PlayerData.InventoryData.ItemDatas;
+
+        if (!playerInventory.TryGetValue(type, out var itemList))
+        {
+            return false;
+        }
+
+        var existingItem = itemList.Find(x => x.Id == _itemId);
+        if (existingItem == null || existingItem.Count < _count)
+        {
+            return false;
+        }
+
+        existingItem.Count -= _count;
+        if (existingItem.Count <= 0)
+        {
+            itemList.Remove(existingItem);
+        }
+
+        EventBus.Publish(new InventoryUpdateEvent { UpdatedItemId = _itemId });
+        return true;
+    }
     #endregion
 
     #region Inventory Queries (인벤토리 조회)

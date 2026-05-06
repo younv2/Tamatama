@@ -8,7 +8,31 @@ using UnityEngine;
 public class BuildingSettingData
 {
     public List<BuildingSettingDataElement> BuildingDatas = new();
-    public Dictionary<string, BuildingSettingDataElement> BuildingDataDic = new();
+    
+    // BuildingId -> Level -> Data
+    [JsonIgnore] public Dictionary<string, Dictionary<int, BuildingSettingDataElement>> BuildingLevelDic = new();
+
+    public void Init()
+    {
+        BuildingLevelDic.Clear();
+        foreach (var data in BuildingDatas)
+        {
+            if (!BuildingLevelDic.ContainsKey(data.Id))
+            {
+                BuildingLevelDic.Add(data.Id, new Dictionary<int, BuildingSettingDataElement>());
+            }
+            BuildingLevelDic[data.Id][data.Level] = data;
+        }
+    }
+
+    public BuildingSettingDataElement GetLevelData(string _id, int _level)
+    {
+        if (BuildingLevelDic.TryGetValue(_id, out var levels))
+        {
+            return levels.GetValueOrDefault(_level);
+        }
+        return null;
+    }
 }
 
 [Serializable]
