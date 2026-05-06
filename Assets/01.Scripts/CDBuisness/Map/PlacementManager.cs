@@ -29,6 +29,10 @@ public class PlacementManager : Singleton<PlacementManager>
 
         m_IsPlacementMode = true;
 
+        // [추가] 배치 모드 진입 시 UI 숨김
+        UIManager.Instance.HideUI<GlobalNavigationBar>();
+        UIManager.Instance.HideUI<HUD>();
+
         // 터치 매니저 모드 변경
         TouchManager.Instance.SetInputMode(GameInputMode.Placement);
 
@@ -93,6 +97,9 @@ public class PlacementManager : Singleton<PlacementManager>
                 
                 // 터치 매니저 모드 원복
                 TouchManager.Instance.SetInputMode(GameInputMode.Normal);
+
+                // [추가] UI 복구
+                RestoreUI();
             }
         }
         else
@@ -106,7 +113,17 @@ public class PlacementManager : Singleton<PlacementManager>
         if (m_CurrentPreview != null) Object.Destroy(m_CurrentPreview.gameObject);
         m_IsPlacementMode = false;
         TouchManager.Instance.SetInputMode(GameInputMode.Normal);
+        
+        // [추가] UI 복구
+        RestoreUI();
+
         CDLogger.Log("배치 모드 취소", CDLogType.Gameplay);
+    }
+
+    private void RestoreUI()
+    {
+        UIManager.Instance.ShowUI<GlobalNavigationBar>(CanvasType.GNB);
+        UIManager.Instance.ShowUI<HUD>(CanvasType.HUD);
     }
 
     private Sprite CreatePlaceholderSprite()
