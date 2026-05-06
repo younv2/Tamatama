@@ -92,6 +92,13 @@ public class PlacementManager : Singleton<PlacementManager>
             if (GridManager.Instance.PlaceEntity(m_CurrentPreview, cellPos))
             {
                 CDLogger.Log($"건물 배치 성공: {cellPos}", CDLogType.Gameplay);
+                
+                // [추가] 건물 배치 이벤트 발행
+                EventBus.Publish(new BuildingPlacedEvent { 
+                    BuildingId = m_CurrentPreview.EntityId, 
+                    Position = cellPos 
+                });
+
                 m_CurrentPreview = null;
                 m_IsPlacementMode = false;
                 

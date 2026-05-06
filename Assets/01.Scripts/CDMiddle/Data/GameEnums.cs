@@ -144,6 +144,16 @@ public enum JobType
     Bard,
     Priest
 }
+
+public enum QuestType
+{
+    None = 0,
+    Build,          // 특정 건물 건설
+    Hatch,          // 타마 부화
+    CollectItem,    // 특정 아이템 수집
+    Population,     // 특정 인구수 도달
+    DungeonClear,   // 던전 클리어
+}
 #endregion
 
 #region Item & Economy Enums

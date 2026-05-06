@@ -51,6 +51,9 @@ MonoBehaviour:
     - Dungeon
     - Job
     - EggCollection
+    - Quest
+    - Dialogue
+    - ContentUnlock
     IsSplitFiles: 1
     GroupByColumn: 
     KeyColumn: 

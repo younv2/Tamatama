@@ -22,6 +22,9 @@ public class GameData
     public BuildingSettingData BuildingSettingData = new();
     public DungeonSettingData DungeonSettingData = new();
     public RuneSettingData RuneSettingData = new();
+    public QuestSettingData QuestSettingData = new();
+    public DialogueSettingData DialogueSettingData = new();
+    public ContentUnlockSettingData ContentUnlockSettingData = new();
 
     public async UniTask InitAsync()
     {
@@ -41,6 +44,9 @@ public class GameData
             LoadDataAsync($"{DataPath}/Skill.json", SkillSettingData.SkillDatas, SkillSettingData.SkillDataDic, d => d.Id),
             LoadDataAsync($"{DataPath}/Building.json", BuildingSettingData.BuildingDatas, BuildingSettingData.BuildingDataDic, d => d.Id),
             LoadDataAsync($"{DataPath}/Dungeon.json", DungeonSettingData.DungeonDatas, DungeonSettingData.DungeonDataDic, d => d.Id),
+            LoadDataAsync($"{DataPath}/Quest.json", QuestSettingData.QuestDatas, QuestSettingData.QuestDataDic, d => d.Id),
+            LoadGroupedDataAsync($"{DataPath}/Dialogue.json", DialogueSettingData.DialogueGroupDic, d => d.GroupId),
+            LoadDataAsync($"{DataPath}/ContentUnlock.json", ContentUnlockSettingData.ContentUnlockDatas, ContentUnlockSettingData.ContentUnlockDataDic, d => d.Id),
             
             // 룬 데이터 로드 (중첩 딕셔너리 구조 직접 파싱)
             UniTask.Create(async () => {
@@ -55,6 +61,11 @@ public class GameData
             // ⭐ [NEW] 그룹화 데이터 로드 (VisualParts 전용)
             LoadGroupedDataAsync($"{DataPath}/VisualParts.json", VisualPartsSettingData.PartsByCategoryDic, d => d.Category)
         );
+
+        // 추가 초기화 로직 (사전 계산된 딕셔너리 등)
+        QuestSettingData.Init();
+        DialogueSettingData.Init();
+        ContentUnlockSettingData.Init();
 
         CDLogger.Log("게임 데이터 초기화 완료", CDLogType.System);
     }

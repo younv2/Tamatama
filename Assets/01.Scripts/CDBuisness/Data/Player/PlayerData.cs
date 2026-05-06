@@ -32,6 +32,11 @@ public class PlayerData
     [JsonProperty("Hatch")] public HatchData HatchData { get; private set; } = new();
     [JsonProperty("Inventory")] public InventoryData InventoryData { get; private set; } = new();
     [JsonProperty("Encyclopedia")] public EggEncyclopediaData EggEncyclopedia { get; private set; } = new();
+    [JsonProperty("VillageLogs")] public List<VillageLogEntry> VillageLogs = new();
+    
+    [JsonProperty("ActiveQuestId")] public string ActiveQuestId;
+    [JsonProperty("QuestProgress")] public int QuestProgress;
+    [JsonProperty("CompletedQuestIds")] public List<string> CompletedQuestIds = new();
 
     [JsonProperty("IsNewUser")] public bool IsNewUser = true;
 

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using CD.Core;
 using Cysharp.Threading.Tasks;
+using System.Linq;
 
 /// <summary>
 /// 던전 데이터를 관리하고 탐험 로직을 총괄하는 매니저
@@ -46,7 +47,7 @@ public class DungeonManager : Singleton<DungeonManager>, IInitializable
         
         CDLogger.Log($"[DungeonManager] {_party.Count}명의 타마 파견 시작.", CDLogType.Gameplay);
 
-        var tamaObjs = TamaManager.Instance.GetTamaObjects(_party);
+        List<TamaObject> tamaObjs = TamaManager.Instance.GetTamaObjects(_party);
         if (tamaObjs.Count == 0) return;
 
         // 1. 게이트 입장 연출
@@ -65,6 +66,13 @@ public class DungeonManager : Singleton<DungeonManager>, IInitializable
 
         // 시뮬레이션 시작 (비동기)
         await simulator.StartSimulationAsync(default);
+
+        // [추가] 던전 클리어 역사 기록 (성공 시)
+        // 일단 HP가 남은 대원이 있으면 성공으로 간주하는 로직 (나중엔 simulator 내부 성공여부 판정 활용 가능)
+        if (tamaObjs.Any(t => t.Data.HP.CurrentValue > 0))
+        {
+            VillageHistoryManager.Instance.RecordEvent("VillageHistory_DungeonClear", _data.Id);
+        }
 
         // 3. 탐험 종료 후 전리품 및 골드 분배 (살아있는 대원만)
         m_ActiveSimulators.Remove(simulator);

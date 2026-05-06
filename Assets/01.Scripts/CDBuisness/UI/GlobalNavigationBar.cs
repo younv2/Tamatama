@@ -99,6 +99,16 @@ public class GlobalNavigationBar : BaseUI
         }
 
         GNBType targetType = (GNBType)m_ToggleButtonGroup.SelectedIndex;
+
+        // [추가] 해금 여부 체크
+        string contentKey = $"GNB_{targetType}";
+        if (!ContentUnlockUtil.IsUnlocked(contentKey, true))
+        {
+            m_ToggleButtonGroup.DeselectAll(); // 선택 해제
+            UpdateUI(GNBType.None); // 팝업 닫기/초기화
+            return;
+        }
+
         UpdateUI(targetType);
     }
 }

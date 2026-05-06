@@ -12,25 +12,39 @@ public class HUD : BaseUI
     [SerializeField] private CDButton m_DungeonBtn;
     [SerializeField] private CDButton m_DungeonPreviewBtn;
     [SerializeField] private CDButton m_EncyclopediaBtn;
+    [SerializeField] private CDButton m_VillageHistoryBtn;
+    [SerializeField] private QuestTrackerUI m_QuestTracker;
 
 
     public override void OnInit()
     {
         SetButtonCallback();
         InitItemBars();
+        
+        if (m_QuestTracker != null) m_QuestTracker.Init();
+
         UpdateUI();
     }
     private void SetButtonCallback()
     {
         m_DungeonBtn.SetOnClickCallback((_) => {
-            UIManager.Instance.ShowPopup<DungeonListPopup>(CanvasType.HUD_Overlay);
+            if (ContentUnlockUtil.IsUnlocked("HUD_Dungeon", true))
+            {
+                UIManager.Instance.ShowPopup<DungeonListPopup>(CanvasType.HUD_Overlay);
+            }
         });
         m_DungeonPreviewBtn.SetOnClickCallback((_) => {
-            var popup = UIManager.Instance.ShowPopup<DungeonMiniMapPopup>(CanvasType.HUD_Overlay);
-            popup.Init();
+            if (ContentUnlockUtil.IsUnlocked("HUD_Dungeon", true))
+            {
+                var popup = UIManager.Instance.ShowPopup<DungeonMiniMapPopup>(CanvasType.HUD_Overlay);
+                popup.Init();
+            }
         });
         m_EncyclopediaBtn.SetOnClickCallback((_) => {
             UIManager.Instance.ShowPopup<EncyclopediaPopup>(CanvasType.HUD_Overlay);
+        });
+        m_VillageHistoryBtn?.SetOnClickCallback((_) => {
+            UIManager.Instance.ShowPopup<VillageHistoryPopup>(CanvasType.HUD_Overlay);
         });
     }
 
