@@ -511,7 +511,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uB358\uC804"
+  m_text: '[DungeonListPopup::Title]'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 28c974967ceb38e4aa4affcafc1d4028, type: 2}
   m_sharedMaterial: {fileID: -5876338173598151039, guid: 28c974967ceb38e4aa4affcafc1d4028, type: 2}
@@ -1346,7 +1346,7 @@ MonoBehaviour:
   m_DungeonPreviewBtn: {fileID: 922792933729612809}
   m_EncyclopediaBtn: {fileID: 2097175658149350223}
   m_VillageHistoryBtn: {fileID: 0}
-  m_QuestTracker: {fileID: 0}
+  m_QuestTracker: {fileID: 45324678194927838}
 --- !u!1 &4356695880425627459
 GameObject:
   m_ObjectHideFlags: 0
@@ -1484,7 +1484,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uB358\uC804"
+  m_text: '[DungeonListPopup::Title]'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 28c974967ceb38e4aa4affcafc1d4028, type: 2}
   m_sharedMaterial: {fileID: -5876338173598151039, guid: 28c974967ceb38e4aa4affcafc1d4028, type: 2}
@@ -1750,7 +1750,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "\uB358\uC804"
+  m_text: '[DungeonListPopup::Title]'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 28c974967ceb38e4aa4affcafc1d4028, type: 2}
   m_sharedMaterial: {fileID: -5876338173598151039, guid: 28c974967ceb38e4aa4affcafc1d4028, type: 2}

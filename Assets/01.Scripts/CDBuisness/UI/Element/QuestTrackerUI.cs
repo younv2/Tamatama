@@ -9,9 +9,21 @@ public class QuestTrackerUI : BaseUI
 
     public override void OnInit()
     {
+        if (QuestManager.Instance == null) return;
+
         QuestManager.Instance.OnQuestActivated += RefreshUI;
         QuestManager.Instance.OnQuestProgressUpdated += (q, p) => RefreshUI(q);
         QuestManager.Instance.OnQuestCompleted += (q) => gameObject.SetActive(false);
+
+        // [추가] 초기화 시점에 이미 활성화된 퀘스트가 있다면 즉시 표시
+        if (QuestManager.Instance.ActiveQuest != null)
+        {
+            RefreshUI(QuestManager.Instance.ActiveQuest);
+        }
+        else
+        {
+            gameObject.SetActive(false);
+        }
     }
 
     public override void Show()

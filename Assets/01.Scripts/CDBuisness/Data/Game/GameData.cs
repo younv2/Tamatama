@@ -45,7 +45,7 @@ public class GameData
             LoadDataAsync($"{DataPath}/Building.json", BuildingSettingData.BuildingDatas, null, d => d.Id), // Dic은 Init에서 수동 생성
             LoadDataAsync($"{DataPath}/Dungeon.json", DungeonSettingData.DungeonDatas, DungeonSettingData.DungeonDataDic, d => d.Id),
             LoadDataAsync($"{DataPath}/Quest.json", QuestSettingData.QuestDatas, QuestSettingData.QuestDataDic, d => d.Id),
-            LoadGroupedDataAsync($"{DataPath}/Dialogue.json", DialogueSettingData.DialogueGroupDic, d => d.GroupId),
+            LoadGroupedDataAsync($"{DataPath}/Dialogue.json", DialogueSettingData.DialogueDatas, DialogueSettingData.DialogueGroupDic, d => d.GroupId),
             LoadDataAsync($"{DataPath}/ContentUnlock.json", ContentUnlockSettingData.ContentUnlockDatas, ContentUnlockSettingData.ContentUnlockDataDic, d => d.Id),
             
             // 룬 데이터 로드 (중첩 딕셔너리 구조 직접 파싱)
@@ -59,7 +59,7 @@ public class GameData
             }),
             
             // ⭐ [NEW] 그룹화 데이터 로드 (VisualParts 전용)
-            LoadGroupedDataAsync($"{DataPath}/VisualParts.json", VisualPartsSettingData.PartsByCategoryDic, d => d.Category)
+            LoadGroupedDataAsync($"{DataPath}/VisualParts.json", VisualPartsSettingData.PartsDatas, VisualPartsSettingData.PartsByCategoryDic, d => d.Category)
         );
 
         // 추가 초기화 로직 (사전 계산된 딕셔너리 등)
@@ -99,12 +99,15 @@ public class GameData
     /// </summary>
     private async UniTask LoadGroupedDataAsync<TElement, TKey>(
         string path, 
+        List<TElement> targetList,
         Dictionary<TKey, List<TElement>> targetDic, 
         Func<TElement, TKey> keySelector)
     {
         var list = await JsonParser.ParseJsonToObjectByPathAsync<List<TElement>>(path);
         if (list != null)
         {
+            targetList?.Clear();
+            targetList?.AddRange(list);
             targetDic?.Clear();
             foreach (var data in list)
             {

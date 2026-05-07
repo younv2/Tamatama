@@ -6,8 +6,15 @@ using CD.Core;
 [Serializable]
 public class VisualPartsSettingData
 {
-    // 리스트를 제거하고 카테고리별 분류 딕셔너리만 남깁니다.
+    public List<VisualPartsSettingDataElement> PartsDatas = new();
+    
+    // Category -> List<Elements>
     public Dictionary<VisualPartType, List<VisualPartsSettingDataElement>> PartsByCategoryDic = new();
+
+    public void Init()
+    {
+        // 로직 필요 시 추가
+    }
 }
 
 [Serializable]
