@@ -60,15 +60,18 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
         var allQuests = DataManager.Instance.GameData.QuestSettingData.QuestDatas;
         QuestSettingDataElement nextQuest = null;
 
-        if (m_ActiveQuest == null)
+        if (m_ActiveQuest == null || DataManager.Instance.PlayerData.CompletedQuestIds.Contains(m_ActiveQuest.Id))
         {
-            // 첫 번째 퀘스트 (PrevQuestId가 없는 것)
-            nextQuest = allQuests.FirstOrDefault(q => string.IsNullOrEmpty(q.PrevQuestId));
-        }
-        else
-        {
-            // 현재 퀘스트의 다음 퀘스트 찾기
-            nextQuest = allQuests.FirstOrDefault(q => q.PrevQuestId == m_ActiveQuest.Id);
+            if (m_ActiveQuest == null)
+            {
+                // 첫 번째 퀘스트 (PrevQuestId가 없는 것)
+                nextQuest = allQuests.FirstOrDefault(q => string.IsNullOrEmpty(q.PrevQuestId));
+            }
+            else
+            {
+                // 현재 완료된 퀘스트의 다음 퀘스트 찾기
+                nextQuest = allQuests.FirstOrDefault(q => q.PrevQuestId == m_ActiveQuest.Id);
+            }
         }
 
         if (nextQuest != null)
@@ -99,7 +102,7 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
 
     private void CheckProgress()
     {
-        if (m_ActiveQuest == null) return;
+        if (m_ActiveQuest == null || DataManager.Instance.PlayerData.CompletedQuestIds.Contains(m_ActiveQuest.Id)) return;
 
         // 현재 퀘스트 타입에 따라 실시간 진척도 재계산
         int currentCount = 0;
@@ -124,7 +127,7 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
 
     private void UpdateProgress(int _count)
     {
-        if (m_ActiveQuest == null) return;
+        if (m_ActiveQuest == null || DataManager.Instance.PlayerData.CompletedQuestIds.Contains(m_ActiveQuest.Id)) return;
 
         DataManager.Instance.PlayerData.QuestProgress = _count;
         OnQuestProgressUpdated?.Invoke(m_ActiveQuest, _count);
@@ -141,7 +144,13 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
         
         var completedQuest = m_ActiveQuest;
         
-        // 보상 지급
+        // 1. 완료 목록에 저장
+        if (!DataManager.Instance.PlayerData.CompletedQuestIds.Contains(completedQuest.Id))
+        {
+            DataManager.Instance.PlayerData.CompletedQuestIds.Add(completedQuest.Id);
+        }
+
+        // 2. 실제 보상 지급
         foreach (var reward in completedQuest.Rewards)
         {
             if (reward.Key.ToLower() == "gold") DataManager.Instance.PlayerData.AddGold(reward.Value);
@@ -150,23 +159,43 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
 
         OnQuestCompleted?.Invoke(completedQuest);
 
-        // 종료 다이얼로그 재생 후 다음 퀘스트로
-        if (!string.IsNullOrEmpty(completedQuest.EndDialogId))
-        {
-            DialogueManager.Instance.StartDialogue(completedQuest.EndDialogId);
-            // 다이얼로그가 끝나면 다음 퀘스트를 시작하도록 이벤트 구독
-            DialogueManager.Instance.OnDialogueEnded -= OnDialogueEndedAfterComplete;
-            DialogueManager.Instance.OnDialogueEnded += OnDialogueEndedAfterComplete;
-        }
-        else
-        {
-            StartNextMainQuest();
-        }
+        // 3. 기능 해금 체크
+        CheckFeatureUnlock(completedQuest.Id);
+
+        // 4. 연출 시퀀스 시작 (다이얼로그 -> 보상 팝업 -> 다음 퀘스트)
+        ProcessCompleteSequence(completedQuest).Forget();
     }
 
-    private void OnDialogueEndedAfterComplete()
+    private async UniTaskVoid ProcessCompleteSequence(QuestSettingDataElement _quest)
     {
-        DialogueManager.Instance.OnDialogueEnded -= OnDialogueEndedAfterComplete;
+        // 4-1. 종료 다이얼로그 재생 (있을 경우)
+        if (!string.IsNullOrEmpty(_quest.EndDialogId))
+        {
+            var tcs = new UniTaskCompletionSource();
+            Action onEnd = null;
+            onEnd = () => {
+                DialogueManager.Instance.OnDialogueEnded -= onEnd;
+                tcs.TrySetResult();
+            };
+            DialogueManager.Instance.OnDialogueEnded += onEnd;
+            DialogueManager.Instance.StartDialogue(_quest.EndDialogId);
+            
+            await tcs.Task; // 대화가 끝날 때까지 대기
+        }
+
+        // 4-2. 보상 팝업 연출
+        if (_quest.Rewards.Count > 0)
+        {
+            var rewardPopup = UIManager.Instance.ShowPopup<RewardPopup>(CanvasType.System_Overlay);
+            if (rewardPopup != null)
+            {
+                var tcs = new UniTaskCompletionSource();
+                await rewardPopup.SetData(_quest.Rewards, () => tcs.TrySetResult());
+                await tcs.Task; // 유저가 확인 버튼을 누를 때까지 대기
+            }
+        }
+
+        // 4-3. 다음 퀘스트 시작
         StartNextMainQuest();
     }
 

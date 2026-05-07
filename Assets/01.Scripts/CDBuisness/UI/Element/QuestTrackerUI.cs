@@ -6,6 +6,7 @@ public class QuestTrackerUI : BaseUI
 {
     [SerializeField] private TextUI m_QuestTitleText;
     [SerializeField] private TextUI m_ProgressText;
+    [SerializeField] private CDButton m_ClickArea;
 
     public override void OnInit()
     {
@@ -14,6 +15,11 @@ public class QuestTrackerUI : BaseUI
         QuestManager.Instance.OnQuestActivated += RefreshUI;
         QuestManager.Instance.OnQuestProgressUpdated += (q, p) => RefreshUI(q);
         QuestManager.Instance.OnQuestCompleted += (q) => gameObject.SetActive(false);
+
+        // [추가] 클릭 시 상세 정보 팝업 열기
+        m_ClickArea?.SetOnClickCallback((_) => {
+            UIManager.Instance.ShowPopup<QuestDetailPopup>(CanvasType.HUD_Overlay);
+        });
 
         // [추가] 초기화 시점에 이미 활성화된 퀘스트가 있다면 즉시 표시
         if (QuestManager.Instance.ActiveQuest != null)
