@@ -43,7 +43,8 @@ public class DungeonDetailPopup : BasePopup
         if (m_Data == null) return;
 
         // 1. 던전 정보 갱신
-        m_DungeonTitle.text = LocalizingManager.Instance.GetText("DungeonName",m_Data.Id);
+        m_DungeonTitle.text = LocalizingManager.Instance.GetText("DungeonName", m_Data.Id);
+        if (m_DungeonDesc != null) m_DungeonDesc.text = LocalizingManager.Instance.GetText("DungeonDesc", m_Data.Id);
         m_DifficultyInfo.text = $"방 개수: {m_Data.RoomCount} | 험난함: {m_Data.EnergyCostPerRoom:F1}";
 
         // 2. 타마 목록 갱신

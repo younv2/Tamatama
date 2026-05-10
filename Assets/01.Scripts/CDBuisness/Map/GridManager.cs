@@ -157,7 +157,14 @@ public class GridManager : Singleton<GridManager>, IInitializable
         _entity.transform.position = CellToWorld(_origin);
         m_PlacedEntities.Add(_entity);
 
-        if (_shouldSave) SaveBuildings();
+        if (_shouldSave)
+        {
+            if (_entity is BuildingObject building)
+            {
+                VillageHistoryManager.Instance.RecordEvent("VillageHistory_BuildingPlaced", building.BuildingData.SettingData.Id);
+            }
+            SaveBuildings();
+        }
         return true;
     }
 

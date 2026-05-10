@@ -22,10 +22,37 @@ public class VillageHistoryLogSlot : BaseSlot
         // 2. 내용 로컬라이징 및 파라미터 적용
         if (m_ContentText != null)
         {
-            // LocalizingManager에서 키를 찾고 파라미터를 채워넣음
-            // 예: "VillageHistory_DungeonClear" -> "{0} 던전을 클리어했습니다!"
+            // LocalizingManager에서 키를 찾음
             string localizedFormat = LocalizingManager.Instance.GetText("VillageHistory", _entry.LogKey);
-            m_ContentText.text = string.Format(localizedFormat, _entry.Params);
+            
+            // 파라미터가 ID일 경우 이름을 찾아 변환 (폴리싱)
+            string[] resolvedParams = new string[_entry.Params.Length];
+            for (int i = 0; i < _entry.Params.Length; i++)
+            {
+                string p = _entry.Params[i];
+                
+                // 건물 이름인 경우
+                if (p.Contains("_") && DataManager.Instance.GameData.BuildingSettingData.BuildingLevelDic.ContainsKey(p))
+                {
+                    resolvedParams[i] = LocalizingManager.Instance.GetText("BuildingName", p);
+                }
+                // 던전 이름인 경우
+                else if (p.StartsWith("dungeon_"))
+                {
+                    resolvedParams[i] = LocalizingManager.Instance.GetText("DungeonName", p);
+                }
+                // 퀘스트 이름인 경우
+                else if (p.StartsWith("Q_"))
+                {
+                    resolvedParams[i] = LocalizingManager.Instance.GetText("QuestTitle", p);
+                }
+                else
+                {
+                    resolvedParams[i] = p;
+                }
+            }
+
+            m_ContentText.text = string.Format(localizedFormat, resolvedParams);
         }
     }
 

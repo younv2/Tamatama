@@ -22,17 +22,19 @@ public class DialogueManager : Singleton<DialogueManager>, IInitializable
         await UniTask.CompletedTask;
     }
 
-    /// <summary>
-    /// 특정 그룹 ID의 다이얼로그를 시작합니다.
-    /// </summary>
     public void StartDialogue(string _groupId)
     {
-        if (string.IsNullOrEmpty(_groupId)) return;
+        if (string.IsNullOrEmpty(_groupId))
+        {
+            OnDialogueEnded?.Invoke();
+            return;
+        }
 
         var lines = DataManager.Instance.GameData.DialogueSettingData.GetDialogueGroup(_groupId);
         if (lines == null || lines.Count == 0)
         {
             CDLogger.LogWarning($"[Dialogue] 그룹 ID '{_groupId}'를 찾을 수 없거나 대사가 없습니다.");
+            OnDialogueEnded?.Invoke();
             return;
         }
 

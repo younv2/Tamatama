@@ -336,6 +336,7 @@ public enum DungeonRoomType
     Start,      // 시작점
     Combat,     // 일반 전투
     UnknownEvent, // [신규] 미지의 이벤트 (럭키/언럭키 미정)
+    Gathering,  // [신규] 채집 노드 (광석, 식물 등)
     Boss        // 최종 보스
 }
 #endregion

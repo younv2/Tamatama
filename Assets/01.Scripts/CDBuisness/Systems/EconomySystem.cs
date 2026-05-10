@@ -117,26 +117,33 @@ public static class EconomySystem
         }
 
         // 3. 유저(시장) 아이템 보유 확인
-        // TODO: PlayerInventoryData에서 실제 수량 체크 로직 필요
-        // 현재는 PlayerInventoryUtil.AddItem만 있으므로 일단 무한하다고 가정하거나 추후 보강
+        if (PlayerInventoryUtil.GetItemCount(_itemId) < _count)
+        {
+            CDLogger.LogWarning($"[시장 판매] 재고 부족: {_itemId} (보유: {PlayerInventoryUtil.GetItemCount(_itemId)}, 필요: {_count})");
+            return false;
+        }
 
         // 4. 정산
         if (_buyer.PayGold(totalSellPrice)) // 유저에게 100% 골드 귀속
         {
-            // 아이템 지급
-            var newItem = new BaseInventoryItemData { Id = _itemId, Count = _count };
-            if (_buyer.AddItem(newItem))
+            // 유저 인벤토리에서 아이템 차감
+            if (PlayerInventoryUtil.RemoveItem(_itemId, _count))
             {
-                // TODO: 유저 인벤토리에서 아이템 차감 로직 필요
-                CDLogger.Log($"[판매 완료] {_buyer.Name}이(가) 시장에서 {_itemId} x{_count}를 {totalSellPrice} Gold에 구매했습니다.", CDLogType.Gameplay);
-                return true;
-            }
-            else
-            {
-                // 지급 실패 시 환불
-                _buyer.AddGold(totalSellPrice);
-                DataManager.Instance.PlayerData.Gold -= totalSellPrice; 
-                return false;
+                // 타마에게 아이템 지급
+                var newItem = new BaseInventoryItemData { Id = _itemId, Count = _count };
+                if (_buyer.AddItem(newItem))
+                {
+                    CDLogger.Log($"[판매 완료] {_buyer.Name}이(가) 시장에서 {_itemId} x{_count}를 {totalSellPrice} Gold에 구매했습니다.", CDLogType.Gameplay);
+                    return true;
+                }
+                else
+                {
+                    // 지급 실패 시 환불
+                    _buyer.AddGold(totalSellPrice);
+                    DataManager.Instance.PlayerData.Gold -= totalSellPrice; 
+                    PlayerInventoryUtil.AddItem(_itemId, _count); // 아이템 롤백
+                    return false;
+                }
             }
         }
 

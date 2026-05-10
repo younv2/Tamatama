@@ -62,16 +62,40 @@ public static class DungeonMapGenerator
 
     private static DungeonRoom CreateRoom(Vector2Int _pos, DungeonSettingDataElement _data, Dictionary<Vector2Int, DungeonRoom> _dic, DungeonMap _map)
     {
-        // 확률에 따라 방 타입 결정 (이벤트 방은 이제 정체를 숨김)
+        // MapTypeChance 기반으로 방 타입 결정
         DungeonRoomType type = DungeonRoomType.Combat;
-        if (Random.value < _data.EventChance)
+        string rewardId = "";
+
+        if (_data.MapTypeChance != null && _data.MapTypeChance.Count > 0)
         {
-            type = DungeonRoomType.UnknownEvent;
+            type = GetRandomRoomType(_data.MapTypeChance);
         }
 
-        DungeonRoom room = new DungeonRoom(_pos, type);
+        // 채집 방일 경우 보상 아이템 결정 (목록 중 하나 랜덤 선택)
+        if (type == DungeonRoomType.Gathering && _data.GatheringLootItem != null && _data.GatheringLootItem.Count > 0)
+        {
+            var keys = new List<string>(_data.GatheringLootItem.Keys);
+            rewardId = keys[Random.Range(0, keys.Count)];
+        }
+
+        DungeonRoom room = new DungeonRoom(_pos, type, rewardId);
         _map.AddRoom(room);
         _dic.Add(_pos, room);
         return room;
+    }
+
+    private static DungeonRoomType GetRandomRoomType(Dictionary<DungeonRoomType, float> _chances)
+    {
+        float total = 0;
+        foreach (var v in _chances.Values) total += v;
+        
+        float rand = Random.Range(0, total);
+        float current = 0;
+        foreach (var kvp in _chances)
+        {
+            current += kvp.Value;
+            if (rand <= current) return kvp.Key;
+        }
+        return DungeonRoomType.Combat;
     }
 }

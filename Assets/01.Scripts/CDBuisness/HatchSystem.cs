@@ -119,7 +119,7 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
                 if (egg.State == HatchState.Hatching && now >= egg.EndTime)
                 {
                     egg.State = HatchState.EndHatch;
-                    EventBus.Publish(new HatchCompleteEvent { NestIdx = i, EggIdx = j });
+                    EventBus.Publish(new HatchCompleteEvent { Type = HatchEventType.Finished, NestIdx = i, EggIdx = j });
                 }
             }
         }
@@ -161,7 +161,7 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
         egg.RaceType = RaceType.None;
         egg.TotalHatchTime = 0;
 
-        EventBus.Publish(new HatchCompleteEvent { NestIdx = _nestIdx, EggIdx = _eggIdx });
+        EventBus.Publish(new HatchCompleteEvent { Type = HatchEventType.Canceled, NestIdx = _nestIdx, EggIdx = _eggIdx });
     }
 
     public void ClaimHatchResult(int _nestIdx, int _eggIdx)
@@ -261,8 +261,11 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
         DataManager.Instance.PlayerData.Characters.Add(newChar);
         TamaManager.Instance.SpawnTama(newChar);
 
+        // [추가] 마을 역사 기록
+        VillageHistoryManager.Instance.RecordEvent("VillageHistory_TamaHatched", newChar.Name, newChar.RaceType.ToString());
+
         egg.State = HatchState.Empty;
-        EventBus.Publish(new HatchCompleteEvent { NestIdx = _nestIdx, EggIdx = _eggIdx });
+        EventBus.Publish(new HatchCompleteEvent { Type = HatchEventType.Claimed, NestIdx = _nestIdx, EggIdx = _eggIdx });
         
         SaveManager.Instance.SaveData("PlayerData", DataManager.Instance.PlayerData);
     }

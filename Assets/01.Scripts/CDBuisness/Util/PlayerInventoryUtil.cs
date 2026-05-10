@@ -18,7 +18,7 @@ public static class PlayerInventoryUtil
         if (!ItemMetaDataUtil.IsValidItemId(_itemId))
         {
             CDLogger.LogError($"Invalid Item Id: {_itemId}");
-            return 0;
+            return _count; // 실패 시 받은 개수 그대로 반환
         }
 
         ItemType type = ItemMetaDataUtil.GetItemTypeInId(_itemId);
@@ -31,39 +31,44 @@ public static class PlayerInventoryUtil
         }
 
         long maxStack = ItemMetaDataUtil.GetItemMaxStack(_itemId);
-        var existingItem = itemList.Find(x => x.Id == _itemId);
+        
+        // 1. 기존에 빈 공간이 있는 슬롯 찾기
+        var existingItem = itemList.Find(x => x.Id == _itemId && x.Count < maxStack);
 
-        // 이미 같은 아이템이 있는 경우 (스택 추가)
         if (existingItem != null)
         {
-            long total = existingItem.Count + _count;
+            long spaceLeft = maxStack - existingItem.Count;
+            long addAmount = Math.Min(_count, spaceLeft);
+            
+            existingItem.Count += addAmount;
+            long remaining = _count - addAmount;
 
-            if (total > maxStack)
+            EventBus.Publish(new InventoryUpdateEvent { UpdatedItemId = _itemId });
+
+            if (remaining > 0)
             {
-                long overflow = total - maxStack;
-                existingItem.Count = maxStack;
-                EventBus.Publish(new InventoryUpdateEvent { UpdatedItemId = _itemId });
-                return overflow; // TODO: 오버플로우된 만큼 AddItem을 한 번 더 호출해서 새 슬롯을 만들지 결정 필요
+                // 남은 수량이 있으면 재귀적으로 다음 슬롯 생성/찾기
+                return AddItem(_itemId, remaining);
             }
-            else
-            {
-                existingItem.Count = total;
-                EventBus.Publish(new InventoryUpdateEvent { UpdatedItemId = _itemId });
-                return 0;
-            }
+            return 0;
         }
-        // 처음 들어오는 아이템인 경우 (새 슬롯 생성)
+        // 2. 공간 있는 슬롯이 없으면 새 슬롯 생성
         else
         {
             long addAmount = Math.Min(_count, maxStack);
-            long overflow = _count - addAmount;
+            long remaining = _count - addAmount;
 
             BaseInventoryItemData itemToAdd = CreateNewItem(_itemId, type);
             itemToAdd.Count = addAmount;
-
             itemList.Add(itemToAdd);
+
             EventBus.Publish(new InventoryUpdateEvent { UpdatedItemId = _itemId });
-            return overflow;
+
+            if (remaining > 0)
+            {
+                return AddItem(_itemId, remaining);
+            }
+            return 0;
         }
     }
     #endregion

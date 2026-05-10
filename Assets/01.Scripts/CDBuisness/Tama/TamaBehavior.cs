@@ -179,17 +179,17 @@ public class TamaBehavior
     {
         m_IsActionRunning = true;
         
-        // 상호작용 시작 시 말풍선 표시
-        string msg = _building.BuildingData.SettingData.InteractionType switch
+        // [수정] 하드코딩된 텍스트를 로컬라이징 키로 교체
+        string interactionKey = _building.BuildingData.SettingData.InteractionType switch
         {
-            BuildingInteractionType.Eat => "배고파! 밥 먹자~",
-            BuildingInteractionType.Rest => "너무 졸려...",
-            BuildingInteractionType.Play => "놀러 가야지!",
-            BuildingInteractionType.Market => "물건 좀 팔아볼까?",
-            BuildingInteractionType.Work => "장비를 더 강하게 만들어야겠어!",
-            _ => "음..."
+            BuildingInteractionType.Eat => "Interaction_Eat",
+            BuildingInteractionType.Rest => "Interaction_Rest",
+            BuildingInteractionType.Play => "Interaction_Play",
+            BuildingInteractionType.Market => "Interaction_Market",
+            BuildingInteractionType.Work => "Interaction_Work",
+            _ => "Interaction_Default"
         };
-        m_Owner.ShowBubbleText(msg);
+        m_Owner.ShowBubbleText(LocalizingManager.Instance.GetText("TamaBubble", interactionKey));
 
         await m_Owner.InteractWithBuilding(_building, m_LoopCts.Token);
         m_IsActionRunning = false;
@@ -199,15 +199,12 @@ public class TamaBehavior
     {
         m_IsActionRunning = true;
         
-        // 방황 중 가끔 무작위 대사 (25% 확률로 상향)
+        // 방황 중 가끔 무작위 대사 (25% 확률)
         if (UnityEngine.Random.Range(0, 100) < 25)
         {
-            string[] chatters = { 
-                "날씨 좋다~", "마을 구경 중!", "룰루랄라~", 
-                "어디로 갈까?", "오늘도 평화롭네.", "졸려워...", 
-                "누가 맛있는 거 안 주나?", "산책은 즐거워!" 
-            };
-            m_Owner.ShowBubbleText(chatters[UnityEngine.Random.Range(0, chatters.Length)]);
+            int randIdx = UnityEngine.Random.Range(1, 9); // 1~8번 대사 중 선택
+            string chatterKey = $"Wander_{randIdx}";
+            m_Owner.ShowBubbleText(LocalizingManager.Instance.GetText("TamaBubble", chatterKey));
         }
 
         await m_Owner.HandleWandering(m_LoopCts.Token);

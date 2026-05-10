@@ -49,9 +49,9 @@ public class VillageHistoryManager : Singleton<VillageHistoryManager>, IInitiali
         if (m_Logs == null) return;
 
         var entry = new VillageLogEntry(_logKey, _params);
-        m_Logs.Insert(0, entry); // 최신 것이 위로
+        m_Logs.Insert(0, entry); // 최신 것이 맨 위(0번 인덱스)
 
-        // 최근 50개만 유지
+        // 최근 50개만 유지 (가장 오래된 마지막 항목들 삭제)
         if (m_Logs.Count > MAX_LOG_COUNT)
         {
             m_Logs.RemoveRange(MAX_LOG_COUNT, m_Logs.Count - MAX_LOG_COUNT);

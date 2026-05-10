@@ -52,6 +52,7 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
         EventBus.Subscribe<BuildingPlacedEvent>(OnBuildingPlaced);
         EventBus.Subscribe<HatchCompleteEvent>(OnHatchCompleted);
         EventBus.Subscribe<InventoryUpdateEvent>(OnInventoryUpdated);
+        EventBus.Subscribe<DungeonClearEvent>(OnDungeonCleared);
         // 필요에 따라 던전 클리어 등 추가 가능
     }
 
@@ -88,6 +89,7 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
         DataManager.Instance.SaveData();
 
         OnQuestActivated?.Invoke(_quest);
+        EventBus.Publish(new QuestActivatedEvent { QuestId = _quest.Id });
         CDLogger.Log($"[Quest] 퀘스트 활성화: {_quest.Id}", CDLogType.Gameplay);
 
         // 시작 다이얼로그가 있으면 재생
@@ -112,13 +114,18 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
                 currentCount = DataManager.Instance.PlayerData.PlacedBuildings.Count(b => b.BuildingId == m_ActiveQuest.TargetParam);
                 break;
             case QuestType.Hatch:
-                // 누적 부화 횟수 등 데이터 필요 (여기서는 일단 0)
+                // 부화는 누적 횟수이므로 저장된 진행도를 그대로 사용
+                currentCount = DataManager.Instance.PlayerData.QuestProgress;
                 break;
             case QuestType.Population:
                 currentCount = DataManager.Instance.PlayerData.Characters.Count;
                 break;
             case QuestType.CollectItem:
                 currentCount = (int)PlayerInventoryUtil.GetItemCount(m_ActiveQuest.TargetParam);
+                break;
+            case QuestType.DungeonClear:
+                // 던전 클리어도 누적 횟수이므로 진행도 사용
+                currentCount = DataManager.Instance.PlayerData.QuestProgress;
                 break;
         }
 
@@ -157,18 +164,26 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
             else PlayerInventoryUtil.AddItem(reward.Key, reward.Value);
         }
 
+        DataManager.Instance.SaveData();
         OnQuestCompleted?.Invoke(completedQuest);
+        EventBus.Publish(new QuestCompleteEvent { QuestId = completedQuest.Id });
 
-        // 3. 기능 해금 체크
-        CheckFeatureUnlock(completedQuest.Id);
+        // [추가] 마을 역사 기록
+        VillageHistoryManager.Instance.RecordEvent("VillageHistory_QuestCompleted", completedQuest.Id);
 
-        // 4. 연출 시퀀스 시작 (다이얼로그 -> 보상 팝업 -> 다음 퀘스트)
+        // [수정] 모든 연출 시퀀스(해금, 다이얼로그, 보상)를 비동기로 통합 제어
         ProcessCompleteSequence(completedQuest).Forget();
     }
 
     private async UniTaskVoid ProcessCompleteSequence(QuestSettingDataElement _quest)
     {
-        // 4-1. 종료 다이얼로그 재생 (있을 경우)
+        // [추가] 한 프레임 대기하여 이벤트를 발생시킨 로직(예: 건축 배치)이 마무리될 시간을 줌
+        await UniTask.Yield();
+
+        // 4-1. 기능 해금 체크 및 팝업 (가장 먼저 보여줌)
+        await CheckFeatureUnlockAsync(_quest.Id);
+
+        // 4-2. 종료 다이얼로그 재생 (있을 경우)
         if (!string.IsNullOrEmpty(_quest.EndDialogId))
         {
             var tcs = new UniTaskCompletionSource();
@@ -180,10 +195,10 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
             DialogueManager.Instance.OnDialogueEnded += onEnd;
             DialogueManager.Instance.StartDialogue(_quest.EndDialogId);
             
-            await tcs.Task; // 대화가 끝날 때까지 대기
+            await tcs.Task;
         }
 
-        // 4-2. 보상 팝업 연출
+        // 4-3. 보상 팝업 연출
         if (_quest.Rewards.Count > 0)
         {
             var rewardPopup = UIManager.Instance.ShowPopup<RewardPopup>(CanvasType.System_Overlay);
@@ -191,36 +206,41 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
             {
                 var tcs = new UniTaskCompletionSource();
                 await rewardPopup.SetData(_quest.Rewards, () => tcs.TrySetResult());
-                await tcs.Task; // 유저가 확인 버튼을 누를 때까지 대기
+                await tcs.Task;
             }
         }
 
-        // 4-3. 다음 퀘스트 시작
+        // 4-4. 다음 퀘스트 시작
         StartNextMainQuest();
     }
 
-    private void CheckFeatureUnlock(string _questId)
+    private async UniTask CheckFeatureUnlockAsync(string _questId)
     {
-        // 시트 데이터에 'UnlockFeatureKey' 같은 필드를 추가하여 확장 가능
-        // 현재는 하드코딩 예시 혹은 팝업 호출 구조만 구현
-        string featureKey = "";
-        switch (_questId)
-        {
-            case "Q_MAIN_01": featureKey = "Feature_Hatch"; break;
-            case "Q_MAIN_02": featureKey = "Feature_Dungeon"; break;
-        }
+        // 시트 데이터(ContentUnlock)에서 현재 퀘스트 ID를 조건으로 가진 모든 해금 항목 찾기
+        var unlockData = DataManager.Instance.GameData.ContentUnlockSettingData.ContentUnlockDatas
+            .Where(d => d.RequiredQuestId == _questId)
+            .ToList();
 
-        if (!string.IsNullOrEmpty(featureKey))
+        if (unlockData.Count == 0) return;
+
+        foreach (var data in unlockData)
         {
             var popup = UIManager.Instance.ShowPopup<NewContentUnlockPopup>(CanvasType.System_Overlay);
-            popup.SetData(featureKey);
+            if (popup != null)
+            {
+                var tcs = new UniTaskCompletionSource();
+                popup.SetData(data.Id, () => tcs.TrySetResult());
+                CDLogger.Log($"[Quest] 기능 해금 알림: {data.Id}", CDLogType.Gameplay);
+                
+                await tcs.Task; // 유저가 확인 버튼을 누를 때까지 대기
+            }
         }
     }
 
     #region Event Handlers
     private void OnBuildingPlaced(BuildingPlacedEvent _ev)
     {
-        if (m_ActiveQuest != null && m_ActiveQuest.Type == QuestType.Build && _ev.BuildingId == m_ActiveQuest.TargetParam)
+        if (m_ActiveQuest != null && (m_ActiveQuest.Type == QuestType.Build || m_ActiveQuest.Type == QuestType.Population))
         {
             CheckProgress();
         }
@@ -228,9 +248,22 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
 
     private void OnHatchCompleted(HatchCompleteEvent _ev)
     {
-        if (m_ActiveQuest != null && m_ActiveQuest.Type == QuestType.Hatch)
+        if (m_ActiveQuest == null) return;
+
+        // [수정] 부화 완료(Finished) 시점에 횟수 누적, 결과 수령(Claimed) 시점에 인구수 체크
+        if (_ev.Type == HatchEventType.Finished)
         {
-            CheckProgress();
+            if (m_ActiveQuest.Type == QuestType.Hatch)
+            {
+                UpdateProgress(DataManager.Instance.PlayerData.QuestProgress + 1);
+            }
+        }
+        else if (_ev.Type == HatchEventType.Claimed)
+        {
+            if (m_ActiveQuest.Type == QuestType.Population)
+            {
+                CheckProgress();
+            }
         }
     }
 
@@ -241,6 +274,17 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
             CheckProgress();
         }
     }
+
+    private void OnDungeonCleared(DungeonClearEvent _ev)
+    {
+        if (m_ActiveQuest != null && m_ActiveQuest.Type == QuestType.DungeonClear)
+        {
+            if (string.IsNullOrEmpty(m_ActiveQuest.TargetParam) || m_ActiveQuest.TargetParam == _ev.DungeonId)
+            {
+                UpdateProgress(DataManager.Instance.PlayerData.QuestProgress + 1);
+            }
+        }
+    }
     #endregion
 
     public void OnDestroy()
@@ -248,5 +292,47 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
         EventBus.Unsubscribe<BuildingPlacedEvent>(OnBuildingPlaced);
         EventBus.Unsubscribe<HatchCompleteEvent>(OnHatchCompleted);
         EventBus.Unsubscribe<InventoryUpdateEvent>(OnInventoryUpdated);
+        EventBus.Unsubscribe<DungeonClearEvent>(OnDungeonCleared);
+    }
+
+    /// <summary>
+    /// 현재 진행 중인 퀘스트의 관련 화면으로 이동하거나 가이드를 제공합니다.
+    /// </summary>
+    public void NavigateToActiveQuest()
+    {
+        if (m_ActiveQuest == null) return;
+
+        switch (m_ActiveQuest.Type)
+        {
+            case QuestType.Build:
+                UIManager.Instance.ShowPopup<BuildingPopup>(CanvasType.HUD_Overlay);
+                break;
+
+            case QuestType.Hatch:
+            case QuestType.Population:
+                // 부화소가 이미 있는지 확인
+                var hatchStation = DataManager.Instance.PlayerData.PlacedBuildings.FirstOrDefault(b => b.BuildingId == "hatchstation_01");
+                if (hatchStation != null)
+                {
+                    // 부화소 팝업 열기
+                    UIManager.Instance.ShowPopup<HatchStationPopup>(CanvasType.HUD_Overlay);
+                }
+                else
+                {
+                    // 부화소 먼저 지으라고 건축 창 열어줌
+                    UIManager.Instance.ShowPopup<BuildingPopup>(CanvasType.HUD_Overlay);
+                    UIManager.Instance.ShowToastMessage(LocalizingManager.Instance.GetText("ToastMessage", "NeedBuildHatchStation"));
+                }
+                break;
+
+            case QuestType.DungeonClear:
+                UIManager.Instance.ShowPopup<DungeonListPopup>(CanvasType.HUD_Overlay);
+                break;
+
+            case QuestType.CollectItem:
+                // 아이템 획득처에 따라 다르지만 기본적으로 던전 목록 열기
+                UIManager.Instance.ShowPopup<DungeonListPopup>(CanvasType.HUD_Overlay);
+                break;
+        }
     }
 }

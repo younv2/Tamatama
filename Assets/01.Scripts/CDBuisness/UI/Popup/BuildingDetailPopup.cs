@@ -11,7 +11,16 @@ public class BuildingDetailPopup : BasePopup
     [SerializeField] private CDButton m_UpgradeBtn;
     [SerializeField] private TextUI m_UpgradeCostText;
 
+    [Header("[Interaction]")]
+    [SerializeField] private CDButton m_InteractionBtn;
+    [SerializeField] private TextUI m_InteractionBtnText;
+
     private BuildingObject m_TargetObject;
+
+    public override void OnPopupInit() 
+    {
+        m_InteractionBtn?.SetOnClickCallback((_) => OnClickInteraction());
+    }
 
     public void SetData(BuildingObject _obj)
     {
@@ -65,7 +74,45 @@ public class BuildingDetailPopup : BasePopup
             m_UpgradeBtn.gameObject.SetActive(false);
             m_UpgradeCostText.text = "최대 레벨입니다.";
         }
+
+        // 4. 특수 상호작용 버튼 (유저 전용 UI가 있는 경우)
+        UpdateInteractionButton();
     }
 
-    public override void OnPopupInit() { }
+    private void UpdateInteractionButton()
+    {
+        if (m_InteractionBtn == null) return;
+
+        string buildingId = m_TargetObject.BuildingData.Id;
+        bool hasSpecialPopup = false;
+        string btnTextKey = "Common_Enter";
+
+        switch (buildingId)
+        {
+            case "hatchstation_01":
+                hasSpecialPopup = true;
+                btnTextKey = "BuildingInteraction_Hatch";
+                break;
+            // 추후 추가 가능 (예: 대장간 전용 제작 팝업 등)
+        }
+
+        m_InteractionBtn.gameObject.SetActive(hasSpecialPopup);
+        if (hasSpecialPopup && m_InteractionBtnText != null)
+        {
+            m_InteractionBtnText.text = LocalizingManager.Instance.GetText("Common", btnTextKey);
+        }
+    }
+
+    private void OnClickInteraction()
+    {
+        string buildingId = m_TargetObject.BuildingData.Id;
+        
+        switch (buildingId)
+        {
+            case "hatchstation_01":
+                UIManager.Instance.ShowPopup<HatchStationPopup>(CanvasType.HUD_Overlay);
+                OnClose(); // 상세 팝업은 닫아줌
+                break;
+        }
+    }
 }

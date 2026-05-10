@@ -67,11 +67,21 @@ public class DungeonManager : Singleton<DungeonManager>, IInitializable
         // 시뮬레이션 시작 (비동기)
         await simulator.StartSimulationAsync(default);
 
+        // [추가] 결과 팝업 표시 및 확인 대기
+        var resultPopup = UIManager.Instance.ShowPopup<DungeonResultPopup>(CanvasType.System_Overlay);
+        if (resultPopup != null)
+        {
+            var tcs = new UniTaskCompletionSource();
+            await resultPopup.SetData(simulator, () => tcs.TrySetResult());
+            await tcs.Task; // 유저가 확인 버튼을 누를 때까지 대기
+        }
+
         // [추가] 던전 클리어 역사 기록 (성공 시)
         // 일단 HP가 남은 대원이 있으면 성공으로 간주하는 로직 (나중엔 simulator 내부 성공여부 판정 활용 가능)
         if (tamaObjs.Any(t => t.Data.HP.CurrentValue > 0))
         {
             VillageHistoryManager.Instance.RecordEvent("VillageHistory_DungeonClear", _data.Id);
+            EventBus.Publish(new DungeonClearEvent { DungeonId = _data.Id });
         }
 
         // 3. 탐험 종료 후 전리품 및 골드 분배 (살아있는 대원만)

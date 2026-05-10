@@ -66,6 +66,9 @@ public class BuildingData
 
         CDLogger.Log($"{Id} 건물 레벨업! (Lv.{Level - 1} -> Lv.{Level})", CDLogType.Gameplay);
         
+        // [추가] 마을 역사 기록
+        VillageHistoryManager.Instance.RecordEvent("VillageHistory_BuildingUpgraded", Id, Level.ToString());
+
         // 데이터 저장
         DataManager.Instance.SaveData();
         return true;

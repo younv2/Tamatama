@@ -120,6 +120,24 @@ Search and read only within these folders:
 - **Utility Enhancement**:
     - **GetItemCount**: `PlayerInventoryUtil`에 아이템 ID 기반 보유량 확인 헬퍼 메서드 추가.
 
+### Quest & Content Unlock System Optimization (2026-05-10 Updates)
+- **Robust Quest Progression**:
+    - **Async Sequence Control**: 퀘스트 완료 시 '해금 연출 -> 다이얼로그 -> 보상 팝업'이 순차적으로 실행되도록 `ProcessCompleteSequence` 비동기 로직 구현.
+    - **Placement Conflict Fix**: 건물 배치 완료 직후 팝업이 떠서 배치가 꼬이는 현상을 방지하기 위해 `UniTask.Yield()` 기반의 한 프레임 지연 실행 도입.
+    - **Detailed Event Handling**: `HatchCompleteEvent`에 `HatchEventType` (Finished, Claimed, Canceled)을 추가하여 부화/인구수 퀘스트의 카운팅 정확도 확보.
+    - **Quest Navigation (Shortcut)**: `QuestDetailPopup`에 '바로가기' 버튼을 추가하고, 퀘스트 타입에 따라 적절한 UI(건축, 부화소, 던전 목록)로 자동 안내하는 내비게이션 로직 구현.
+- **Expanded Quest Types & Logic**:
+    - **Dungeon Clear Tracking**: `DungeonClearEvent`를 신설하여 던전 탐험 성공 시 퀘스트 진척도가 자동으로 갱신되도록 연동.
+    - **Cumulative Progress Management**: 부화 및 던전 클리어와 같은 누적형 퀘스트를 위해 `PlayerData.QuestProgress` 기반의 실시간 트래킹 로직 안정화.
+    - **Recursive Inventory Handling**: `PlayerInventoryUtil.AddItem`을 개선하여 아이템 획득 시 MaxStack을 초과할 경우 자동으로 다음 슬롯을 생성하는 재귀적 로직 구현.
+- **Dialogue & UI Stability**:
+    - **Dialogue Safety Net**: 종료 다이얼로그 데이터가 없거나 에러가 발생해도 퀘스트 시퀀스가 멈추지 않고 보상/다음 퀘스트로 넘어가도록 방어 코드 강화.
+    - **Standardized Save Point**: 퀘스트 완료 및 보상 지급 즉시 `SaveData()`를 호출하여 예기치 못한 종료 시에도 진행도가 보존되도록 개선.
+- **Market & Narrative Polishing**:
+    - **Lord as Market Maker**: 타마의 전리품 매입 및 재고 판매가 실제 유저 인벤토리와 연동되는 시장 경제 루프 완성.
+    - **Dungeon Feedback Loop**: `DungeonResultPopup`을 통해 탐험 종료 후 획득한 전리품과 골드 정보를 유저에게 화려하게 브리핑.
+    - **Intelligent History Logs**: 마을 역사 기록 시 raw ID를 감지하여 '부화소', '울창한 숲' 등 로컬라이징된 실제 이름으로 변환하여 표시하는 폴리싱 로직 적용.
+
 ## 6. AI Agent Mandates (CRITICAL)
 1.  **임의 판단 금지**: 사용자가 지시한 내용 외에 임의로 기능을 추가하거나 할루시네이션에 기반한 데이터(예: 존재하지 않는 스탯)를 절대 생성하지 않는다.
 2.  **철저한 근거 기반**: 작업 전 반드시 관련 코드(`StatType` 등)와 기획 문서(`Docs/Design/*.md`)를 교차 검증한다.

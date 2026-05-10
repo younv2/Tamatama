@@ -15,12 +15,20 @@ public class QuestDetailPopup : BasePopup
     [SerializeField] private ItemSlot m_ItemSlotPrefab;
     [SerializeField] private Transform m_ItemSlotContainer;
 
+    [Header("[Controls]")]
+    [SerializeField] private CDButton m_ShortcutBtn;
+
     private SimpleObjectPool<ItemSlot> m_RewardPool = new();
 
     public override void OnPopupInit()
     {
         m_RewardPool.Init(m_ItemSlotPrefab, m_ItemSlotContainer);
         m_ItemSlotPrefab.gameObject.SetActive(false);
+
+        m_ShortcutBtn?.SetOnClickCallback((_) => {
+            QuestManager.Instance.NavigateToActiveQuest();
+            OnClose();
+        });
     }
 
     public override void Show()

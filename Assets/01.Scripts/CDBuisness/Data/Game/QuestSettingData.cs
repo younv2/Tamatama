@@ -31,6 +31,5 @@ public class QuestSettingDataElement
     public string StartDialogId;
     public string EndDialogId;
 
-    [JsonConverter(typeof(FlexibleDictionaryConverter<string, long>))]
     public Dictionary<string, long> Rewards = new(); // 아이템ID:수량
 }

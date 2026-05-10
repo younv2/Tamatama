@@ -8,6 +8,17 @@ public class InventoryData
 {
     [JsonProperty("ItemDatas")] public Dictionary<ItemType, List<BaseInventoryItemData>> ItemDatas { get; private set; } = new();
 
+    [JsonIgnore]
+    public List<BaseInventoryItemData> AllItems
+    {
+        get
+        {
+            var list = new List<BaseInventoryItemData>();
+            foreach (var items in ItemDatas.Values) list.AddRange(items);
+            return list;
+        }
+    }
+
     public void SetupData()
     {
         foreach (ItemType type in Enum.GetValues(typeof(ItemType)))

@@ -26,7 +26,10 @@ public class DungeonSimulator
     public List<BaseInventoryItemData> LootItems => m_LootItems;
     public long EarnedGold { get; private set; }
     private bool m_IsManualRetreat = false;
+    public bool IsManualRetreat => m_IsManualRetreat;
     private bool m_IsSimulating = false;
+    private bool m_IsSuccess = false;
+    public bool IsSuccess => m_IsSuccess;
 
     // 현재 위치 및 예약 시스템
     private DungeonRoom m_CurrentRoom;
@@ -140,10 +143,134 @@ public class DungeonSimulator
         {
             case DungeonRoomType.Combat: HandleCombat(log); break;
             case DungeonRoomType.UnknownEvent: HandleUnknownEvent(log); break;
+            case DungeonRoomType.Gathering: HandleGathering(_room, log); break;
             case DungeonRoomType.Boss: HandleCombat(log, true); break;
         }
 
         if (log.Length > 0) OnLogAdded?.Invoke(log.ToString());
+    }
+
+    private void HandleCombat(StringBuilder _log, bool _isBoss = false)
+    {
+        _log.Append("[전투] ");
+        if (_isBoss) _log.Append("보스 조우! ");
+        float diff = _isBoss ? 30f : 15f;
+        float power = m_TotalSTR + (m_TotalAGI * 0.5f) + (m_TotalINT * 0.3f);
+        if (Random.value < (m_TotalLUK * 0.05f)) { power *= 1.5f; _log.Append("크리티컬! "); }
+
+        if (power > diff)
+        {
+            _log.Append("승리했습니다.");
+            
+            // [수정] 딕셔너리 보상 지급
+            var lootPool = _isBoss ? m_DungeonData.BossLootItem : m_DungeonData.NormalLootItem;
+            if (lootPool != null)
+            {
+                foreach (var kvp in lootPool)
+                {
+                    m_LootItems.Add(new BaseInventoryItemData { Id = kvp.Key, Count = (int)kvp.Value });
+                }
+            }
+            
+            // [경제 시스템] 승리 시 골드 획득 (난이도 및 럭에 비례)
+            long goldDrop = (long)(Random.Range(500, 1500) * (_isBoss ? 5 : 1) * (1 + m_TotalLUK * 0.05f));
+            EarnedGold += goldDrop;
+            _log.Append($" ({goldDrop} Gold 획득)");
+        }
+        else
+        {
+            float totalDmg = Mathf.Max(10, diff * 5 - (m_TotalEND * 1.5f));
+            DistributeDamage(totalDmg);
+            foreach (var tama in m_Party) tama.Energy.ChangeCurrentValue(-0.5f);
+            _log.Append($"고전했습니다. 파티 피해: {totalDmg:F1}");
+        }
+    }
+
+    private void HandleUnknownEvent(StringBuilder _log)
+    {
+        _log.Append("[이벤트] ");
+        float luckyChance = 0.5f + (m_TotalLUK * 0.02f);
+        if (Random.value < luckyChance)
+        {
+            _log.Append("보물을 발견했습니다!");
+            
+            if (m_DungeonData.EventLootItem != null)
+            {
+                foreach (var kvp in m_DungeonData.EventLootItem)
+                {
+                    m_LootItems.Add(new BaseInventoryItemData { Id = kvp.Key, Count = (int)kvp.Value });
+                }
+            }
+        }
+        else
+        {
+            _log.Append("함정에 걸렸습니다!");
+            DistributeDamage(20f);
+            foreach (var tama in m_Party) tama.Energy.ChangeCurrentValue(-1.0f);
+        }
+    }
+
+    private void DistributeDamage(float _totalDmg)
+    {
+        float dmgPerTama = _totalDmg / m_Party.Count;
+        foreach (var tama in m_Party) tama.HP.ChangeCurrentValue(-dmgPerTama);
+    }
+
+    private DungeonRoom ChooseNextRoomAI(DungeonRoom _current)
+    {
+        var candidates = _current.Neighbors.FindAll(r => !r.IsExplored);
+        if (candidates.Count == 0) return null;
+
+        float avgBold = m_Party.Average(t => t.Tendency.Boldness);
+        float avgEffi = m_Party.Average(t => t.Tendency.Efficiency);
+
+        candidates.Sort((a, b) => {
+            float scoreA = GetRoomPreferenceScore(a, avgBold, avgEffi);
+            float scoreB = GetRoomPreferenceScore(b, avgBold, avgEffi);
+            return scoreB.CompareTo(scoreA);
+        });
+
+        return candidates[0];
+    }
+
+    private float GetRoomPreferenceScore(DungeonRoom _room, float _bold, float _effi)
+    {
+        float score = 0;
+        switch (_room.Type)
+        {
+            case DungeonRoomType.Boss: score += (_bold >= 50) ? 50 : -20; break;
+            case DungeonRoomType.Combat: score += (_bold >= 50) ? 20 : 0; break;
+            case DungeonRoomType.UnknownEvent: score += (_effi >= 50) ? 30 : 10; break;
+            case DungeonRoomType.Gathering: score += (_effi >= 50) ? 40 : 20; break;
+        }
+        return score;
+    }
+
+    private void FinishExploration(bool _isSuccess)
+    {
+        m_IsSuccess = _isSuccess;
+        if (_isSuccess) CDLogger.Log($"[탐험 성공] 전리품 {m_LootItems.Count}개 획득", CDLogType.Gameplay);
+        else if (m_IsManualRetreat) CDLogger.Log("[중도 퇴각] 전리품을 챙겨 복귀했습니다.", CDLogType.Gameplay);
+        else CDLogger.LogWarning("[탐험 실패] 탈진 또는 전멸");
+    }
+
+    private void HandleGathering(DungeonRoom _room, StringBuilder _log)
+    {
+        _log.Append("[채집] ");
+        if (string.IsNullOrEmpty(_room.RewardItemId))
+        {
+            _log.Append("특별한 것을 찾지 못했습니다.");
+            return;
+        }
+
+        // 채집 보상 개수 가져오기
+        long count = 1;
+        if (m_DungeonData.GatheringLootItem.TryGetValue(_room.RewardItemId, out var c)) count = c;
+
+        m_LootItems.Add(new BaseInventoryItemData { Id = _room.RewardItemId, Count = (int)count });
+        
+        string itemName = LocalizingManager.Instance.GetText("ItemName", _room.RewardItemId);
+        _log.Append($"'{itemName}' x{count}을(를) 채집했습니다!");
     }
 
     private async UniTask<DungeonRoom> WaitAndChooseNextRoom(DungeonRoom _current, CancellationToken _token)
@@ -240,90 +367,4 @@ public class DungeonSimulator
     }
 
     private bool IsPartyHealthy() => m_PartyHP > 0 && !m_Party.Any(t => t.Energy.CurrentValue <= 0);
-
-    private void HandleCombat(StringBuilder _log, bool _isBoss = false)
-    {
-        _log.Append("[전투] ");
-        if (_isBoss) _log.Append("보스 조우! ");
-        float diff = _isBoss ? 30f : 15f;
-        float power = m_TotalSTR + (m_TotalAGI * 0.5f) + (m_TotalINT * 0.3f);
-        if (Random.value < (m_TotalLUK * 0.05f)) { power *= 1.5f; _log.Append("크리티컬! "); }
-
-        if (power > diff)
-        {
-            _log.Append("승리했습니다.");
-            m_LootItems.Add(new BaseInventoryItemData { Id = _isBoss ? "Boss_Token" : "Monster_Drop", Count = 1 });
-            
-            // [경제 시스템] 승리 시 골드 획득 (난이도 및 럭에 비례)
-            long goldDrop = (long)(Random.Range(500, 1500) * (_isBoss ? 5 : 1) * (1 + m_TotalLUK * 0.05f));
-            EarnedGold += goldDrop;
-            _log.Append($" ({goldDrop} Gold 획득)");
-        }
-        else
-        {
-            float totalDmg = Mathf.Max(10, diff * 5 - (m_TotalEND * 1.5f));
-            DistributeDamage(totalDmg);
-            foreach (var tama in m_Party) tama.Energy.ChangeCurrentValue(-0.5f);
-            _log.Append($"고전했습니다. 파티 피해: {totalDmg:F1}");
-        }
-    }
-
-    private void HandleUnknownEvent(StringBuilder _log)
-    {
-        _log.Append("[이벤트] ");
-        float luckyChance = 0.5f + (m_TotalLUK * 0.02f);
-        if (Random.value < luckyChance)
-        {
-            _log.Append("보물을 발견했습니다!");
-            m_LootItems.Add(new BaseInventoryItemData { Id = "Rare_Treasure", Count = 1 });
-        }
-        else
-        {
-            _log.Append("함정에 걸렸습니다!");
-            DistributeDamage(20f);
-            foreach (var tama in m_Party) tama.Energy.ChangeCurrentValue(-1.0f);
-        }
-    }
-
-    private void DistributeDamage(float _totalDmg)
-    {
-        float dmgPerTama = _totalDmg / m_Party.Count;
-        foreach (var tama in m_Party) tama.HP.ChangeCurrentValue(-dmgPerTama);
-    }
-
-    private DungeonRoom ChooseNextRoomAI(DungeonRoom _current)
-    {
-        var candidates = _current.Neighbors.FindAll(r => !r.IsExplored);
-        if (candidates.Count == 0) return null;
-
-        float avgBold = m_Party.Average(t => t.Tendency.Boldness);
-        float avgEffi = m_Party.Average(t => t.Tendency.Efficiency);
-
-        candidates.Sort((a, b) => {
-            float scoreA = GetRoomPreferenceScore(a, avgBold, avgEffi);
-            float scoreB = GetRoomPreferenceScore(b, avgBold, avgEffi);
-            return scoreB.CompareTo(scoreA);
-        });
-
-        return candidates[0];
-    }
-
-    private float GetRoomPreferenceScore(DungeonRoom _room, float _bold, float _effi)
-    {
-        float score = 0;
-        switch (_room.Type)
-        {
-            case DungeonRoomType.Boss: score += (_bold >= 50) ? 50 : -20; break;
-            case DungeonRoomType.Combat: score += (_bold >= 50) ? 20 : 0; break;
-            case DungeonRoomType.UnknownEvent: score += (_effi >= 50) ? 30 : 10; break;
-        }
-        return score;
-    }
-
-    private void FinishExploration(bool _isSuccess)
-    {
-        if (_isSuccess) CDLogger.Log($"[탐험 성공] 전리품 {m_LootItems.Count}개 획득", CDLogType.Gameplay);
-        else if (m_IsManualRetreat) CDLogger.Log("[중도 퇴각] 전리품을 챙겨 복귀했습니다.", CDLogType.Gameplay);
-        else CDLogger.LogWarning("[탐험 실패] 탈진 또는 전멸");
-    }
 }
