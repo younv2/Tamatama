@@ -5,3 +5,30 @@ public static class SceneName
     public const string LoadingScene = "LoadingScene";
 }
 
+public static class GlobalData
+{
+    // 핵심 시스템 ID
+    public static class ID
+    {
+        public const string Gold = "gold";
+        public const string HatchStation = "hatchstation_01";
+        
+        public const string Feature_Hatch = "Feature_Hatch";
+        public const string Feature_Dungeon = "Feature_Dungeon";
+        public const string Feature_Market = "Feature_Market";
+    }
+
+    // 로컬 저장 키
+    public static class Key
+    {
+        public const string PlayerData = "PlayerData";
+    }
+
+    // 밸런스 상수
+    public static class Balance
+    {
+        public const int MaxVillageLogCount = 50;
+        public const float DefaultOverweightThreshold = 0.8f;
+    }
+}
+

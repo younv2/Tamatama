@@ -85,7 +85,7 @@ public static class PersonalityExtensions
 {
     public static string GetLocalizedName(this PersonalityType type)
     {
-        return CD.Core.LocalizingManager.Instance.GetText("PersonalityType", type.ToString());
+        return CD.Core.LocalizingManager.Instance.GetText(LocalizationCategory.PersonalityType, type.ToString());
     }
 }
 
@@ -284,6 +284,28 @@ public enum BTStatus
     Failure,
     Success,
     Running
+}
+public enum LocalizationCategory
+{
+    Common,
+    QuestTitle,
+    QuestDesc,
+    BuildingName,
+    DungeonName,
+    DungeonDesc,
+    ItemName,
+    ItemDesc,
+    TamaBubble,
+    ToastMessage,
+    VillageHistory,
+    Unlock,
+    DungeonResult,
+    PersonalityType,
+    DialogueSpeaker,
+    DialogueContent,
+    JobName,
+    RaceName,
+    HatchDetailPopup
 }
 #endregion
 

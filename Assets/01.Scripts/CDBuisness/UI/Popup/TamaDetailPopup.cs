@@ -65,9 +65,9 @@ public class TamaDetailPopup : BasePopup
 
         // 이름 및 직업 갱신
         if (m_NameText != null) m_NameText.text = m_Data.Name;
-        
-        string jobName = LocalizingManager.Instance.GetText("JobName", m_Data.JobId);
-        if (m_JobLevelText != null) m_JobLevelText.text = $"Lv.{m_Data.Level} / {jobName} / {LocalizingManager.Instance.GetText("RaceName", m_Data.RaceType.ToString())}";
+        // 2. 소속 정보 (직업/종족)
+        string jobName = LocalizingManager.Instance.GetText(LocalizationCategory.JobName, m_Data.JobId);
+        if (m_JobLevelText != null) m_JobLevelText.text = $"Lv.{m_Data.Level} / {jobName} / {LocalizingManager.Instance.GetText(LocalizationCategory.RaceName, m_Data.RaceType.ToString())}";
 
         // 생존 게이지 실시간 갱신
         if (m_HpGauge != null) m_HpGauge.SetGauge(m_Data.GetStat(StatType.HP).Ratio);

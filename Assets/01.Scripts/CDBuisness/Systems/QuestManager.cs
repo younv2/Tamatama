@@ -311,7 +311,7 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
             case QuestType.Hatch:
             case QuestType.Population:
                 // 부화소가 이미 있는지 확인
-                var hatchStation = DataManager.Instance.PlayerData.PlacedBuildings.FirstOrDefault(b => b.BuildingId == "hatchstation_01");
+                var hatchStation = DataManager.Instance.PlayerData.PlacedBuildings.FirstOrDefault(b => b.BuildingId == GlobalData.ID.HatchStation);
                 if (hatchStation != null)
                 {
                     // 부화소 팝업 열기
@@ -321,7 +321,7 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
                 {
                     // 부화소 먼저 지으라고 건축 창 열어줌
                     UIManager.Instance.ShowPopup<BuildingPopup>(CanvasType.HUD_Overlay);
-                    UIManager.Instance.ShowToastMessage(LocalizingManager.Instance.GetText("ToastMessage", "NeedBuildHatchStation"));
+                    UIManager.Instance.ShowToastMessage(LocalizingManager.Instance.GetText(LocalizationCategory.ToastMessage, "NeedBuildHatchStation"));
                 }
                 break;
 

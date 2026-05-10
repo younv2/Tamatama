@@ -27,7 +27,7 @@ public class BuildingSlot : BaseSlot
         if (m_Data == null) return;
 
         // 로컬라이징된 이름 표시
-        if (m_NameText != null) m_NameText.text = LocalizingManager.Instance.GetText("BuildingName", m_Data.Id);
+        if (m_NameText != null) m_NameText.text = LocalizingManager.Instance.GetText(LocalizationCategory.BuildingName, m_Data.Id);
 
         // 첫 번째 비용만 간단히 표시
         if (m_CostText != null && m_Data.BuildCost != null && m_Data.BuildCost.Count > 0)

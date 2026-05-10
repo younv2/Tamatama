@@ -30,7 +30,7 @@ public class ItemDetailPopup : BasePopup
             return;
 
         m_ItemSlot.SetItem(m_ItemData);
-        m_ItemName.text = LocalizingManager.Instance.GetText("ItemName", m_ItemData.Id);
+        m_ItemName.text = LocalizingManager.Instance.GetText(LocalizationCategory.ItemName, m_ItemData.Id);
     }
     public void OnClickUseBtn(CDButton _btn)
     {

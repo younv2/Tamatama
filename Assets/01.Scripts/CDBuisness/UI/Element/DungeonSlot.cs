@@ -26,7 +26,7 @@ public class DungeonSlot : BaseSlot
         if (m_DungeonData == null) return;
 
         // Id를 기반으로 로컬라이징된 이름 가져오기
-        if (m_NameText != null) m_NameText.SetTextOverride(LocalizingManager.Instance.GetText("DungeonName",m_DungeonData.Id));
+        if (m_NameText != null) m_NameText.SetTextOverride(LocalizingManager.Instance.GetText(LocalizationCategory.DungeonName,m_DungeonData.Id));
         
         if (m_RoomCountText != null) m_RoomCountText.text = $"{m_DungeonData.RoomCount} Rooms";
     }

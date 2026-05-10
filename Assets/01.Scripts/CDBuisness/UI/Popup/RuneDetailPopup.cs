@@ -45,7 +45,7 @@ public class RuneDetailPopup : BasePopup
 
         // 1. 기본 정보 갱신
         m_RuneSlot.SetItem(m_RuneData);
-        m_RuneName.text = LocalizingManager.Instance.GetText("ItemName", m_RuneData.Id);
+        m_RuneName.text = LocalizingManager.Instance.GetText(LocalizationCategory.ItemName, m_RuneData.Id);
         m_RuneName.color = ((StatGrade)m_RuneData.Grade).GetColor();
         
         if (m_RuneLevel != null) m_RuneLevel.text = $"+{m_RuneData.Level}";

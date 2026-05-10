@@ -38,11 +38,11 @@ public class DialoguePopup : BasePopup
     private void UpdateLine(DialogueSettingDataElement _line)
     {
         // [수정] SpeakerName 필드를 키로 사용하여 로컬라이징된 이름 가져오기
-        m_SpeakerText.text = LocalizingManager.Instance.GetText("DialogueSpeaker", _line.SpeakerName);
+        m_SpeakerText.text = LocalizingManager.Instance.GetText(LocalizationCategory.DialogueSpeaker, _line.SpeakerName);
         
         // [수정] GroupId_Step 형식을 키로 사용하여 로컬라이징 텍스트 가져오기
         string contentKey = $"{_line.GroupId}_{_line.Step}";
-        m_TargetContent = LocalizingManager.Instance.GetText("DialogueContent", contentKey);
+        m_TargetContent = LocalizingManager.Instance.GetText(LocalizationCategory.DialogueContent, contentKey);
         
         // 초상화 처리
         UpdatePortrait(_line.PortraitPath).Forget();

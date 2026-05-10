@@ -35,7 +35,7 @@ public class HatchDetailPopup : BasePopup
         if (m_InstantBtn != null) m_InstantBtn.SetOnClickCallback(OnClickInstantBtn);
         if (m_AdBtn != null) m_AdBtn.SetOnClickCallback(OnClickAdBtn);
 
-        m_AdBtn.SetText(LocalizingManager.Instance.GetText("HatchDetailPopup","AdReduce",DataManager.Instance.GameData.GlobalConfigSettingData.AdHatchReduceTime/60));
+        m_AdBtn.SetText(LocalizingManager.Instance.GetText(LocalizationCategory.HatchDetailPopup,"AdReduce",DataManager.Instance.GameData.GlobalConfigSettingData.AdHatchReduceTime/60));
     }
 
     public void SetHatchData(int _nestIdx, int _eggIdx)
@@ -64,7 +64,7 @@ public class HatchDetailPopup : BasePopup
         if (meta != null)
         {
             m_ItemSlot.SetItem(new BaseInventoryItemData { Id = meta.Id, Count = 1 }); // 시각적 표시용 임시 데이터
-            m_ItemName.text = LocalizingManager.Instance.GetText("ItemName", meta.Id);
+            m_ItemName.text = LocalizingManager.Instance.GetText(LocalizationCategory.ItemName, meta.Id);
         }
         
         RefreshTimeUI();
@@ -140,7 +140,7 @@ public class HatchDetailPopup : BasePopup
     public void OnClickDestroyBtn(CDButton _btn)
     {
         HatchSystem.Instance.CancelHatch(m_NestIdx, m_EggIdx);
-        UIManager.Instance.ShowToastMessage($"{LocalizingManager.Instance.GetText("ToastMessage", "EggDestroied")}");
+        UIManager.Instance.ShowToastMessage($"{LocalizingManager.Instance.GetText(LocalizationCategory.ToastMessage, "EggDestroied")}");
         OnClose();
     }
     public void OnClickInstantBtn(CDButton _btn)

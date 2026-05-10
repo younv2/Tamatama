@@ -49,7 +49,7 @@ public class QuestTrackerUI : BaseUI
         gameObject.SetActive(true);
         
         // [수정] 이미 정의된 QuestTitle 카테고리에서 퀘스트 ID로 직접 가져오기
-        m_QuestTitleText.text = LocalizingManager.Instance.GetText("QuestTitle", _quest.Id);
+        m_QuestTitleText.text = LocalizingManager.Instance.GetText(LocalizationCategory.QuestTitle, _quest.Id);
         
         int currentProgress = DataManager.Instance.PlayerData.QuestProgress;
         m_ProgressText.text = $"{currentProgress} / {_quest.TargetValue}";

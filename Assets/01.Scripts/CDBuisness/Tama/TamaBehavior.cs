@@ -189,7 +189,7 @@ public class TamaBehavior
             BuildingInteractionType.Work => "Interaction_Work",
             _ => "Interaction_Default"
         };
-        m_Owner.ShowBubbleText(LocalizingManager.Instance.GetText("TamaBubble", interactionKey));
+        m_Owner.ShowBubbleText(LocalizingManager.Instance.GetText(LocalizationCategory.TamaBubble, interactionKey));
 
         await m_Owner.InteractWithBuilding(_building, m_LoopCts.Token);
         m_IsActionRunning = false;
@@ -204,7 +204,7 @@ public class TamaBehavior
         {
             int randIdx = UnityEngine.Random.Range(1, 9); // 1~8번 대사 중 선택
             string chatterKey = $"Wander_{randIdx}";
-            m_Owner.ShowBubbleText(LocalizingManager.Instance.GetText("TamaBubble", chatterKey));
+            m_Owner.ShowBubbleText(LocalizingManager.Instance.GetText(LocalizationCategory.TamaBubble, chatterKey));
         }
 
         await m_Owner.HandleWandering(m_LoopCts.Token);

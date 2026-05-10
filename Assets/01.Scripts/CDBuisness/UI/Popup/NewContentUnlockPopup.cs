@@ -24,8 +24,8 @@ public class NewContentUnlockPopup : BasePopup
         m_OnClosed = _onClosed;
 
         // 로컬라이징 연동 (예: Unlock_GNB_Shop_Title)
-        m_FeatureNameText.text = LocalizingManager.Instance.GetText("Unlock", $"{_featureKey}_Title");
-        m_DescriptionText.text = LocalizingManager.Instance.GetText("Unlock", $"{_featureKey}_Desc");
+        m_FeatureNameText.text = LocalizingManager.Instance.GetText(LocalizationCategory.Unlock, $"{_featureKey}_Title");
+        m_DescriptionText.text = LocalizingManager.Instance.GetText(LocalizationCategory.Unlock, $"{_featureKey}_Desc");
     }
 
     public override void Show()

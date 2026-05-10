@@ -23,7 +23,7 @@ public class VillageHistoryLogSlot : BaseSlot
         if (m_ContentText != null)
         {
             // LocalizingManager에서 키를 찾음
-            string localizedFormat = LocalizingManager.Instance.GetText("VillageHistory", _entry.LogKey);
+            string localizedFormat = LocalizingManager.Instance.GetText(LocalizationCategory.VillageHistory, _entry.LogKey);
             
             // 파라미터가 ID일 경우 이름을 찾아 변환 (폴리싱)
             string[] resolvedParams = new string[_entry.Params.Length];
@@ -34,17 +34,17 @@ public class VillageHistoryLogSlot : BaseSlot
                 // 건물 이름인 경우
                 if (p.Contains("_") && DataManager.Instance.GameData.BuildingSettingData.BuildingLevelDic.ContainsKey(p))
                 {
-                    resolvedParams[i] = LocalizingManager.Instance.GetText("BuildingName", p);
+                    resolvedParams[i] = LocalizingManager.Instance.GetText(LocalizationCategory.BuildingName, p);
                 }
                 // 던전 이름인 경우
                 else if (p.StartsWith("dungeon_"))
                 {
-                    resolvedParams[i] = LocalizingManager.Instance.GetText("DungeonName", p);
+                    resolvedParams[i] = LocalizingManager.Instance.GetText(LocalizationCategory.DungeonName, p);
                 }
                 // 퀘스트 이름인 경우
                 else if (p.StartsWith("Q_"))
                 {
-                    resolvedParams[i] = LocalizingManager.Instance.GetText("QuestTitle", p);
+                    resolvedParams[i] = LocalizingManager.Instance.GetText(LocalizationCategory.QuestTitle, p);
                 }
                 else
                 {

@@ -99,7 +99,7 @@ public class BuildingDetailPopup : BasePopup
         m_InteractionBtn.gameObject.SetActive(hasSpecialPopup);
         if (hasSpecialPopup && m_InteractionBtnText != null)
         {
-            m_InteractionBtnText.text = LocalizingManager.Instance.GetText("Common", btnTextKey);
+            m_InteractionBtnText.text = LocalizingManager.Instance.GetText(LocalizationCategory.Common, btnTextKey);
         }
     }
 

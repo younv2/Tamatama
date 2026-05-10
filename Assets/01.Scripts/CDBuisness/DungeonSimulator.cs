@@ -269,7 +269,7 @@ public class DungeonSimulator
 
         m_LootItems.Add(new BaseInventoryItemData { Id = _room.RewardItemId, Count = (int)count });
         
-        string itemName = LocalizingManager.Instance.GetText("ItemName", _room.RewardItemId);
+        string itemName = LocalizingManager.Instance.GetText(LocalizationCategory.ItemName, _room.RewardItemId);
         _log.Append($"'{itemName}' x{count}을(를) 채집했습니다!");
     }
 
