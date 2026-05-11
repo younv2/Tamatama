@@ -20,25 +20,25 @@ public class VisitorBehavior : MonoBehaviour
     private async UniTaskVoid ExecuteVisitSequence()
     {
         // 1. 마을 구경 (랜덤한 건물 방문)
-        var buildings = Object.FindObjectsByType<BuildingObject>(FindObjectsSortMode.None)
+        var buildings = Object.FindObjectsByType<BuildingObject>()
             .Where(b => !b.IsPreview && b.BuildingData?.SettingData != null)
             .ToList();
 
         if (buildings.Count > 0)
         {
             var target = buildings[Random.Range(0, buildings.Count)];
-            
+
             // 건물로 이동 (이동 로직은 임시로 위치 점프, 추후 NavMesh 연동 가능)
             transform.position = target.transform.position;
             await UniTask.Delay(2000); // 이용 중...
 
             // 2. 서비스 이용료 지불 (외부 골드 유입!)
             long fee = Random.Range(1000, 3000);
-            
+
             // 대장간인 경우 대장장이 타마에게 직접 지급 시도
             if (target.BuildingData.SettingData.InteractionType == BuildingInteractionType.Work)
             {
-                var blacksmith = Object.FindObjectsByType<TamaObject>(FindObjectsSortMode.None)
+                var blacksmith = Object.FindObjectsByType<TamaObject>()
                     .FirstOrDefault(t => t.Data.JobType == JobType.Blacksmith && 
                                        Vector3.Distance(t.transform.position, target.transform.position) < 3.0f);
 

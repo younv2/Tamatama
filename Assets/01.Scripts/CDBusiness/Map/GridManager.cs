@@ -203,7 +203,7 @@ public class GridManager : Singleton<GridManager>, IInitializable
         if (TamaManager.Instance == null) return;
 
         Rect area = new Rect(_origin.x - 0.5f, _origin.y - 0.5f, _size.x + 1f, _size.y + 1f);
-        var allTamas = Object.FindObjectsByType<TamaObject>(FindObjectsSortMode.None);
+        var allTamas = Object.FindObjectsByType<TamaObject>();
 
         foreach (var tama in allTamas)
         {

@@ -62,13 +62,13 @@ public class TamaBehavior
 
         // [추가] 룬 자율 강화 액션 (대장간에서 대장장이와 상호작용)
         var selfEnhanceAction = new BTAction("SelfEnhanceRune", () => {
-            var buildings = Object.FindObjectsByType<BuildingObject>(FindObjectsSortMode.None);
+            var buildings = Object.FindObjectsByType<BuildingObject>();
             BuildingObject forge = buildings.FirstOrDefault(b => 
                 !b.IsPreview && b.BuildingData?.SettingData?.InteractionType == BuildingInteractionType.Work);
 
             if (forge != null)
             {
-                var blacksmiths = Object.FindObjectsByType<TamaObject>(FindObjectsSortMode.None);
+                var blacksmiths = Object.FindObjectsByType<TamaObject>();
                 var workingBlacksmith = blacksmiths.FirstOrDefault(t => 
                     t.Data.JobType == JobType.Blacksmith && 
                     Vector3.Distance(t.transform.position, forge.transform.position) < 2.0f);
@@ -106,7 +106,7 @@ public class TamaBehavior
 
         // 주변 아이템 탐색
         float searchRange = m_Data.GetStatValue(StatType.SearchRange);
-        var loots = Object.FindObjectsByType<LootItemObject>(FindObjectsSortMode.None);
+        var loots = Object.FindObjectsByType<LootItemObject>();
         
         LootItemObject nearest = null;
         float minDist = searchRange;
@@ -142,7 +142,7 @@ public class TamaBehavior
         if (m_IsActionRunning) return BTStatus.Running;
 
         // 1. 해당 타입의 모든 건물 찾기
-        var buildings = Object.FindObjectsByType<BuildingObject>(FindObjectsSortMode.None);
+        var buildings = Object.FindObjectsByType<BuildingObject>();
         BuildingObject targetBuilding = null;
         float minDist = float.MaxValue;
 

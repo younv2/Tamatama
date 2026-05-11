@@ -33,7 +33,7 @@ public class SpriteEyeSync : MonoBehaviour
         if(_manager==null)
         {
             #if UNITY_2023_1_OR_NEWER
-                _manager = FindFirstObjectByType<SPUM_SpriteEditManager>();
+                _manager = FindAnyObjectByType<SPUM_SpriteEditManager>();
             #else
                 #pragma warning disable CS0618
                 _manager = FindObjectOfType<SPUM_SpriteEditManager>();

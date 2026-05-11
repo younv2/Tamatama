@@ -62,7 +62,7 @@ public class SPUM_SpriteButtonST : MonoBehaviour
         if(_mainSprite == null ) _mainSprite = transform.GetChild(0).GetChild(1).GetComponent<Image>();
         if(_Manager == null ) {
             #if UNITY_2023_1_OR_NEWER
-                _Manager = FindFirstObjectByType<SPUM_Manager>();
+                _Manager = FindAnyObjectByType<SPUM_Manager>();
             #else
                 #pragma warning disable CS0618
                 _Manager = FindObjectOfType<SPUM_Manager>();

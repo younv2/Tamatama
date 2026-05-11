@@ -177,7 +177,7 @@ public class SPUM_ImprovedTagManager : MonoBehaviour
         {
             if (_instance == null)
             {
-                _instance = FindFirstObjectByType<SPUM_ImprovedTagManager>();
+                _instance = FindAnyObjectByType<SPUM_ImprovedTagManager>();
                 if (_instance == null)
                 {
                     GameObject go = new GameObject("SPUM_ImprovedTagManager");
@@ -233,7 +233,7 @@ public class SPUM_ImprovedTagManager : MonoBehaviour
         if (isOn)
         {
             // 토글이 켜질 때 현재 Body 저장
-            SPUM_Manager spumManager = FindFirstObjectByType<SPUM_Manager>();
+            SPUM_Manager spumManager = FindAnyObjectByType<SPUM_Manager>();
             
             if (spumManager != null && spumManager.PreviewPrefab != null)
             {
@@ -373,7 +373,7 @@ public class SPUM_ImprovedTagManager : MonoBehaviour
     {
         cachedSpriteButtons.Clear();
         
-        var allButtons = FindObjectsByType<SPUM_SpriteButtonST>(FindObjectsSortMode.None);
+        var allButtons = FindObjectsByType<SPUM_SpriteButtonST>();
         foreach (var button in allButtons)
         {
             if (!cachedSpriteButtons.ContainsKey(button.PartType))
@@ -1347,7 +1347,7 @@ public class SPUM_ImprovedTagManager : MonoBehaviour
     private void ApplyGeneratedCharacterToManager()
     {
         // SPUM_Manager 참조 가져오기
-        SPUM_Manager spumManager = FindFirstObjectByType<SPUM_Manager>();
+        SPUM_Manager spumManager = FindAnyObjectByType<SPUM_Manager>();
         if (spumManager == null)
         {
             Debug.LogError("[SPUM] SPUM_Manager not found in scene!");
@@ -1544,7 +1544,7 @@ public class SPUM_ImprovedTagManager : MonoBehaviour
         var partGroups = filteredData.GroupBy(item => item.Part).ToDictionary(g => g.Key, g => g.ToList());
         
         // SPUM_Manager 참조 가져오기 (파츠 락 확인용)
-        SPUM_Manager spumManager = FindFirstObjectByType<SPUM_Manager>();
+        SPUM_Manager spumManager = FindAnyObjectByType<SPUM_Manager>();
         
         // 각 파트별로 랜덤 아이템 선택
         foreach (var partType in characterParts)
@@ -2447,7 +2447,7 @@ public class SPUM_ImprovedTagManager : MonoBehaviour
         if (item == null) return elements;
         
         // SPUM_Manager 참조 가져오기
-        SPUM_Manager spumManager = FindFirstObjectByType<SPUM_Manager>();
+        SPUM_Manager spumManager = FindAnyObjectByType<SPUM_Manager>();
         if (spumManager == null)
         {
             Debug.LogError("[SPUM] SPUM_Manager not found!");
@@ -2636,7 +2636,7 @@ public class SPUM_ImprovedTagManager : MonoBehaviour
     private Color GetInitialColorForPart(string partType, string unitType = "Unit", string subType = null, string structure = null)
     {
         // SPUM_Manager 참조 가져오기
-        SPUM_Manager spumManager = FindFirstObjectByType<SPUM_Manager>();
+        SPUM_Manager spumManager = FindAnyObjectByType<SPUM_Manager>();
         if (spumManager == null)
         {
             return Color.white;
@@ -2739,7 +2739,7 @@ public class SPUM_ImprovedTagManager : MonoBehaviour
         
         // 모든 SPUM_SpriteButtonST 버튼들 가져오기
         #if UNITY_2023_1_OR_NEWER
-            var ItemButtons = FindObjectsByType<SPUM_SpriteButtonST>(FindObjectsSortMode.None);
+            var ItemButtons = FindObjectsByType<SPUM_SpriteButtonST>();
         #else
             #pragma warning disable CS0618
             var ItemButtons = FindObjectsOfType<SPUM_SpriteButtonST>();

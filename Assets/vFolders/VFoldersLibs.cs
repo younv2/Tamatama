@@ -1081,20 +1081,16 @@ namespace VFolders.Libs
 
         public static Object[] FindObjects(Type type)
         {
-#if UNITY_6000_4_OR_NEWER
+#if UNITY_2023_1_OR_NEWER
             return Object.FindObjectsByType(type);
-#elif UNITY_2023_1_OR_NEWER
-            return Object.FindObjectsByType(type, FindObjectsSortMode.None);
 #else
             return Object.FindObjectsOfType(type);
 #endif
         }
         public static T[] FindObjects<T>() where T : Object
         {
-#if UNITY_6000_4_OR_NEWER
+#if UNITY_2023_1_OR_NEWER
             return Object.FindObjectsByType<T>();
-#elif UNITY_2023_1_OR_NEWER
-            return Object.FindObjectsByType<T>(FindObjectsSortMode.None);
 #else
             return Object.FindObjectsOfType<T>();
 #endif

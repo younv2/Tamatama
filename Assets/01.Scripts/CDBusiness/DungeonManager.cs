@@ -128,7 +128,7 @@ public class DungeonManager : Singleton<DungeonManager>, IInitializable
         var popup = UIManager.Instance.ShowPopup<DungeonMiniMapPopup>(CanvasType.HUD_Overlay);
         if (popup != null)
         {
-            popup.Init(_simulator, _simulator.Map, _simulator.Party);
+            popup.SetData(_simulator);
         }
     }
 

@@ -531,7 +531,7 @@ public class SPUM_ShareCodeImporter : MonoBehaviour
         // ignoreColorPart 조회용 — 파츠별 색상 무시 SubType 목록
         var ignoreColorMap = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
 #if UNITY_2023_1_OR_NEWER
-        var spriteButtons = FindObjectsByType<SPUM_SpriteButtonST>(FindObjectsSortMode.None);
+        var spriteButtons = FindObjectsByType<SPUM_SpriteButtonST>();
 #else
         #pragma warning disable CS0618
         var spriteButtons = FindObjectsOfType<SPUM_SpriteButtonST>();

@@ -70,8 +70,7 @@ public class DungeonMiniMapPopup : BasePopup
             var activeSims = DungeonManager.Instance.ActiveSimulators;
             if (activeSims != null && activeSims.Count > 0)
             {
-                var firstSim = activeSims[0];
-                SetData(firstSim, firstSim.Map, firstSim.Party);
+                SetData(activeSims[0]);
             }
             else
             {
@@ -80,8 +79,10 @@ public class DungeonMiniMapPopup : BasePopup
         }
     }
 
-    public void SetData(DungeonSimulator _simulator, DungeonMap _map, List<TamaData> _party)
+    public void SetData(DungeonSimulator _simulator)
     {
+        if (_simulator == null) return;
+
         if (m_Simulator != null && m_Simulator != _simulator)
         {
             m_Simulator.OnLogAdded -= AddLog;
@@ -90,7 +91,7 @@ public class DungeonMiniMapPopup : BasePopup
         }
 
         m_Simulator = _simulator;
-        m_Party = _party;
+        m_Party = m_Simulator.Party;
         
         if (m_Simulator != null)
         {
@@ -102,7 +103,7 @@ public class DungeonMiniMapPopup : BasePopup
         if (m_MiniMap != null)
         {
             // 미니맵에 시뮬레이터도 함께 전달 (예약 처리용)
-            m_MiniMap.Init(_map, m_Simulator);
+            m_MiniMap.Init(m_Simulator.Map, m_Simulator);
         }
         
         InitPartySlots();
@@ -143,7 +144,7 @@ public class DungeonMiniMapPopup : BasePopup
     {
         if (_targetSim == null || m_Simulator == _targetSim) return;
         ClearLogs();
-        SetData(_targetSim, _targetSim.Map, _targetSim.Party);
+        SetData(_targetSim);
     }
 
     private void InitPartySlots()
