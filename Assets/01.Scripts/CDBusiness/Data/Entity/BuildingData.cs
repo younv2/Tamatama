@@ -37,7 +37,7 @@ public class BuildingData
         // 비용 체크
         foreach (var cost in _nextLevelData.BuildCost)
         {
-            if (cost.Key.ToLower() == "gold")
+            if (cost.Key.ToLower() == GlobalData.ID.Gold)
             {
                 if (DataManager.Instance.PlayerData.Gold < cost.Value) return false;
             }
@@ -57,7 +57,7 @@ public class BuildingData
         // 비용 지불
         foreach (var cost in nextData.BuildCost)
         {
-            if (cost.Key.ToLower() == "gold") DataManager.Instance.PlayerData.UseGold((long)cost.Value);
+            if (cost.Key.ToLower() == GlobalData.ID.Gold) DataManager.Instance.PlayerData.UseGold((long)cost.Value);
             else PlayerInventoryUtil.RemoveItem(cost.Key, (int)cost.Value);
         }
 

@@ -12,6 +12,8 @@ public static class GlobalData
     {
         public const string Gold = "gold";
         public const string HatchStation = "hatchstation_01";
+        public const string HumanEgg = "human_egg_01";
+        public const string HUD_Dungeon = "HUD_Dungeon";
         
         public const string Feature_Hatch = "Feature_Hatch";
         public const string Feature_Dungeon = "Feature_Dungeon";
@@ -22,6 +24,7 @@ public static class GlobalData
     public static class Key
     {
         public const string PlayerData = "PlayerData";
+        public const string TamaData = "TamaData";
     }
 
     // 밸런스 상수

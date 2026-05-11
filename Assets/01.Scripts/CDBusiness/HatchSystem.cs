@@ -267,7 +267,7 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
         egg.State = HatchState.Empty;
         EventBus.Publish(new HatchCompleteEvent { Type = HatchEventType.Claimed, NestIdx = _nestIdx, EggIdx = _eggIdx });
         
-        SaveManager.Instance.SaveData("PlayerData", DataManager.Instance.PlayerData);
+        SaveManager.Instance.SaveData(GlobalData.Key.PlayerData, DataManager.Instance.PlayerData);
     }
 
     private void UpdateCollectionProgress(EggSettingDataElement _egg, List<string> _discoveredParts)

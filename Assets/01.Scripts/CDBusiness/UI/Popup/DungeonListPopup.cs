@@ -18,8 +18,7 @@ public class DungeonListPopup : BasePopup
     public override void Show()
     {
         base.Show();
-        // 팝업이 열릴 때마다 목록 갱신
-        UpdateUI();
+        // 팝업이 열릴 때마다 목록 갱신을 위해 base.Show() -> Init() -> UpdateUI()가 수행됨
     }
 
     public override void UpdateUI()

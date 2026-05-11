@@ -36,8 +36,7 @@ public class HUD : BaseUI
         m_DungeonPreviewBtn.SetOnClickCallback((_) => {
             if (ContentUnlockUtil.IsUnlocked("HUD_Dungeon", true))
             {
-                var popup = UIManager.Instance.ShowPopup<DungeonMiniMapPopup>(CanvasType.HUD_Overlay);
-                popup.Init();
+                UIManager.Instance.ShowPopup<DungeonMiniMapPopup>(CanvasType.HUD_Overlay);
             }
         });
         m_EncyclopediaBtn.SetOnClickCallback((_) => {

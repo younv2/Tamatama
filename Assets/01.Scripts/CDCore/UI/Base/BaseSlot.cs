@@ -18,7 +18,6 @@ namespace CD.Core
         public override void Init()
         {
             base.Init();
-            UpdateUI();
         }
 
         public override void UpdateUI() { }

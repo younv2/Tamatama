@@ -160,8 +160,8 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
         // 2. 실제 보상 지급
         foreach (var reward in completedQuest.Rewards)
         {
-            if (reward.Key.ToLower() == "gold") DataManager.Instance.PlayerData.AddGold(reward.Value);
-            else PlayerInventoryUtil.AddItem(reward.Key, reward.Value);
+            if (reward.Key.ToLower() == GlobalData.ID.Gold) DataManager.Instance.PlayerData.AddGold(reward.Value);
+            else PlayerInventoryUtil.AddItem(reward.Key, (int)reward.Value);
         }
 
         DataManager.Instance.SaveData();

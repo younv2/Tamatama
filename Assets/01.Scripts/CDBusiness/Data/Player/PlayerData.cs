@@ -61,7 +61,7 @@ public class PlayerData
             Gold = config.NewUserGoldAmount; // 초기 자금 연동
 
             IsNewUser = false;
-            SaveManager.Instance.SaveData("PlayerData", this);
+            SaveManager.Instance.SaveData(GlobalData.Key.PlayerData, this);
         }
         else
         {

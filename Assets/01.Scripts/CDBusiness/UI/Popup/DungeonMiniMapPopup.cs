@@ -71,7 +71,7 @@ public class DungeonMiniMapPopup : BasePopup
             if (activeSims != null && activeSims.Count > 0)
             {
                 var firstSim = activeSims[0];
-                Init(firstSim, firstSim.Map, firstSim.Party);
+                SetData(firstSim, firstSim.Map, firstSim.Party);
             }
             else
             {
@@ -80,7 +80,7 @@ public class DungeonMiniMapPopup : BasePopup
         }
     }
 
-    public void Init(DungeonSimulator _simulator, DungeonMap _map, List<TamaData> _party)
+    public void SetData(DungeonSimulator _simulator, DungeonMap _map, List<TamaData> _party)
     {
         if (m_Simulator != null && m_Simulator != _simulator)
         {
@@ -143,7 +143,7 @@ public class DungeonMiniMapPopup : BasePopup
     {
         if (_targetSim == null || m_Simulator == _targetSim) return;
         ClearLogs();
-        Init(_targetSim, _targetSim.Map, _targetSim.Party);
+        SetData(_targetSim, _targetSim.Map, _targetSim.Party);
     }
 
     private void InitPartySlots()
@@ -162,7 +162,18 @@ public class DungeonMiniMapPopup : BasePopup
         }
     }
 
-    private void Update() => UpdateUI();
+    private float m_UpdateTimer = 0f;
+    private const float UPDATE_INTERVAL = 0.1f; // 10 FPS로 제한
+
+    private void Update()
+    {
+        m_UpdateTimer += Time.deltaTime;
+        if (m_UpdateTimer >= UPDATE_INTERVAL)
+        {
+            m_UpdateTimer = 0f;
+            UpdateUI();
+        }
+    }
 
     public override void UpdateUI()
     {

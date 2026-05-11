@@ -4,14 +4,19 @@
 - **Directives Only**: Do NOT perform tasks unless explicitly instructed ("Fix X", "Implement Y"). Concepts and "think about X" are inquiries; provide text analysis only.
 - **Data Integrity**: **Google Sheets is the Source of Truth.** All remote JSONs are sync-controlled. Never edit local JSONs.
 - **Data Access**: All data fields (PlayerData, TamaData, etc.) MUST be **public**. No encapsulation unless requested.
-- **Naming**: Fields `m_Field`, Params `_Param`, Methods `PascalCase`.
-- **Logging**: Use `CDLogger.Log("msg", CDLogType.Type)`.
-- **Constants**: Use `GlobalData` for strings/constants. Use `GameEnums` for enums.
+- **Naming**: 
+  - Fields: `m_Field` (m_ + PascalCase)
+  - Params: `_param` (_ + camelCase)
+  - Locals: `localVariable` (camelCase, NO underscore)
+  - Methods: `PascalCase`
+- **Logging**: Use `CDLogger.Log("msg", CDLogType.Type)`. NEVER use `Debug.Log`.
+- **Constants**: Use `GlobalData` for strings/constants. Use `GameEnums` for enums. No magic strings in business logic.
 
 ---
 
 ## 2. Directory Access
 Search/read only: `Assets/00.Scenes`, `Assets/01.Scripts`, `Assets/02.Resources`, `Assets/Resources`, `Docs/Design`.
+Note: Core logic is in `Assets/01.Scripts/CDBusiness` (Fixed typo from CDBuisness).
 
 ---
 

@@ -89,7 +89,7 @@ public class BuildingDetailPopup : BasePopup
 
         switch (buildingId)
         {
-            case "hatchstation_01":
+            case GlobalData.ID.HatchStation:
                 hasSpecialPopup = true;
                 btnTextKey = "BuildingInteraction_Hatch";
                 break;
@@ -109,7 +109,7 @@ public class BuildingDetailPopup : BasePopup
         
         switch (buildingId)
         {
-            case "hatchstation_01":
+            case GlobalData.ID.HatchStation:
                 UIManager.Instance.ShowPopup<HatchStationPopup>(CanvasType.HUD_Overlay);
                 OnClose(); // 상세 팝업은 닫아줌
                 break;

@@ -17,7 +17,6 @@ public class BuildingPopup : BasePopup
     public override void Show()
     {
         base.Show();
-        UpdateUI();
     }
 
     public override void UpdateUI()
