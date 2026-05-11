@@ -49,7 +49,7 @@ public class ItemBarUI : BaseUI, IPoolable
         if (m_CountText == null) return;
 
         long currentCount = PlayerInventoryUtil.GetItemCount(m_TargetItemId);
-        m_CountText.text = m_UseComma ? currentCount.ToString("N0") : currentCount.ToString();
+        m_CountText.SetTextOverride(m_UseComma ? currentCount.ToString("N0") : currentCount.ToString());
     }
 
     private void RefreshIcon()
@@ -99,6 +99,6 @@ public class ItemBarUI : BaseUI, IPoolable
     {
         m_TargetItemId = string.Empty;
         if (m_IconImage != null) m_IconImage.sprite = null;
-        if (m_CountText != null) m_CountText.text = string.Empty;
+        if (m_CountText != null) m_CountText.SetTextOverride(string.Empty);
     }
 }

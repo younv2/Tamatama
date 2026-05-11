@@ -65,7 +65,7 @@ public class ItemSlot : BaseSlot, IPoolable
 
         if (m_CountText != null)
         {
-            m_CountText.text = m_ItemData.Count > 1 ? m_ItemData.Count.ToString() : string.Empty;
+            m_CountText.SetTextOverride(m_ItemData.Count > 1 ? m_ItemData.Count.ToString() : string.Empty);
             m_CountText.gameObject.SetActive(m_ItemData.Count > 1);
         }
     }
@@ -80,7 +80,7 @@ public class ItemSlot : BaseSlot, IPoolable
 
         if (m_CountText != null)
         {
-            m_CountText.text = string.Empty;
+            m_CountText.SetTextOverride(string.Empty);
             m_CountText.gameObject.SetActive(false);
         }
     }

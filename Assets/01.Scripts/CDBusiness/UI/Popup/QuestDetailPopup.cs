@@ -47,11 +47,11 @@ public class QuestDetailPopup : BasePopup
         }
 
         // 1. 텍스트 및 게이지 정보 (로컬라이징 연동)
-        m_TitleText.text = LocalizingManager.Instance.GetText(LocalizationCategory.QuestTitle, quest.Id);
-        m_DescriptionText.text = LocalizingManager.Instance.GetText(LocalizationCategory.QuestDesc, quest.Id);
+        m_TitleText.SetTextOverride(LocalizingManager.Instance.GetText(LocalizationCategory.QuestTitle, quest.Id));
+        m_DescriptionText.SetTextOverride(LocalizingManager.Instance.GetText(LocalizationCategory.QuestDesc, quest.Id));
 
         int currentProgress = DataManager.Instance.PlayerData.QuestProgress;
-        m_ProgressText.text = $"{currentProgress} / {quest.TargetValue}";
+        m_ProgressText.SetTextOverride($"{currentProgress} / {quest.TargetValue}");
         if (m_ProgressFill != null)
         {
             m_ProgressFill.fillAmount = (float)currentProgress / quest.TargetValue;

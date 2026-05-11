@@ -47,6 +47,7 @@ public static class EconomySystem
     }
 
     /// <summary>
+    /// <summary>
     /// 타마가 마을 시장(유저)에 아이템을 판매 (유저의 매입)
     /// </summary>
     public static bool SellToMarket(TamaData _seller, BaseInventoryItemData _item)
@@ -54,13 +55,17 @@ public static class EconomySystem
         // 1. 아이템 정보 및 가격 확인
         if (!DataManager.Instance.GameData.ItemSettingData.ItemDataDic.TryGetValue(_item.Id, out var meta)) return false;
 
+        // [추가] 재고량에 따른 역동적 가격 하락 로직
+        long currentStock = PlayerInventoryUtil.GetItemCount(_item.Id);
+        float priceRate = GetDynamicPriceRate(currentStock);
+        
         // [횡령 로직] 규율성에 따른 수수료 탈취 여부 결정
         float devianceProb = _seller.GetDevianceProbability();
         bool isEmbezzling = UnityEngine.Random.Range(0f, 100f) < devianceProb;
 
-        // 매입가 결정
+        // 매입가 결정 (재고에 따른 감가 적용)
         float feeRate = TransactionFeeRate;
-        long basePrice = (long)(meta.Price * _item.Count);
+        long basePrice = (long)(meta.Price * _item.Count * priceRate);
         long fee = (long)(basePrice * feeRate);
         long totalBuyPrice = basePrice - fee;
 
@@ -69,6 +74,11 @@ public static class EconomySystem
             // 수수료를 자기 주머니에 넣음 (마을 금고는 손해)
             totalBuyPrice += fee; 
             CDLogger.Log($"[횡령] {_seller.Name}이(가) 시장 판매 대금 중 수수료({fee} Gold)를 슬쩍했습니다! (확률: {devianceProb:F1}%)", CDLogType.Gameplay);
+        }
+
+        if (priceRate < 1.0f)
+        {
+            CDLogger.Log($"[시장 시세] {_item.Id}의 재고가 많아 매입가가 {priceRate * 100f:F0}%로 하락했습니다. (현재 재고: {currentStock})", CDLogType.Gameplay);
         }
 
         // 2. 타마 아이템 보유 확인
@@ -98,6 +108,27 @@ public static class EconomySystem
         }
 
         return false;
+    }
+
+    /// <summary>
+    /// 재고량에 따른 가격 배율을 계산합니다.
+    /// 0~100개: 100%
+    /// 100~500개: 100% -> 50% (선형 감소)
+    /// 500개 이상: 50% -> 10% (최저가 10% 유지)
+    /// </summary>
+    private static float GetDynamicPriceRate(long _currentStock)
+    {
+        if (_currentStock <= 100) return 1.0f;
+        if (_currentStock <= 500)
+        {
+            // 100개일 때 1.0, 500개일 때 0.5가 되는 선형 보간
+            float t = (_currentStock - 100) / 400f;
+            return Mathf.Lerp(1.0f, 0.5f, t);
+        }
+        
+        // 500개 이상일 때 점진적으로 더 하락하지만 최저 10% 보장
+        float overStock = (_currentStock - 500) / 1000f;
+        return Mathf.Max(0.1f, 0.5f - overStock);
     }
 
     /// <summary>

@@ -368,3 +368,4 @@ public class DungeonSimulator
 
     private bool IsPartyHealthy() => m_PartyHP > 0 && !m_Party.Any(t => t.Energy.CurrentValue <= 0);
 }
+

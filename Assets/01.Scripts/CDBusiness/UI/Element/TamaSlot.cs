@@ -37,13 +37,13 @@ public class TamaSlot : BaseSlot
             return;
         }
 
-        if (m_NameText != null) m_NameText.text = m_CharacterData.Name;
-        if (m_LevelText != null) m_LevelText.text = $"Lv.{m_CharacterData.Level}";
+        if (m_NameText != null) m_NameText.SetTextOverride(m_CharacterData.Name);
+        if (m_LevelText != null) m_LevelText.SetTextOverride($"Lv.{m_CharacterData.Level}");
         
         // 등급 텍스트 및 색상 적용
         if (m_GradeText != null) 
         {
-            m_GradeText.text = m_CharacterData.OverallGrade.ToString();
+            m_GradeText.SetTextOverride(m_CharacterData.OverallGrade.ToString());
             m_GradeText.color = m_CharacterData.OverallGrade.GetColor();
         }
 

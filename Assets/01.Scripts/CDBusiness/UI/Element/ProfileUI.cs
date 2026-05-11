@@ -29,10 +29,10 @@ public class ProfileUI : MonoBehaviour
         if (pData == null) return;
 
         // ... (기존 정보 업데이트)
-        if (m_NameWithTitleText != null) m_NameWithTitleText.text = $"[{pData.Title}] {pData.Nickname}";
-        if (m_GradeWithRepText != null) m_GradeWithRepText.text = $"{ProfileSystem.VillageGradeName} / {pData.Reputation:F0}";
-        if (m_PopulationText != null) m_PopulationText.text = $"👤 {ProfileSystem.CurrentPopulation}/{ProfileSystem.MaxPopulation}";
-        if (m_MoodText != null) m_MoodText.text = $"{ProfileSystem.VillageMoodEmoji} {ProfileSystem.AverageStress:F0}%";
+        if (m_NameWithTitleText != null) m_NameWithTitleText.SetTextOverride($"[{pData.Title}] {pData.Nickname}");
+        if (m_GradeWithRepText != null) m_GradeWithRepText.SetTextOverride($"{ProfileSystem.VillageGradeName} / {pData.Reputation:F0}");
+        if (m_PopulationText != null) m_PopulationText.SetTextOverride($"👤 {ProfileSystem.CurrentPopulation}/{ProfileSystem.MaxPopulation}");
+        if (m_MoodText != null) m_MoodText.SetTextOverride($"{ProfileSystem.VillageMoodEmoji} {ProfileSystem.AverageStress:F0}%");
 
         // [추가] 대표 타마 초상화 갱신 요청 (런타임에서만)
         if (Application.isPlaying)

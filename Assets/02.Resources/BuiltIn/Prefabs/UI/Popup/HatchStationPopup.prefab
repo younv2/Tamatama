@@ -303,9 +303,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4d34dc8c6a33eac4fa9712713a74dbb6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HatchSlot
-  AddImage: {fileID: 1922176305777863164}
-  LockedImage: {fileID: 4177440004794121143}
-  FinishImage: {fileID: 0}
+  m_AddImage: {fileID: 1922176305777863164}
+  m_LockedImage: {fileID: 4177440004794121143}
+  m_FinishImage: {fileID: 4177440004794121143}
 --- !u!1 &5177233928251865040
 GameObject:
   m_ObjectHideFlags: 0

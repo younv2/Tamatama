@@ -43,9 +43,9 @@ public class DungeonDetailPopup : BasePopup
         if (m_Data == null) return;
 
         // 1. 던전 정보 갱신
-        m_DungeonTitle.text = LocalizingManager.Instance.GetText(LocalizationCategory.DungeonName, m_Data.Id);
-        if (m_DungeonDesc != null) m_DungeonDesc.text = LocalizingManager.Instance.GetText(LocalizationCategory.DungeonDesc, m_Data.Id);
-        m_DifficultyInfo.text = $"방 개수: {m_Data.RoomCount} | 험난함: {m_Data.EnergyCostPerRoom:F1}";
+        m_DungeonTitle.SetTextOverride(LocalizingManager.Instance.GetText(LocalizationCategory.DungeonName, m_Data.Id));
+        if (m_DungeonDesc != null) m_DungeonDesc.SetTextOverride(LocalizingManager.Instance.GetText(LocalizationCategory.DungeonDesc, m_Data.Id));
+        m_DifficultyInfo.SetTextOverride($"방 개수: {m_Data.RoomCount} | 험난함: {m_Data.EnergyCostPerRoom:F1}");
 
         // 2. 타마 목록 갱신
         m_TamaSlotPool.ReleaseAll();
@@ -55,10 +55,10 @@ public class DungeonDetailPopup : BasePopup
         {
             var slot = m_TamaSlotPool.Get();
             slot.SetData(tama);
-            
+
             // 파티 선택을 위한 클릭 이벤트 오버라이드
             slot.SetOnClickCallback((_) => OnClickTamaSlot(tama, slot));
-            
+
             // 현재 선택 상태 표시 (간단히 알파값이나 테두리로 연출 가능)
             UpdateSlotSelection(slot, m_SelectedParty.Contains(tama));
         }
@@ -97,7 +97,7 @@ public class DungeonDetailPopup : BasePopup
     private void UpdatePartyStatus()
     {
         int maxSize = DataManager.Instance.GameData.GlobalConfigSettingData.MaxDungeonPartySize;
-        m_PartyStatusText.text = $"파티 인원: {m_SelectedParty.Count} / {maxSize}";
+        m_PartyStatusText.SetTextOverride($"파티 인원: {m_SelectedParty.Count} / {maxSize}");
         m_StartBtn.interactable = m_SelectedParty.Count > 0;
     }
 

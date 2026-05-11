@@ -36,7 +36,7 @@ public class BuildingDetailPopup : BasePopup
         var setting = data.SettingData;
 
         // 1. 기본 정보
-        m_LevelText.text = $"Lv. {data.Level}";
+        m_LevelText.SetTextOverride($"Lv. {data.Level}");
         
         // 2. 스탯 정보 (로컬라이징 키 활용 가능)
         string statStr = "";
@@ -44,7 +44,7 @@ public class BuildingDetailPopup : BasePopup
         {
             statStr += $"{effect.Key}: {effect.Value}\n";
         }
-        m_StatInfoText.text = statStr;
+        m_StatInfoText.SetTextOverride(statStr);
 
         // 3. 업그레이드 정보
         if (data.CanUpgrade(out var nextData))
@@ -56,7 +56,7 @@ public class BuildingDetailPopup : BasePopup
             {
                 costStr += $"{cost.Key} {cost.Value} ";
             }
-            m_UpgradeCostText.text = costStr;
+            m_UpgradeCostText.SetTextOverride(costStr);
             
             m_UpgradeBtn.SetOnClickCallback((_) => {
                 if (data.TryUpgrade())
@@ -72,7 +72,7 @@ public class BuildingDetailPopup : BasePopup
         else
         {
             m_UpgradeBtn.gameObject.SetActive(false);
-            m_UpgradeCostText.text = "최대 레벨입니다.";
+            m_UpgradeCostText.SetTextOverride("최대 레벨입니다.");
         }
 
         // 4. 특수 상호작용 버튼 (유저 전용 UI가 있는 경우)
@@ -99,7 +99,7 @@ public class BuildingDetailPopup : BasePopup
         m_InteractionBtn.gameObject.SetActive(hasSpecialPopup);
         if (hasSpecialPopup && m_InteractionBtnText != null)
         {
-            m_InteractionBtnText.text = LocalizingManager.Instance.GetText(LocalizationCategory.Common, btnTextKey);
+            m_InteractionBtnText.SetTextOverride(LocalizingManager.Instance.GetText(LocalizationCategory.Common, btnTextKey));
         }
     }
 

@@ -29,16 +29,14 @@ public static class ContentUnlockUtil
             // 로컬라이징 키 (예: Unlock_Required_Message) -> "{0} 퀘스트를 완료해야 합니다."
             string questTitle = "해당";
             if (DataManager.Instance.GameData.QuestSettingData.QuestDataDic.TryGetValue(requiredQuestId, out var quest))
-            if (quest != null)
             {
                 questTitle = $"'{LocalizingManager.Instance.GetText(LocalizationCategory.QuestTitle, quest.Id)}'";
             }
 
             string msg = string.Format(LocalizingManager.Instance.GetText(LocalizationCategory.Unlock, "Required_Message"), questTitle);
             UIManager.Instance.ShowToastMessage(msg);
+        }
 
         return isCleared;
-        }
-        return false;
     }
 }

@@ -36,19 +36,19 @@ public class DungeonResultPopup : BasePopup
         // 1. 타이틀 설정
         if (_simulator.IsSuccess)
         {
-            m_ResultTitleText.text = LocalizingManager.Instance.GetText(LocalizationCategory.DungeonResult, "Title_Success");
+            m_ResultTitleText.SetTextOverride(LocalizingManager.Instance.GetText(LocalizationCategory.DungeonResult, "Title_Success"));
         }
         else if (_simulator.IsManualRetreat)
         {
-            m_ResultTitleText.text = LocalizingManager.Instance.GetText(LocalizationCategory.DungeonResult, "Title_Retreat");
+            m_ResultTitleText.SetTextOverride(LocalizingManager.Instance.GetText(LocalizationCategory.DungeonResult, "Title_Retreat"));
         }
         else
         {
-            m_ResultTitleText.text = LocalizingManager.Instance.GetText(LocalizationCategory.DungeonResult, "Title_Failure");
+            m_ResultTitleText.SetTextOverride(LocalizingManager.Instance.GetText(LocalizationCategory.DungeonResult, "Title_Failure"));
         }
 
-        m_DungeonNameText.text = LocalizingManager.Instance.GetText(LocalizationCategory.DungeonName, _simulator.DungeonData.Id);
-        m_GoldAmountText.text = _simulator.EarnedGold.ToString("N0");
+        m_DungeonNameText.SetTextOverride(LocalizingManager.Instance.GetText(LocalizationCategory.DungeonName, _simulator.DungeonData.Id));
+        m_GoldAmountText.SetTextOverride(_simulator.EarnedGold.ToString("N0"));
 
         // 2. 아이템 슬롯 생성
         m_ItemPool.ReleaseAll();
