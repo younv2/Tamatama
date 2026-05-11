@@ -1,6 +1,6 @@
 ﻿<Solution>
-  <Project Path="VFolders.csproj" />
   <Project Path="Assembly-CSharp.csproj" />
+  <Project Path="VFolders.csproj" />
   <Project Path="StompyRobot.SRDebugger.csproj" />
   <Project Path="StompyRobot.SRF.csproj" />
   <Project Path="VHierarchy.csproj" />

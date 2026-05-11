@@ -6,7 +6,7 @@ using Newtonsoft.Json;
 [Serializable]
 public class InventoryData
 {
-    [JsonProperty("ItemDatas")] public Dictionary<ItemType, List<BaseInventoryItemData>> ItemDatas { get; private set; } = new();
+    [JsonProperty("ItemDatas")] public Dictionary<ItemType, List<BaseInventoryItemData>> ItemDatas = new();
 
     [JsonIgnore]
     public List<BaseInventoryItemData> AllItems

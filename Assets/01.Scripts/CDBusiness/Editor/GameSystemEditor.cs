@@ -48,7 +48,7 @@ public class GameSystemEditor : Editor
 
         // 폴더 열기 (OS에 맞는 탐색기 실행)
         EditorUtility.RevealInFinder(path);
-        Debug.Log($"[GameSystemEditor] 세이브 폴더를 엽니다: {path}");
+        CDLogger.Log($"[GameSystemEditor] 세이브 폴더를 엽니다: {path}", CDLogType.System);
     }
 
     private void ShowDataSyncConfig()
@@ -60,11 +60,11 @@ public class GameSystemEditor : Editor
         {
             Selection.activeObject = configAsset;
             EditorGUIUtility.PingObject(configAsset);
-            Debug.Log($"[GameSystemEditor] 데이터 동기화 설정을 표시합니다: {assetPath}");
+            CDLogger.Log($"[GameSystemEditor] 데이터 동기화 설정을 표시합니다: {assetPath}", CDLogType.System);
         }
         else
         {
-            Debug.LogError($"[GameSystemEditor] 설정을 찾을 수 없습니다: {assetPath}");
+            CDLogger.LogError($"[GameSystemEditor] 설정을 찾을 수 없습니다: {assetPath}", CDLogType.System);
         }
     }
 }

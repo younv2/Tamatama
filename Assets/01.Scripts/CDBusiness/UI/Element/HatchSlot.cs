@@ -10,9 +10,9 @@ public class HatchSlot : BaseSlot, IPoolable
     private int m_NestIdx;
     private int m_EggIdx;
 
-    [SerializeField] private Image AddImage;
-    [SerializeField] private Image LockedImage;
-    [SerializeField] private Image FinishImage;
+    [SerializeField] private Image m_AddImage;
+    [SerializeField] private Image m_LockedImage;
+    [SerializeField] private Image m_FinishImage;
     
     public void SetData(HatchEggData _data, int _nestIdx, int _eggIdx)
     {
@@ -30,22 +30,22 @@ public class HatchSlot : BaseSlot, IPoolable
 
     public override void UpdateUI()
     {
-        AddImage.gameObject.SetActive(false);
-        LockedImage.gameObject.SetActive(false);
-        if (FinishImage != null) FinishImage.gameObject.SetActive(false);
+        m_AddImage.gameObject.SetActive(false);
+        m_LockedImage.gameObject.SetActive(false);
+        if (m_FinishImage != null) m_FinishImage.gameObject.SetActive(false);
 
         switch (m_EggData.State)
         {
             case HatchState.Empty:
-                AddImage.gameObject.SetActive(true);
+                m_AddImage.gameObject.SetActive(true);
                 break;
             case HatchState.Locked:
-                LockedImage.gameObject.SetActive(true);
+                m_LockedImage.gameObject.SetActive(true);
                 break;
             case HatchState.Hatching:
                 break;
             case HatchState.EndHatch:
-                if (FinishImage != null) FinishImage.gameObject.SetActive(true);
+                if (m_FinishImage != null) m_FinishImage.gameObject.SetActive(true);
                 break;
             default:
                 break;
@@ -98,4 +98,3 @@ public class HatchSlot : BaseSlot, IPoolable
         ClearSlot();
     }
 }
-

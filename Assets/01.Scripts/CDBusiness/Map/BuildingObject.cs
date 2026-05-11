@@ -11,7 +11,7 @@ public class BuildingObject : GridEntity
     private BuildingData m_BuildingData;
     public BuildingData BuildingData => m_BuildingData;
 
-    public bool IsPreview { get; private set; } = false;
+    public bool IsPreview = false;
 
     private void Awake()
     {

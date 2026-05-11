@@ -29,9 +29,9 @@ public class PlayerData
 {
     [JsonProperty("Characters")] public List<TamaData> Characters = new();
     [JsonProperty("Buildings")] public List<BuildingSaveData> PlacedBuildings = new(); 
-    [JsonProperty("Hatch")] public HatchData HatchData { get; private set; } = new();
-    [JsonProperty("Inventory")] public InventoryData InventoryData { get; private set; } = new();
-    [JsonProperty("Encyclopedia")] public EggEncyclopediaData EggEncyclopedia { get; private set; } = new();
+    [JsonProperty("Hatch")] public HatchData HatchData = new();
+    [JsonProperty("Inventory")] public InventoryData InventoryData = new();
+    [JsonProperty("Encyclopedia")] public EggEncyclopediaData EggEncyclopedia = new();
     [JsonProperty("VillageLogs")] public List<VillageLogEntry> VillageLogs = new();
     
     [JsonProperty("ActiveQuestId")] public string ActiveQuestId;

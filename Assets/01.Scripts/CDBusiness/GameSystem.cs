@@ -4,7 +4,8 @@ using Cysharp.Threading.Tasks;
 
 public class GameSystem : MonoSingleton<GameSystem>
 {
-    public bool IsInit { get; private set; }
+    private bool m_IsInit;
+    public bool IsInit => m_IsInit;
 
     private async void Start()
     {
@@ -14,12 +15,12 @@ public class GameSystem : MonoSingleton<GameSystem>
 
     public async UniTask CheckInitAsync()
     {
-        if (IsInit)
+        if (m_IsInit)
             return;
 
         if (SoundManager.Instance.IsInit && UIManager.Instance.IsInit)
         {
-            IsInit = true;
+            m_IsInit = true;
             return;
         }
 
@@ -52,7 +53,7 @@ public class GameSystem : MonoSingleton<GameSystem>
         // Tama들을 맵에 소환 (초상화 시스템 포함)
         await TamaManager.Instance.InitAsync();
 
-        IsInit = true;
+        m_IsInit = true;
     }
 
     private void Update()

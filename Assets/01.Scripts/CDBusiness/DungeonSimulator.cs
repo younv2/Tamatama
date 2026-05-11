@@ -24,7 +24,7 @@ public class DungeonSimulator
 
     private List<BaseInventoryItemData> m_LootItems = new List<BaseInventoryItemData>();
     public List<BaseInventoryItemData> LootItems => m_LootItems;
-    public long EarnedGold { get; private set; }
+    public long EarnedGold;
     private bool m_IsManualRetreat = false;
     public bool IsManualRetreat => m_IsManualRetreat;
     private bool m_IsSimulating = false;

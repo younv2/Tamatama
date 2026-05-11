@@ -6,7 +6,7 @@ public class HUD : BaseUI
 {
     [Header("[Sub UI]")]
     [SerializeField] private ProfileUI m_ProfileUI;
-    [SerializeField] private ItemBars itemBars;
+    [SerializeField] private ItemBars m_ItemBars;
 
     [Header("[Buttons]")]
     [SerializeField] private CDButton m_DungeonBtn;
@@ -50,10 +50,10 @@ public class HUD : BaseUI
 
     private void InitItemBars()
     {
-        if (itemBars == null)
+        if (m_ItemBars == null)
             return;
-        itemBars.Init();
-        itemBars.AddBar("gold");
+        m_ItemBars.Init();
+        m_ItemBars.AddBar("gold");
     }
     public override void UpdateUI()
     {

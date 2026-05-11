@@ -48,7 +48,7 @@ public class ChatManager : Singleton<ChatManager>
         }
         ACKChatMessageDataPacket _packet = NetworkUtils.ReadPacket<ACKChatMessageDataPacket>(_socket);
 
-        Console.WriteLine($"{_packet.ChatData.Nickname} : {_packet.ChatData.Msg}");
+        CDLogger.Log($"{_packet.ChatData.Nickname} : {_packet.ChatData.Msg}");
     }
 
 }
