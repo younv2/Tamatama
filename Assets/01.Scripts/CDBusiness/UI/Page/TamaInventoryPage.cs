@@ -55,18 +55,14 @@ public class TamaInventoryPage : TabPage
         if (m_Data == null) return;
 
         // 1. 경제 정보 갱신
-        if (m_GoldText != null) m_GoldText.text = m_Data.Gold.ToString("N0");
-        if (m_DebtText != null)
-        {
-            m_DebtText.text = m_Data.Debt.ToString("N0");
-            m_DebtText.gameObject.SetActive(m_Data.Debt > 0);
-        }
+        if (m_GoldText != null) m_GoldText.SetTextOverride(m_Data.Gold.ToString("N0"));
+        if (m_DebtText != null) m_DebtText.gameObject.SetActive(false);
 
         // 2. 무게 정보 갱신
         float currentWeight = m_Data.CurrentWeight;
         float maxWeight = m_Data.WeightCapacity;
         if (m_WeightGauge != null) m_WeightGauge.SetGauge(currentWeight / maxWeight);
-        if (m_WeightText != null) m_WeightText.text = $"{currentWeight:F1} / {maxWeight:F0} kg";
+        if (m_WeightText != null) m_WeightText.SetTextOverride($"{currentWeight:F1} / {maxWeight:F0} kg");
 
         // 3. 장비 슬롯 갱신
         RefreshEquipSlots();

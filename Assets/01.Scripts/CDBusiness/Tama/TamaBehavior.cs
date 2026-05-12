@@ -31,7 +31,7 @@ public class TamaBehavior
         var isTired = new BTCondition("IsTired", () => m_Data.GetStat(StatType.HP).Ratio < 0.3f);
         var isStressed = new BTCondition("IsStressed", () => m_Data.GetStat(StatType.Stress).Ratio > 0.7f);
         var needMarket = new BTCondition("NeedMarket", () => 
-            (m_Data.CurrentWeight / m_Data.WeightCapacity > 0.8f) || m_Data.Debt > 0);
+            (m_Data.CurrentWeight / m_Data.WeightCapacity > 0.8f));
 
         // 2. 액션 노드들 (건물 찾기 및 이용)
         var goToRestaurant = new BTAction("GoToRestaurant", () => TryUseBuilding(BuildingInteractionType.Eat));

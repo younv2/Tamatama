@@ -72,31 +72,14 @@ public class TamaData
     [DefaultValue(0f)] public float Exp;
 
     [DefaultValue(0)] public long Gold;
-    [DefaultValue(0)] public long Debt; // 마을에서 빌린 대출금
 
     [JsonIgnore] public Action<long> OnGoldChanged;
 
     public void AddGold(long _amount)
     {
-        long finalIncome = _amount;
-
-        // 빚이 있다면 수입의 50%를 상환에 사용
-        if (Debt > 0)
-        {
-            long repayment = (long)(_amount * 0.5f);
-            if (repayment > Debt) repayment = Debt;
-
-            Debt -= repayment;
-            finalIncome -= repayment;
-
-            // 상환된 금액은 마을 금고로 환수
-            DataManager.Instance.PlayerData.AddGold(repayment);
-            CDLogger.Log($"{Name}이(가) 대출금을 상환했습니다: {repayment} Gold (남은 빚: {Debt})", CDLogType.Gameplay);
-        }
-
-        Gold += finalIncome;
-        OnGoldChanged?.Invoke(finalIncome);
-        CDLogger.Log($"{Name}의 골드 변경: +{finalIncome} (현재: {Gold})", CDLogType.Gameplay);
+        Gold += _amount;
+        OnGoldChanged?.Invoke(_amount);
+        CDLogger.Log($"{Name}의 골드 변경: +{_amount} (현재: {Gold})", CDLogType.Gameplay);
     }
 
     /// <summary>

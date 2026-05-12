@@ -143,8 +143,7 @@ public static class EconomySystem
         // 2. 구매자 잔액 확인
         if (_buyer.Gold < totalSellPrice)
         {
-            // 돈이 부족하면 대출 시도
-            if (!RequestLoan(_buyer, totalSellPrice)) return false;
+            return false;
         }
 
         // 3. 유저(시장) 아이템 보유 확인
@@ -179,29 +178,5 @@ public static class EconomySystem
         }
 
         return false;
-    }
-
-    /// <summary>
-    /// 타마가 마을 금고(유저)로부터 긴급 대출을 받음. 유저 자금이 없으면 시스템에서 긴급 발행합니다.
-    /// </summary>
-    public static bool RequestLoan(TamaData _tama, long _amount)
-    {
-        // 1. 유저 자산 확인 및 차감 시도
-        if (DataManager.Instance.PlayerData.Gold >= _amount)
-        {
-            if (DataManager.Instance.PlayerData.UseGold(_amount))
-            {
-                _tama.Gold += _amount;
-                _tama.Debt += _amount;
-                CDLogger.Log($"[긴급 대출] 마을 금고에서 {_tama.Name}에게 {_amount} Gold 대출 완료.", CDLogType.Gameplay);
-                return true;
-            }
-        }
-        
-        // 2. 마을 금고에도 돈이 없다면? 시스템에서 무상 발행 (최후의 보루)
-        CDLogger.Log($"[시스템 구호] 마을 금고가 비어있어 시스템 긴급 자금을 {_tama.Name}에게 투입합니다.", CDLogType.System);
-        _tama.Gold += _amount;
-        _tama.Debt += _amount; // 여전히 빚으로 처리하여 나중에 환수
-        return true;
     }
 }

@@ -336,26 +336,23 @@ public class TamaObject : MonoBehaviour
             }
         }
 
-        // 4. 비용 지불 (돈이 없으면 자동 대출 신청)
+        // 4. 비용 지불 (돈이 없으면 거부)
         if (_building.BuildingData.SettingData.UsageCost.TryGetValue("Gold", out float goldCost))
         {
             long cost = (long)goldCost;
             if (!m_Data.PayGold(cost))
             {
-                CDLogger.Log($"[Interact] '{m_Data.Name}' : 골드 부족. 자동 대출을 신청합니다.", CDLogType.Gameplay);
+                CDLogger.Log($"[Interact] '{m_Data.Name}' : 골드 부족. 상호작용을 중단합니다.", CDLogType.Gameplay);
                 
-                // 부족한 금액만큼 대출 신청 (또는 최소 단위 설정 가능)
-                if (EconomySystem.RequestLoan(m_Data, cost))
-                {
-                    m_Data.PayGold(cost); // 대출 성공 후 재결제
-                }
-                else
-                {
-                    CDLogger.Log($"[Interact] '{m_Data.Name}' : 대출 실패로 상호작용을 중단합니다.", CDLogType.Gameplay);
-                    SetState(TamaState.Wandering);
-                    m_Behavior?.RestartLoop();
-                    return;
-                }
+                // [추가] "돈이 없어!" 말풍선 출력
+                string noMoneyMsg = LocalizingManager.Instance.GetText(LocalizationCategory.TamaBubble, "NoMoney");
+                ShowBubbleText(noMoneyMsg);
+
+                await UniTask.Delay(1000, cancellationToken: activeToken);
+
+                SetState(TamaState.Wandering);
+                m_Behavior?.RestartLoop();
+                return;
             }
         }
         
