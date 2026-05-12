@@ -192,11 +192,9 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
 
         // [복구] 성향 초기화
         var personalityData = DataManager.Instance.GameData.PersonalitySettingData.PersonalityDataDic;
-        newChar.Tendency.Boldness = GetRandomPersonality(personalityData, "Boldness");
-        newChar.Tendency.Efficiency = GetRandomPersonality(personalityData, "Efficiency");
-        newChar.Tendency.Sociability = GetRandomPersonality(personalityData, "Sociability");
-        newChar.Tendency.Mindset = GetRandomPersonality(personalityData, "Mindset");
-
+        // 성격 랜덤 할당 (2대 축)
+        newChar.Tendency.Integrity = GetRandomPersonality(personalityData, "Integrity");
+        newChar.Tendency.Audacity = GetRandomPersonality(personalityData, "Audacity");
         // 보너스 계산
         float gradeBonus = 1.0f;
         var progress = DataManager.Instance.PlayerData.EggEncyclopedia.GetProgress(eggDetail.Id);

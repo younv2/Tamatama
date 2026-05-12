@@ -47,7 +47,6 @@ public static class EconomySystem
     }
 
     /// <summary>
-    /// <summary>
     /// 타마가 마을 시장(유저)에 아이템을 판매 (유저의 매입)
     /// </summary>
     public static bool SellToMarket(TamaData _seller, BaseInventoryItemData _item)

@@ -14,17 +14,22 @@
 
 ---
 
-## 2. Directory Access
+## 2. Strategic Vision
+Refer to `Docs/Design/Core_Design_Summary.md` for the single source of truth regarding project vision, gameplay loops, and economic systems.
+
+---
+
+## 3. Directory Access
 Search/read only: `Assets/00.Scenes`, `Assets/01.Scripts`, `Assets/02.Resources`, `Assets/Resources`, `Docs/Design`.
 Note: Core logic is in `Assets/01.Scripts/CDBusiness` (Fixed typo from CDBuisness).
 
 ---
 
-## 3. Work Progress (Summary)
+## 4. Work Progress (Summary)
 - **Quest & Unlock**: Narrative-driven loop [Build -> Hatch -> Dungeon -> Market] implemented with async sequence control and UI shortcuts.
-- **Economic Loop**: 'Lord as Market Maker' system complete. Porters bring heavy loot (Ores/Herbs) to the Market, Blacksmiths consume them.
+- **Economic Loop**: 'Market Maker' model. Lord buys loot from Tamas (with dynamic pricing) and sells back necessities. Debt system abolished.
 - **Dungeon System**: Real-time simulation with weighted room generation, gathering nodes, and visual result briefings.
-- **Polishing**: Intelligent Village History logs (ID to Name resolution), localized AI bubbles, and recursive inventory stacking.
+- **Polishing**: Intelligent Village History logs, localized AI bubbles ("No Money!"), and standardized UI lifecycle.
 
 ---
 

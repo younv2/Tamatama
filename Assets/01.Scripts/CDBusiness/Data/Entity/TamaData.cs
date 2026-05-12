@@ -10,19 +10,15 @@ using System.ComponentModel;
 [Serializable]
 public class TendencyData
 {
-    public float Boldness = 50f;
-    public float Efficiency = 50f;
-    public float Sociability = 50f;
-    public float Mindset = 50f;
+    public float Integrity = 50f; // 규율성 (High: 준법/정석, Low: 편법/횡령)
+    public float Audacity = 50f;  // 도전성 (High: 과감/도전, Low: 신중/안전)
 
-    public PersonalityType GetPersonalityType()
+    public string GetPersonalityCode()
     {
         string code = "";
-        code += (Boldness >= 50) ? "B" : "C";
-        code += (Efficiency >= 50) ? "S" : "T";
-        code += (Sociability >= 50) ? "L" : "I";
-        code += (Mindset >= 50) ? "O" : "P";
-        return Enum.TryParse(code, out PersonalityType type) ? type : PersonalityType.BSLO;
+        code += (Integrity >= 50) ? "I" : "D"; // Integrity vs Deviance
+        code += (Audacity >= 50) ? "A" : "S";  // Audacity vs Safety
+        return code;
     }
 }
 
@@ -372,14 +368,14 @@ public class TamaData
         // 2. 스트레스 변화
         if (_isWorking)
         {
-            // 업무 스트레스 (효율성 스탯이 높으면 덜 받음)
-            float stressIncrease = (1.0f - (Tendency.Efficiency / 100f)) * 0.5f;
+            // 업무 스트레스 (도전성(Audacity)이 낮고 신중할수록 업무 스트레스를 덜 받음)
+            float stressIncrease = (Tendency.Audacity / 100f) * 0.5f;
             stressStat.CurrentValue += stressIncrease * _deltaTime;
         }
         else
         {
-            // 방황/휴식 중 스트레스 자연 회복 (사회성 스탯이 높으면 더 잘 회복)
-            float stressRecovery = (Tendency.Sociability / 100f) * 0.2f;
+            // 방황/휴식 중 스트레스 자연 회복 (규율성(Integrity)이 높을수록 안정감을 느껴 회복 빠름)
+            float stressRecovery = (Tendency.Integrity / 100f) * 0.2f;
             stressStat.CurrentValue -= stressRecovery * _deltaTime;
         }
 
@@ -399,8 +395,8 @@ public class TamaData
     /// </summary>
     public float GetDevianceProbability()
     {
-        // 기본 탈선 확률 (규율성이 낮을수록 높음)
-        float baseProb = (100f - Tendency.Mindset); 
+        // 기본 탈선 확률 (규율성(Integrity)이 낮을수록 높음)
+        float baseProb = (100f - Tendency.Integrity); 
         
         // 스트레스 가중치 (스트레스가 50% 이상일 때부터 급격히 증가)
         float stressFactor = Mathf.Max(0, GetStat(StatType.Stress).Ratio - 0.5f) * 2f;

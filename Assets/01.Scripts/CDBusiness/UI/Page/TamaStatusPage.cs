@@ -7,9 +7,9 @@ using System.Collections.Generic;
 /// </summary>
 public class TamaStatusPage : TabPage
 {
-    [Header("[Left: Personality - 4 Axes]")]
-    [Tooltip("Order: 0:Boldness, 1:Efficiency, 2:Sociability, 3:Mindset")]
-    [SerializeField] private GaugeUI[] m_PersonalityGauges; // Bipolar 슬라이더 (B|C, E|T, S|I, O|P)
+    [Header("[Left: Personality - 2 Axes]")]
+    [Tooltip("Order: 0:Integrity, 1:Audacity")]
+    [SerializeField] private GaugeUI[] m_PersonalityGauges; // Bipolar 슬라이더 (I|D, A|S)
     [SerializeField] private TextUI m_PersonalityName;
 
     [Header("[Right: Core Stats - Radar Chart]")]
@@ -53,23 +53,21 @@ public class TamaStatusPage : TabPage
         if (m_Data == null) return;
 
         var tendency = m_Data.Tendency;
-        if (m_PersonalityGauges != null && m_PersonalityGauges.Length >= 4)
+        if (m_PersonalityGauges != null && m_PersonalityGauges.Length >= 2)
         {
-            m_PersonalityGauges[0].SetGauge(tendency.Boldness / 100f);
-            m_PersonalityGauges[1].SetGauge(tendency.Efficiency / 100f);
-            m_PersonalityGauges[2].SetGauge(tendency.Sociability / 100f);
-            m_PersonalityGauges[3].SetGauge(tendency.Mindset / 100f);
+            m_PersonalityGauges[0].SetGauge(tendency.Integrity / 100f);
+            m_PersonalityGauges[1].SetGauge(tendency.Audacity / 100f);
         }
         
         if (m_PersonalityName != null)
-            m_PersonalityName.text = tendency.GetPersonalityType().GetLocalizedName();
+            m_PersonalityName.SetTextOverride(tendency.GetPersonalityCode());
 
         UpdateRadarChart();
 
-        if (m_AtkText != null) m_AtkText.text = $"{m_Data.GetStat(StatType.ATK_Phys).MaxValue:F0}";
-        if (m_DefText != null) m_DefText.text = $"{m_Data.GetStat(StatType.DEF_Phys).MaxValue:F0}";
-        if (m_SpeedText != null) m_SpeedText.text = $"{m_Data.GetStat(StatType.MoveSpeed).MaxValue:F1}";
-        if (m_CritText != null) m_CritText.text = $"{m_Data.GetStat(StatType.Crit_Rate).MaxValue * 100:F0}%";
+        if (m_AtkText != null) m_AtkText.SetTextOverride($"{m_Data.GetStat(StatType.ATK_Phys).MaxValue:F0}");
+        if (m_DefText != null) m_DefText.SetTextOverride($"{m_Data.GetStat(StatType.DEF_Phys).MaxValue:F0}");
+        if (m_SpeedText != null) m_SpeedText.SetTextOverride($"{m_Data.GetStat(StatType.MoveSpeed).MaxValue:F1}");
+        if (m_CritText != null) m_CritText.SetTextOverride($"{m_Data.GetStat(StatType.Crit_Rate).MaxValue * 100:F0}%");
 
         UpdateSkills();
     }

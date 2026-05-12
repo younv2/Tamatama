@@ -54,8 +54,8 @@ public class DungeonSimulator
         m_TotalSTR = m_TotalAGI = m_TotalINT = m_TotalLUK = m_TotalVIT = m_TotalEND = 0;
         foreach (var tama in m_Party)
         {
-            // [추가] 전투직(Adventurer, Porter, Scout)은 전투 스탯 1.5배 보너스
-            bool isCombatJob = (tama.JobType == JobType.Adventurer || tama.JobType == JobType.Porter || tama.JobType == JobType.Scout);
+            // [추가] 전투직(Adventurer, Scout)은 전투 스탯 1.5배 보너스
+            bool isCombatJob = (tama.JobType == JobType.Adventurer || tama.JobType == JobType.Scout);
             float bonus = isCombatJob ? 1.5f : 1.0f;
 
             m_TotalSTR += tama.STR * bonus;
@@ -66,7 +66,20 @@ public class DungeonSimulator
             m_TotalEND += tama.END;
             tama.RefreshDerivedStats();
         }
+
+        // [추가] 성격 기반 기준치 계산
+        float avgAudacity = m_Party.Average(t => t.Tendency.Audacity);
+        float avgIntegrity = m_Party.Average(t => t.Tendency.Integrity);
+
+        // 도전성(Audacity)에 따른 파티 퇴각 기준점 (과감할수록 낮은 체력에서 버팀: 10%~50%)
+        m_RetreatThreshold = Mathf.Lerp(0.5f, 0.1f, avgAudacity / 100f);
+
+        // 규율성(Integrity)에 따른 지름길(방 스킵) 확률 (편법일수록 지름길 발견: 0%~30%)
+        m_SkipChance = Mathf.Lerp(0.3f, 0f, avgIntegrity / 100f);
     }
+
+    private float m_RetreatThreshold;
+    private float m_SkipChance;
 
     public async UniTask StartSimulationAsync(CancellationToken _token)
     {
@@ -82,21 +95,32 @@ public class DungeonSimulator
         {
             if (_token.IsCancellationRequested) break;
 
-            await SimulateRoomAsync(m_CurrentRoom, step, _token);
-
-            if (m_CurrentRoom.Type == DungeonRoomType.Boss && IsPartyHealthy())
+            // 1. 규율성 기반 지름길(방 스킵) 로직
+            if (step > 1 && m_CurrentRoom.Type != DungeonRoomType.Boss && UnityEngine.Random.value < m_SkipChance)
             {
-                FinishExploration(true);
-                return;
+                OnLogAdded?.Invoke($"[시스템] {step}단계: 편법을 써서 지름길을 발견했습니다! (방 스킵)");
+                await UniTask.Delay(500, cancellationToken: _token);
+                // 바로 다음 결정을 위한 방 찾기로 건너뜀 (현재 방 시뮬레이션 안함)
+            }
+            else
+            {
+                await SimulateRoomAsync(m_CurrentRoom, step, _token);
+
+                if (m_CurrentRoom.Type == DungeonRoomType.Boss && IsPartyHealthy())
+                {
+                    FinishExploration(true);
+                    return;
+                }
             }
 
             await UniTask.Delay(1000, cancellationToken: _token);
             m_CurrentRoom = await WaitAndChooseNextRoom(m_CurrentRoom, _token);
             step++;
 
-            if (m_PartyHP < m_MaxPartyHP * 0.15f)
+            // 2. 도전성 기반 조기 퇴각 체크
+            if (m_PartyHP / m_MaxPartyHP < m_RetreatThreshold)
             {
-                OnLogAdded?.Invoke("[시스템] 파티의 체력이 위험 수위입니다. 강제 퇴각합니다.");
+                OnLogAdded?.Invoke("[시스템] 파티의 체력이 위험 수치입니다. 안전을 위해 퇴각을 결정합니다.");
                 m_IsManualRetreat = true;
             }
         }
@@ -121,7 +145,7 @@ public class DungeonSimulator
         foreach (var tama in m_Party)
         {
             // [추가] 생활직(전투직 및 Novice 제외)은 에너지 소모 2배
-            bool isCombatJob = (tama.JobType == JobType.Adventurer || tama.JobType == JobType.Porter || tama.JobType == JobType.Scout);
+            bool isCombatJob = (tama.JobType == JobType.Adventurer || tama.JobType == JobType.Scout);
             bool isNovice = (tama.JobType == JobType.Novice);
             float energyMult = (isCombatJob || isNovice) ? 1.0f : 2.0f;
 
@@ -221,27 +245,40 @@ public class DungeonSimulator
         var candidates = _current.Neighbors.FindAll(r => !r.IsExplored);
         if (candidates.Count == 0) return null;
 
-        float avgBold = m_Party.Average(t => t.Tendency.Boldness);
-        float avgEffi = m_Party.Average(t => t.Tendency.Efficiency);
+        float avgAudacity = m_Party.Average(t => t.Tendency.Audacity);
+        float avgIntegrity = m_Party.Average(t => t.Tendency.Integrity);
 
         candidates.Sort((a, b) => {
-            float scoreA = GetRoomPreferenceScore(a, avgBold, avgEffi);
-            float scoreB = GetRoomPreferenceScore(b, avgBold, avgEffi);
+            float scoreA = GetRoomPreferenceScore(a, avgAudacity, avgIntegrity);
+            float scoreB = GetRoomPreferenceScore(b, avgAudacity, avgIntegrity);
             return scoreB.CompareTo(scoreA);
         });
 
         return candidates[0];
     }
 
-    private float GetRoomPreferenceScore(DungeonRoom _room, float _bold, float _effi)
+    private float GetRoomPreferenceScore(DungeonRoom _room, float _audacity, float _integrity)
     {
         float score = 0;
         switch (_room.Type)
         {
-            case DungeonRoomType.Boss: score += (_bold >= 50) ? 50 : -20; break;
-            case DungeonRoomType.Combat: score += (_bold >= 50) ? 20 : 0; break;
-            case DungeonRoomType.UnknownEvent: score += (_effi >= 50) ? 30 : 10; break;
-            case DungeonRoomType.Gathering: score += (_effi >= 50) ? 40 : 20; break;
+            case DungeonRoomType.Boss: 
+                // 도전성이 높을수록 보스를 선호, 규율성이 높을수록 정석 탐험(보스) 선호
+                score += (_audacity >= 50) ? 50 : -20; 
+                score += (_integrity >= 50) ? 20 : 0;
+                break;
+            case DungeonRoomType.Combat: 
+                // 도전성이 높으면 전투 선호
+                score += (_audacity >= 50) ? 30 : 0; 
+                break;
+            case DungeonRoomType.UnknownEvent: 
+                // 규율성이 낮으면(편법) 이벤트방 선호 (대박 노림)
+                score += (_integrity < 50) ? 40 : 10; 
+                break;
+            case DungeonRoomType.Gathering: 
+                // 규율성이 높으면 성실한 채집 선호
+                score += (_integrity >= 50) ? 40 : 20; 
+                break;
         }
         return score;
     }
