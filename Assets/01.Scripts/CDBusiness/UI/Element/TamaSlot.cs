@@ -11,6 +11,8 @@ public class TamaSlot : BaseSlot
     [SerializeField] private Image m_Background;
     [SerializeField] private Image m_ItemIcon;
     [SerializeField] private Image m_ItemEdge;
+    [SerializeField] private Image m_JobImage;
+
     [SerializeField] private TextUI m_NameText;
     [SerializeField] private TextUI m_LevelText;
     [SerializeField] private TextUI m_GradeText;
@@ -54,6 +56,11 @@ public class TamaSlot : BaseSlot
             color.a = 0.6f; // 배경은 살짝 투명하게
             m_Background.color = color;
         }
+
+        if(m_JobImage != null)
+        {
+            m_JobImage.sprite = ResourcesSystem.Instance.LoadResource<Sprite>(DataManager.Instance.GameData.JobSettingData.JobDataDic[m_CharacterData.JobId].IconImage);
+        }
         
         // [추가] 타마 개별 초상화 생성 및 적용 (런타임에서만)
         if (Application.isPlaying)
@@ -85,6 +92,26 @@ public class TamaSlot : BaseSlot
         CDLogger.Log($"타마 상세 정보 팝업 열기: {m_CharacterData.Name}", CDLogType.UI);
         var popup = UIManager.Instance.ShowPopup<TamaDetailPopup>(CanvasType.GNB_Overlay);
         if (popup != null) popup.SetData(m_CharacterData);
+    }
+
+    public void SetSelection(bool _isSelected)
+    {
+        // 선택 상태에 따라 테두리나 배경색 강조
+        if (m_ItemEdge != null)
+        {
+            // 선택 시 노란색/금색 테두리, 미선택 시 기본 색상(또는 투명)
+            m_ItemEdge.color = _isSelected ? Color.yellow : Color.white;
+            m_ItemEdge.transform.localScale = _isSelected ? Vector3.one * 1.1f : Vector3.one;
+        }
+
+        if (m_Background != null)
+        {
+            // 선택 시 배경 밝기 조절
+            float alpha = _isSelected ? 1.0f : 0.6f;
+            Color color = m_Background.color;
+            color.a = alpha;
+            m_Background.color = color;
+        }
     }
 
     public void OnRelease()

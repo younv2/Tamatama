@@ -19,7 +19,9 @@ public class JobSettingDataElement
     
     public Dictionary<string, string> VisualParts = new(); // &:& && 규칙 (카테고리:ID)
     
-    public Dictionary<StatType, float> RuneStatWeights = new(); // ⭐ [추가] 룬 옵션 평가 가중치
+    public Dictionary<StatType, float> RuneStatWeights = new(); // &:& && 규칙 (StatType:가중치)
+
+    public string IconImage; // [신규] 아이콘 이미지 경로
 
     public float GetBonus(string _bonusKey)
     {

@@ -73,11 +73,8 @@ public class GlobalNavigationBar : BaseUI
 
         m_IsInternalChange = true;
         
-        // 현재 열린 팝업 닫기
-        if (m_CurrentType != GNBType.None && m_GnbToPopupMap.TryGetValue(m_CurrentType, out var prevPopupType))
-        {
-            UIManager.Instance.ClosePopup(prevPopupType);
-        }
+        // [수정] GNB 이동 시 모든 기존 팝업을 닫아 깨끗한 상태로 시작
+        UIManager.Instance.CloseAllPopups();
 
         m_CurrentType = _type;
 

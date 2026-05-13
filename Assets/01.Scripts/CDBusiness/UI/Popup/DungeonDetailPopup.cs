@@ -3,6 +3,7 @@ using UnityEngine;
 using CD.Core;
 using UnityEngine.UI;
 using Cysharp.Threading.Tasks;
+using System.Linq;
 
 public class DungeonDetailPopup : BasePopup
 {
@@ -49,9 +50,14 @@ public class DungeonDetailPopup : BasePopup
 
         // 2. 타마 목록 갱신
         m_TamaSlotPool.ReleaseAll();
-        var allTamas = DataManager.Instance.PlayerData.Characters;
+        
+        // [수정] 항상 일정한 순서(레벨 내림차순, 이름 오름차순)로 정렬하여 리스트 고정
+        var sortedTamas = DataManager.Instance.PlayerData.Characters
+            .OrderByDescending(t => t.Level)
+            .ThenBy(t => t.Name)
+            .ToList();
 
-        foreach (var tama in allTamas)
+        foreach (var tama in sortedTamas)
         {
             var slot = m_TamaSlotPool.Get();
             slot.SetData(tama);
@@ -59,8 +65,11 @@ public class DungeonDetailPopup : BasePopup
             // 파티 선택을 위한 클릭 이벤트 오버라이드
             slot.SetOnClickCallback((_) => OnClickTamaSlot(tama, slot));
 
-            // 현재 선택 상태 표시 (간단히 알파값이나 테두리로 연출 가능)
-            UpdateSlotSelection(slot, m_SelectedParty.Contains(tama));
+            // 현재 선택 상태 표시 (SetSelection 메서드 사용)
+            slot.SetSelection(m_SelectedParty.Contains(tama));
+
+            // [추가] 계층 구조 순서 고정 (풀링 재사용 시 위치 뒤바뀜 방지)
+            slot.transform.SetAsLastSibling();
         }
 
         UpdatePartyStatus();
@@ -89,9 +98,8 @@ public class DungeonDetailPopup : BasePopup
 
     private void UpdateSlotSelection(TamaSlot _slot, bool _isSelected)
     {
-        // TODO: 슬롯 UI에 선택됨 표시 (예: 배경색 변경 등)
-        var img = _slot.GetComponent<Image>();
-        if (img != null) img.color = _isSelected ? Color.cyan : Color.white;
+        // SetSelection 메서드로 로직 통합
+        _slot.SetSelection(_isSelected);
     }
 
     private void UpdatePartyStatus()

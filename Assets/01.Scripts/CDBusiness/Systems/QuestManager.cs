@@ -129,6 +129,15 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
         if (DataManager.Instance.GameData.QuestSettingData.QuestDataDic.TryGetValue(questId, out var quest))
         {
             m_ActiveQuest = quest;
+
+            // [추가] 만약 현재 퀘스트가 이미 완료 목록에 있다면, 
+            // (연출 도중 게임을 껐거나 정합성 체크로 인해 완료 처리된 경우) 
+            // 즉시 다음 퀘스트로 넘어가도록 처리
+            if (DataManager.Instance.PlayerData.CompletedQuestIds.Contains(questId))
+            {
+                CDLogger.Log($"[Quest] 활성 퀘스트({questId})가 이미 완료 상태입니다. 다음 퀘스트를 탐색합니다.", CDLogType.System);
+                StartNextMainQuest();
+            }
         }
     }
 
