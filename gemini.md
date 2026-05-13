@@ -15,7 +15,7 @@
 ---
 
 ## 2. Strategic Vision
-Refer to `Docs/Design/Core_Design_Summary.md` for the single source of truth regarding project vision, gameplay loops, and economic systems.
+Refer to `Docs/Design/Project_Summary_20260513.md` for the latest session outcomes and `Docs/Design/Core_Design_Summary.md` for foundational gameplay loops.
 
 ---
 
@@ -26,10 +26,11 @@ Note: Core logic is in `Assets/01.Scripts/CDBusiness` (Fixed typo from CDBuisnes
 ---
 
 ## 4. Work Progress (Summary)
-- **Quest & Unlock**: Narrative-driven loop [Build -> Hatch -> Dungeon -> Market] implemented with async sequence control and UI shortcuts.
-- **Economic Loop**: 'Market Maker' model. Lord buys loot from Tamas (with dynamic pricing) and sells back necessities. Debt system abolished.
-- **Dungeon System**: Real-time simulation with weighted room generation, gathering nodes, and visual result briefings.
-- **Polishing**: Intelligent Village History logs, localized AI bubbles ("No Money!"), and standardized UI lifecycle.
+- **Economic & Interaction Loop**: 'Market Maker' model. Implemented **Tiered Service (Menu)** system for buildings where Tamas choose services based on Level and Integrity. High Stress + Low Integrity can trigger embezzlement behavior.
+- **Quest & Unlock**: Narrative-driven loop implemented with async sequence control. Added **Data Integrity Auto-Fix** for quest predecessors and **Multi-Content Unlock Popup** with sequential animation.
+- **Dungeon System**: Real-time simulation with weighted room generation. Enhanced party selection UI with visual feedback and stable sorting.
+- **Core Optimization**: **Lazy Initialization** in `TextUI` for reliable rendering, UI Sibling Index management for pooled objects, and enhanced **Data Sync** tool supporting nested objects (`|`) and strict string parsing for coordinates (`2,2`).
+- **Polishing**: GNB navigation optimization (closes all popups), intelligent Village History logs, and standardized UI lifecycle.
 
 ---
 
