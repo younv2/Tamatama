@@ -137,7 +137,6 @@ public enum JobType
     Chef,
     Alchemist,
     Merchant,
-    Doctor,
     Farmer,
     Architect,
     Scholar,
