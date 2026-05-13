@@ -336,36 +336,49 @@ public class TamaObject : MonoBehaviour
             }
         }
 
-        // 4. 비용 지불 (돈이 없으면 거부)
-        if (_building.BuildingData.SettingData.UsageCost.TryGetValue("Gold", out float goldCost))
+        // 4. 서비스 선택 및 비용 지불
+        var selectedService = m_Data.SelectBestService(_building.BuildingData.SettingData);
+        if (selectedService != null)
         {
-            long cost = (long)goldCost;
-            if (!m_Data.PayGold(cost))
+            if (selectedService.Cost.TryGetValue("Gold", out float goldCost))
             {
-                CDLogger.Log($"[Interact] '{m_Data.Name}' : 골드 부족. 상호작용을 중단합니다.", CDLogType.Gameplay);
-                
-                // [추가] "돈이 없어!" 말풍선 출력
-                string noMoneyMsg = LocalizingManager.Instance.GetText(LocalizationCategory.TamaBubble, "NoMoney");
-                ShowBubbleText(noMoneyMsg);
+                long cost = (long)goldCost;
+                if (!m_Data.PayGold(cost))
+                {
+                    CDLogger.Log($"[Interact] '{m_Data.Name}' : 골드 부족 ({selectedService.Id}). 상호작용을 중단합니다.", CDLogType.Gameplay);
+                    
+                    string noMoneyMsg = LocalizingManager.Instance.GetText(LocalizationCategory.TamaBubble, "NoMoney");
+                    ShowBubbleText(noMoneyMsg);
 
-                await UniTask.Delay(1000, cancellationToken: activeToken);
-
-                SetState(TamaState.Wandering);
-                m_Behavior?.RestartLoop();
-                return;
+                    await UniTask.Delay(1000, cancellationToken: activeToken);
+                    SetState(TamaState.Wandering);
+                    m_Behavior?.RestartLoop();
+                    return;
+                }
             }
         }
         
         await UniTask.Delay(2000, cancellationToken: activeToken);
         if (activeToken.IsCancellationRequested) return;
 
-        // 5. 효과 적용
-        foreach (var effect in _building.BuildingData.SettingData.InteractionEffects)
+        // 5. 효과 적용 (효율 계산 포함)
+        if (selectedService != null)
         {
-            if (Enum.TryParse(effect.Key, out StatType statType))
+            float efficiency = m_Data.GetServiceEfficiency(selectedService);
+            foreach (var effect in selectedService.Effects)
             {
-                var stat = m_Data.GetStat(statType);
-                stat.CurrentValue = Mathf.Clamp(stat.CurrentValue + effect.Value, 0, stat.MaxValue);
+                if (Enum.TryParse(effect.Key, out StatType statType))
+                {
+                    var stat = m_Data.GetStat(statType);
+                    
+                    // [수정] Stress는 최대치가 고정이므로 레벨 패널티(Efficiency) 적용
+                    // HP/Energy는 최대치가 성장하므로 자연적인 효율 저하 유도 (패널티 미적용)
+                    float applyValue = (statType == StatType.Stress) ? effect.Value * efficiency : effect.Value;
+                    
+                    stat.CurrentValue = Mathf.Clamp(stat.CurrentValue + applyValue, 0, stat.MaxValue);
+                    
+                    CDLogger.Log($"[Interact] '{m_Data.Name}' : {statType} 적용 (Value: {effect.Value}, Applied: {applyValue:F1})", CDLogType.Gameplay);
+                }
             }
         }
 

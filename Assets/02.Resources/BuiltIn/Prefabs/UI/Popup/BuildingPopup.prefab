@@ -427,13 +427,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CD.Core.TextUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: '[::]'
+  m_text: 
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 28c974967ceb38e4aa4affcafc1d4028, type: 2}
   m_sharedMaterial: {fileID: -5876338173598151039, guid: 28c974967ceb38e4aa4affcafc1d4028, type: 2}
@@ -509,7 +509,7 @@ MonoBehaviour:
     m_Category: 
     m_Key: 
     m_FontPolicy: 0
-    m_IsIgnore: 0
+    m_IsIgnore: 1
 --- !u!1 &4782942916606167346
 GameObject:
   m_ObjectHideFlags: 0
@@ -743,7 +743,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CD.Core.TextUI
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_RaycastTarget: 1
+  m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -1147,7 +1147,8 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 3973956043194860529, guid: 4aa119a73ec20334b8726dcaa4648a0c, type: 3}
     m_AddedGameObjects:
     - targetCorrespondingSourceObject: {fileID: 8984486623947342195, guid: 4aa119a73ec20334b8726dcaa4648a0c, type: 3}
       insertIndex: -1
@@ -1156,9 +1157,6 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6674061443414049737, guid: 4aa119a73ec20334b8726dcaa4648a0c, type: 3}
       insertIndex: -1
       addedObject: {fileID: -7537055835364248742}
-    - targetCorrespondingSourceObject: {fileID: 3973956043194860529, guid: 4aa119a73ec20334b8726dcaa4648a0c, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 8339508366003869538}
     - targetCorrespondingSourceObject: {fileID: 6476687043274209880, guid: 4aa119a73ec20334b8726dcaa4648a0c, type: 3}
       insertIndex: -1
       addedObject: {fileID: 4790348053646780968}
@@ -1166,19 +1164,6 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 5511453932308506464}
   m_SourcePrefab: {fileID: 100100000, guid: 4aa119a73ec20334b8726dcaa4648a0c, type: 3}
---- !u!1 &1474178497868675773 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 3973956043194860529, guid: 4aa119a73ec20334b8726dcaa4648a0c, type: 3}
-  m_PrefabInstance: {fileID: 2545385360806820172}
-  m_PrefabAsset: {fileID: 0}
---- !u!222 &8339508366003869538
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1474178497868675773}
-  m_CullTransparentMesh: 1
 --- !u!114 &4833224683464276666 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 6935567899391624182, guid: 4aa119a73ec20334b8726dcaa4648a0c, type: 3}

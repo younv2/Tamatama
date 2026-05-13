@@ -54,7 +54,7 @@ public class HatchStationPopup : BasePopup
             slot.SetItem(item);
             slot.Show();
 
-            m_ActiveSlots.Add(item.Id, slot);
+            m_ActiveSlots[item.Id] = slot;
         });
     }
 
@@ -107,7 +107,7 @@ public class HatchStationPopup : BasePopup
                 var newSlot = m_ItemSlotPool.Get();
                 newSlot.SetItem(itemData);
                 newSlot.Show();
-                m_ActiveSlots.Add(targetId, newSlot);
+                m_ActiveSlots[targetId] = newSlot;
             }
         }
         

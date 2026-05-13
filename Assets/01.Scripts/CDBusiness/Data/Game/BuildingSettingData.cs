@@ -36,6 +36,16 @@ public class BuildingSettingData
 }
 
 [Serializable]
+public class BuildingServiceElement
+{
+    public string Id;
+    public string NameKey;
+    public Dictionary<string, float> Cost = new();
+    public Dictionary<string, float> Effects = new();
+    public int TargetLevel; // 권장 레벨 (이보다 낮으면 비효율, 높으면 효과 감소)
+}
+
+[Serializable]
 public class BuildingSettingDataElement
 {
     public string Id;
@@ -45,11 +55,14 @@ public class BuildingSettingDataElement
     public bool IsWalkable;
 
     public Dictionary<string, float> BuildCost = new(); 
-    public Dictionary<string, float> UsageCost = new(); 
+    public Dictionary<string, float> UsageCost = new(); // 기본 유지비 (필요시)
 
     public string SpritePath; 
+    public int MaxCount = 0; // 0 means unlimited
     public BuildingInteractionType InteractionType; 
-    public Dictionary<string, float> InteractionEffects = new(); 
+    
+    // [신규] 서비스 메뉴 리스트
+    public List<BuildingServiceElement> Services = new();
 
     public Vector2Int GetSize()
     {

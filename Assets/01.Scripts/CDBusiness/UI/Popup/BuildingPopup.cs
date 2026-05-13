@@ -1,5 +1,6 @@
 using CD.Core;
 using UnityEngine;
+using System.Linq;
 
 public class BuildingPopup : BasePopup
 {
@@ -23,13 +24,19 @@ public class BuildingPopup : BasePopup
     {
         m_BuildingSlotPool.ReleaseAll();
 
-        // DataManager에서 모든 건물 데이터 가져오기
         var buildings = DataManager.Instance.GameData.BuildingSettingData.BuildingDatas;
-        
-        foreach (var data in buildings)
+
+        var displayBuildings = buildings
+            .Where(b => b.Level == 1)
+            .OrderBy(b => b.Id)
+            .ToList();
+
+        foreach (var data in displayBuildings)
         {
             var slot = m_BuildingSlotPool.Get();
             slot.SetData(data);
+            
+            slot.transform.SetAsLastSibling();
         }
     }
 

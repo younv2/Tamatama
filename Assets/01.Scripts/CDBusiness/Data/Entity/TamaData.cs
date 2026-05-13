@@ -406,6 +406,61 @@ public class TamaData
     }
 
     /// <summary>
+    /// 시설 이용 시 가장 적절한 서비스 메뉴를 선택합니다.
+    /// </summary>
+    public BuildingServiceElement SelectBestService(BuildingSettingDataElement _building)
+    {
+        if (_building.Services == null || _building.Services.Count == 0) return null;
+
+        // 1. 자신의 레벨에 맞는 추천 서비스 찾기
+        var availableServices = _building.Services.OrderBy(s => s.TargetLevel).ToList();
+        BuildingServiceElement selected = availableServices[0]; // 기본은 가장 싼 것
+
+        // 2. 성향에 따른 선택
+        bool isLowIntegrity = Tendency.Integrity < 40;
+        bool isHighStress = GetStat(StatType.Stress).Ratio > 0.7f;
+
+        foreach (var service in availableServices)
+        {
+            // 권장 레벨이 자신의 레벨보다 너무 높지 않은 것 중 최대치 선택
+            if (service.TargetLevel <= Level + 5)
+            {
+                selected = service;
+            }
+        }
+
+        // [횡령/돌발] 규율성이 낮고 스트레스가 높으면, 자신의 수준보다 높은 비싼 서비스를 영주 돈으로 이용 시도
+        if (isLowIntegrity && isHighStress)
+        {
+            var luxury = availableServices.Last();
+            if (luxury != selected)
+            {
+                CDLogger.Log($"{Name}: \"에이, 스트레스 받는데 그냥 비싼 거 먹자! (영주님이 모르겠지?)\"", CDLogType.Gameplay);
+                return luxury;
+            }
+        }
+
+        return selected;
+    }
+
+    /// <summary>
+    /// 서비스 이용 효율을 계산합니다. (타마 레벨 vs 권장 레벨)
+    /// </summary>
+    public float GetServiceEfficiency(BuildingServiceElement _service)
+    {
+        if (_service == null) return 1.0f;
+
+        int levelDiff = Level - _service.TargetLevel;
+
+        // 1. 타마 레벨이 권장 레벨보다 너무 높으면 효율 급감 (싸구려 취급)
+        if (levelDiff > 10) return 0.2f;
+        if (levelDiff > 5) return 0.5f;
+
+        // 2. 타마 레벨이 권장 레벨보다 낮으면 효과는 좋지만 비용 대비 과함 (100% 효과는 봄)
+        return 1.0f;
+    }
+
+    /// <summary>
     /// 인벤토리에 아이템 추가 시도
     /// </summary>
     public bool AddItem(BaseInventoryItemData _item)

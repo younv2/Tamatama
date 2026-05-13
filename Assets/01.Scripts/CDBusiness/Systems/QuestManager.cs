@@ -21,6 +21,7 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
     {
         await UniTask.WaitUntil(() => DataManager.Instance != null && DataManager.Instance.IsInit);
 
+        EnsureIntegrity();
         LoadActiveQuest();
         SubscribeEvents();
 
@@ -33,6 +34,91 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
         }
 
         await UniTask.CompletedTask;
+    }
+
+    private void EnsureIntegrity()
+    {
+        var playerData = DataManager.Instance.PlayerData;
+        bool isChanged = false;
+
+        // 1. 현재 활성 퀘스트의 선행 퀘스트들 체크
+        if (!string.IsNullOrEmpty(playerData.ActiveQuestId))
+        {
+            if (DataManager.Instance.GameData.QuestSettingData.QuestDataDic.TryGetValue(playerData.ActiveQuestId, out var activeQuest))
+            {
+                if (CheckAndAddPredecessors(activeQuest.PrevQuestId)) isChanged = true;
+            }
+        }
+
+        // 2. 완료 목록에 있는 퀘스트들의 선행 퀘스트들 체크
+        var completedIds = playerData.CompletedQuestIds.ToList();
+        foreach (var id in completedIds)
+        {
+            if (DataManager.Instance.GameData.QuestSettingData.QuestDataDic.TryGetValue(id, out var q))
+            {
+                if (CheckAndAddPredecessors(q.PrevQuestId)) isChanged = true;
+            }
+        }
+
+        if (isChanged)
+        {
+            CDLogger.Log("[Quest] 데이터 정합성 체크: 누락된 선행 퀘스트들을 완료 목록에 추가했습니다.", CDLogType.System);
+            DataManager.Instance.SaveData();
+        }
+    }
+
+    private bool CheckAndAddPredecessors(string _prevQuestId)
+    {
+        if (string.IsNullOrEmpty(_prevQuestId)) return false;
+
+        bool isChanged = false;
+        if (!DataManager.Instance.PlayerData.CompletedQuestIds.Contains(_prevQuestId))
+        {
+            DataManager.Instance.PlayerData.CompletedQuestIds.Add(_prevQuestId);
+            isChanged = true;
+        }
+
+        if (DataManager.Instance.GameData.QuestSettingData.QuestDataDic.TryGetValue(_prevQuestId, out var prevQuest))
+        {
+            if (CheckAndAddPredecessors(prevQuest.PrevQuestId)) isChanged = true;
+        }
+
+        return isChanged;
+    }
+
+    /// <summary>
+    /// 특정 퀘스트가 완료되었는지 확인합니다. (후속 퀘스트가 활성/완료 상태인 경우 포함)
+    /// </summary>
+    public bool IsQuestCompleted(string _questId)
+    {
+        if (string.IsNullOrEmpty(_questId)) return true;
+
+        var playerData = DataManager.Instance.PlayerData;
+        if (playerData.CompletedQuestIds.Contains(_questId)) return true;
+
+        // 현재 활성 퀘스트의 선행인지 확인
+        if (IsPredecessor(_questId, playerData.ActiveQuestId)) return true;
+
+        // 완료 목록 중 하나의 선행인지 확인
+        foreach (var id in playerData.CompletedQuestIds)
+        {
+            if (IsPredecessor(_questId, id)) return true;
+        }
+
+        return false;
+    }
+
+    private bool IsPredecessor(string _targetId, string _currentId)
+    {
+        if (string.IsNullOrEmpty(_currentId)) return false;
+
+        if (DataManager.Instance.GameData.QuestSettingData.QuestDataDic.TryGetValue(_currentId, out var quest))
+        {
+            if (quest.PrevQuestId == _targetId) return true;
+            return IsPredecessor(_targetId, quest.PrevQuestId);
+        }
+
+        return false;
     }
 
     private void LoadActiveQuest()
@@ -61,7 +147,7 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
         var allQuests = DataManager.Instance.GameData.QuestSettingData.QuestDatas;
         QuestSettingDataElement nextQuest = null;
 
-        if (m_ActiveQuest == null || DataManager.Instance.PlayerData.CompletedQuestIds.Contains(m_ActiveQuest.Id))
+        if (m_ActiveQuest == null || IsQuestCompleted(m_ActiveQuest.Id))
         {
             if (m_ActiveQuest == null)
             {
@@ -104,7 +190,7 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
 
     private void CheckProgress()
     {
-        if (m_ActiveQuest == null || DataManager.Instance.PlayerData.CompletedQuestIds.Contains(m_ActiveQuest.Id)) return;
+        if (m_ActiveQuest == null || IsQuestCompleted(m_ActiveQuest.Id)) return;
 
         // 현재 퀘스트 타입에 따라 실시간 진척도 재계산
         int currentCount = 0;
@@ -134,7 +220,7 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
 
     private void UpdateProgress(int _count)
     {
-        if (m_ActiveQuest == null || DataManager.Instance.PlayerData.CompletedQuestIds.Contains(m_ActiveQuest.Id)) return;
+        if (m_ActiveQuest == null || IsQuestCompleted(m_ActiveQuest.Id)) return;
 
         DataManager.Instance.PlayerData.QuestProgress = _count;
         OnQuestProgressUpdated?.Invoke(m_ActiveQuest, _count);
@@ -223,20 +309,19 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
 
         if (unlockData.Count == 0) return;
 
-        foreach (var data in unlockData)
+        // [수정] 여러 개의 해금을 하나의 팝업에서 연출
+        var popup = UIManager.Instance.ShowPopup<NewContentUnlockPopup>(CanvasType.System_Overlay);
+        if (popup != null)
         {
-            var popup = UIManager.Instance.ShowPopup<NewContentUnlockPopup>(CanvasType.System_Overlay);
-            if (popup != null)
-            {
-                var tcs = new UniTaskCompletionSource();
-                popup.SetData(data.Id, () => tcs.TrySetResult());
-                CDLogger.Log($"[Quest] 기능 해금 알림: {data.Id}", CDLogType.Gameplay);
-                
-                await tcs.Task; // 유저가 확인 버튼을 누를 때까지 대기
-            }
+            var tcs = new UniTaskCompletionSource();
+            var featureKeys = unlockData.Select(d => d.Id).ToList();
+
+            popup.SetData(featureKeys, () => tcs.TrySetResult());
+            CDLogger.Log($"[Quest] 기능 해금 알림: {string.Join(", ", featureKeys)}", CDLogType.Gameplay);
+
+            await tcs.Task; // 유저가 확인 버튼을 누를 때까지 대기
         }
     }
-
     #region Event Handlers
     private void OnBuildingPlaced(BuildingPlacedEvent _ev)
     {

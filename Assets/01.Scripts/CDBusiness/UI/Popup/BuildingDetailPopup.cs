@@ -38,11 +38,20 @@ public class BuildingDetailPopup : BasePopup
         // 1. 기본 정보
         m_LevelText.SetTextOverride($"Lv. {data.Level}");
         
-        // 2. 스탯 정보 (로컬라이징 키 활용 가능)
+        // 2. 서비스 정보 (첫 번째 서비스 기준 혹은 리스트 요약)
         string statStr = "";
-        foreach (var effect in setting.InteractionEffects)
+        if (setting.Services != null && setting.Services.Count > 0)
         {
-            statStr += $"{effect.Key}: {effect.Value}\n";
+            var mainService = setting.Services[0];
+            foreach (var effect in mainService.Effects)
+            {
+                statStr += $"{effect.Key}: {effect.Value}\n";
+            }
+            if (setting.Services.Count > 1) statStr += $"(외 {setting.Services.Count - 1}개의 메뉴 더 있음)";
+        }
+        else
+        {
+            statStr = "제공되는 서비스가 없습니다.";
         }
         m_StatInfoText.SetTextOverride(statStr);
 

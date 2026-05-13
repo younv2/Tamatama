@@ -1,6 +1,7 @@
 using UnityEngine;
 using CD.Core;
 using Cysharp.Threading.Tasks;
+using System.Linq;
 
 /// <summary>
 /// 건물을 그리드에 배치하는 논리 로직을 담당하는 순수 클래스 싱글톤
@@ -85,6 +86,18 @@ public class PlacementManager : Singleton<PlacementManager>
             var settingData = DataManager.Instance.GameData.BuildingSettingData.GetLevelData(m_CurrentPreview.EntityId, 1);
             if (settingData != null)
             {
+                // [추가] 최종 갯수 제한 체크
+                if (settingData.MaxCount > 0)
+                {
+                    int currentCount = DataManager.Instance.PlayerData.PlacedBuildings.Count(b => b.BuildingId == settingData.Id);
+                    if (currentCount >= settingData.MaxCount)
+                    {
+                        UIManager.Instance.ShowToastMessage(LocalizingManager.Instance.GetText(LocalizationCategory.Common, "BuildingLimitReached"));
+                        CancelPlacement();
+                        return;
+                    }
+                }
+
                 var saveData = new BuildingSaveData { BuildingId = settingData.Id, Origin = cellPos, Level = 1 };
                 var buildingData = new BuildingData(saveData, settingData);
                 m_CurrentPreview.Init(buildingData);

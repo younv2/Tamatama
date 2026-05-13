@@ -21,8 +21,8 @@ public static class ContentUnlockUtil
 
         string requiredQuestId = unlockData.RequiredQuestId;
 
-        // 3. 퀘스트 완료 여부 확인
-        bool isCleared = DataManager.Instance.PlayerData.CompletedQuestIds.Contains(requiredQuestId);
+        // 3. 퀘스트 완료 여부 확인 (QuestManager의 통합 체크 로직 사용)
+        bool isCleared = QuestManager.Instance.IsQuestCompleted(requiredQuestId);
         
         if (!isCleared && _showToast)
         {
