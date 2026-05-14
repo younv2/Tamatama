@@ -19,11 +19,11 @@ public class HatchSlot : BaseSlot, IPoolable
         m_EggData = _data;
         m_NestIdx = _nestIdx;
         m_EggIdx = _eggIdx;
-        
-        SetClickEvent(); 
+
+        SetGuideKey($"HatchSlot_{_nestIdx}_{_eggIdx}"); // 가이드 타겟 키 설정
+        SetClickEvent();
         Init();
     }
-
     public override void OnInit()
     {
     }

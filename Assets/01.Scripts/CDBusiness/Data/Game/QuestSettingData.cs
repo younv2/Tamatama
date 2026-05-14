@@ -30,6 +30,7 @@ public class QuestSettingDataElement
     public int TargetValue;    // 목표 수량
     public string StartDialogId;
     public string EndDialogId;
+    public List<string> GuidePath = new(); // [수정] string -> List<string> (Data Sync 호환)
 
     public Dictionary<string, long> Rewards = new(); // 아이템ID:수량
 }

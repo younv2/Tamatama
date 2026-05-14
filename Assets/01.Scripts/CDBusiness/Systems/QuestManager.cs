@@ -86,9 +86,6 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
         return isChanged;
     }
 
-    /// <summary>
-    /// 특정 퀘스트가 완료되었는지 확인합니다. (후속 퀘스트가 활성/완료 상태인 경우 포함)
-    /// </summary>
     public bool IsQuestCompleted(string _questId)
     {
         if (string.IsNullOrEmpty(_questId)) return true;
@@ -96,10 +93,8 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
         var playerData = DataManager.Instance.PlayerData;
         if (playerData.CompletedQuestIds.Contains(_questId)) return true;
 
-        // 현재 활성 퀘스트의 선행인지 확인
         if (IsPredecessor(_questId, playerData.ActiveQuestId)) return true;
 
-        // 완료 목록 중 하나의 선행인지 확인
         foreach (var id in playerData.CompletedQuestIds)
         {
             if (IsPredecessor(_questId, id)) return true;
@@ -130,9 +125,12 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
         {
             m_ActiveQuest = quest;
 
-            // [추가] 만약 현재 퀘스트가 이미 완료 목록에 있다면, 
-            // (연출 도중 게임을 껐거나 정합성 체크로 인해 완료 처리된 경우) 
-            // 즉시 다음 퀘스트로 넘어가도록 처리
+            // [추가] 재시작 시 진행 중인 퀘스트의 가이드 복구
+            if (m_ActiveQuest.GuidePath != null && m_ActiveQuest.GuidePath.Count > 0)
+            {
+                UIGuideManager.Instance.ShowGuide(m_ActiveQuest.GuidePath);
+            }
+
             if (DataManager.Instance.PlayerData.CompletedQuestIds.Contains(questId))
             {
                 CDLogger.Log($"[Quest] 활성 퀘스트({questId})가 이미 완료 상태입니다. 다음 퀘스트를 탐색합니다.", CDLogType.System);
@@ -143,12 +141,10 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
 
     private void SubscribeEvents()
     {
-        // 다양한 게임 내 이벤트를 구독하여 퀘스트 진척도 갱신
         EventBus.Subscribe<BuildingPlacedEvent>(OnBuildingPlaced);
         EventBus.Subscribe<HatchCompleteEvent>(OnHatchCompleted);
         EventBus.Subscribe<InventoryUpdateEvent>(OnInventoryUpdated);
         EventBus.Subscribe<DungeonClearEvent>(OnDungeonCleared);
-        // 필요에 따라 던전 클리어 등 추가 가능
     }
 
     public void StartNextMainQuest()
@@ -160,12 +156,10 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
         {
             if (m_ActiveQuest == null)
             {
-                // 첫 번째 퀘스트 (PrevQuestId가 없는 것)
                 nextQuest = allQuests.FirstOrDefault(q => string.IsNullOrEmpty(q.PrevQuestId));
             }
             else
             {
-                // 현재 완료된 퀘스트의 다음 퀘스트 찾기
                 nextQuest = allQuests.FirstOrDefault(q => q.PrevQuestId == m_ActiveQuest.Id);
             }
         }
@@ -187,13 +181,21 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
         EventBus.Publish(new QuestActivatedEvent { QuestId = _quest.Id });
         CDLogger.Log($"[Quest] 퀘스트 활성화: {_quest.Id}", CDLogType.Gameplay);
 
-        // 시작 다이얼로그가 있으면 재생
+        // [추가] 가이드 경로가 있으면 가이드 매니저 호출
+        if (_quest.GuidePath != null && _quest.GuidePath.Count > 0)
+        {
+            UIGuideManager.Instance.ShowGuide(_quest.GuidePath);
+        }
+        else
+        {
+            UIGuideManager.Instance.HideGuide();
+        }
+
         if (!string.IsNullOrEmpty(_quest.StartDialogId))
         {
             DialogueManager.Instance.StartDialogue(_quest.StartDialogId);
         }
         
-        // 즉시 달성 여부 체크 (이미 조건을 만족했을 경우)
         CheckProgress();
     }
 
@@ -201,7 +203,8 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
     {
         if (m_ActiveQuest == null || IsQuestCompleted(m_ActiveQuest.Id)) return;
 
-        // 현재 퀘스트 타입에 따라 실시간 진척도 재계산
+        CDLogger.Log($"[Quest] Checking progress for {m_ActiveQuest.Id}. Type: {m_ActiveQuest.Type}", CDLogType.Gameplay);
+        
         int currentCount = 0;
         switch (m_ActiveQuest.Type)
         {
@@ -209,7 +212,6 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
                 currentCount = DataManager.Instance.PlayerData.PlacedBuildings.Count(b => b.BuildingId == m_ActiveQuest.TargetParam);
                 break;
             case QuestType.Hatch:
-                // 부화는 누적 횟수이므로 저장된 진행도를 그대로 사용
                 currentCount = DataManager.Instance.PlayerData.QuestProgress;
                 break;
             case QuestType.Population:
@@ -219,7 +221,6 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
                 currentCount = (int)PlayerInventoryUtil.GetItemCount(m_ActiveQuest.TargetParam);
                 break;
             case QuestType.DungeonClear:
-                // 던전 클리어도 누적 횟수이므로 진행도 사용
                 currentCount = DataManager.Instance.PlayerData.QuestProgress;
                 break;
         }
@@ -231,11 +232,14 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
     {
         if (m_ActiveQuest == null || IsQuestCompleted(m_ActiveQuest.Id)) return;
 
+        CDLogger.Log($"[Quest] Progress update: {m_ActiveQuest.Id} -> {_count}/{m_ActiveQuest.TargetValue}", CDLogType.Gameplay);
+        
         DataManager.Instance.PlayerData.QuestProgress = _count;
         OnQuestProgressUpdated?.Invoke(m_ActiveQuest, _count);
 
         if (_count >= m_ActiveQuest.TargetValue)
         {
+            UIGuideManager.Instance.HideGuide(); // 달성 즉시 가이드 제거
             CompleteQuest();
         }
     }
@@ -246,13 +250,11 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
         
         var completedQuest = m_ActiveQuest;
         
-        // 1. 완료 목록에 저장
         if (!DataManager.Instance.PlayerData.CompletedQuestIds.Contains(completedQuest.Id))
         {
             DataManager.Instance.PlayerData.CompletedQuestIds.Add(completedQuest.Id);
         }
 
-        // 2. 실제 보상 지급
         foreach (var reward in completedQuest.Rewards)
         {
             if (reward.Key.ToLower() == GlobalData.ID.Gold) DataManager.Instance.PlayerData.AddGold(reward.Value);
@@ -263,22 +265,15 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
         OnQuestCompleted?.Invoke(completedQuest);
         EventBus.Publish(new QuestCompleteEvent { QuestId = completedQuest.Id });
 
-        // [추가] 마을 역사 기록
         VillageHistoryManager.Instance.RecordEvent("VillageHistory_QuestCompleted", completedQuest.Id);
 
-        // [수정] 모든 연출 시퀀스(해금, 다이얼로그, 보상)를 비동기로 통합 제어
         ProcessCompleteSequence(completedQuest).Forget();
     }
 
     private async UniTaskVoid ProcessCompleteSequence(QuestSettingDataElement _quest)
     {
-        // [추가] 한 프레임 대기하여 이벤트를 발생시킨 로직(예: 건축 배치)이 마무리될 시간을 줌
-        await UniTask.Yield();
-
-        // 4-1. 기능 해금 체크 및 팝업 (가장 먼저 보여줌)
         await CheckFeatureUnlockAsync(_quest.Id);
 
-        // 4-2. 종료 다이얼로그 재생 (있을 경우)
         if (!string.IsNullOrEmpty(_quest.EndDialogId))
         {
             var tcs = new UniTaskCompletionSource();
@@ -293,7 +288,6 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
             await tcs.Task;
         }
 
-        // 4-3. 보상 팝업 연출
         if (_quest.Rewards.Count > 0)
         {
             var rewardPopup = UIManager.Instance.ShowPopup<RewardPopup>(CanvasType.System_Overlay);
@@ -305,20 +299,17 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
             }
         }
 
-        // 4-4. 다음 퀘스트 시작
         StartNextMainQuest();
     }
 
     private async UniTask CheckFeatureUnlockAsync(string _questId)
     {
-        // 시트 데이터(ContentUnlock)에서 현재 퀘스트 ID를 조건으로 가진 모든 해금 항목 찾기
         var unlockData = DataManager.Instance.GameData.ContentUnlockSettingData.ContentUnlockDatas
             .Where(d => d.RequiredQuestId == _questId)
             .ToList();
 
         if (unlockData.Count == 0) return;
 
-        // [수정] 여러 개의 해금을 하나의 팝업에서 연출
         var popup = UIManager.Instance.ShowPopup<NewContentUnlockPopup>(CanvasType.System_Overlay);
         if (popup != null)
         {
@@ -328,7 +319,7 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
             popup.SetData(featureKeys, () => tcs.TrySetResult());
             CDLogger.Log($"[Quest] 기능 해금 알림: {string.Join(", ", featureKeys)}", CDLogType.Gameplay);
 
-            await tcs.Task; // 유저가 확인 버튼을 누를 때까지 대기
+            await tcs.Task;
         }
     }
     #region Event Handlers
@@ -344,7 +335,6 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
     {
         if (m_ActiveQuest == null) return;
 
-        // [수정] 부화 완료(Finished) 시점에 횟수 누적, 결과 수령(Claimed) 시점에 인구수 체크
         if (_ev.Type == HatchEventType.Finished)
         {
             if (m_ActiveQuest.Type == QuestType.Hatch)
@@ -389,9 +379,6 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
         EventBus.Unsubscribe<DungeonClearEvent>(OnDungeonCleared);
     }
 
-    /// <summary>
-    /// 현재 진행 중인 퀘스트의 관련 화면으로 이동하거나 가이드를 제공합니다.
-    /// </summary>
     public void NavigateToActiveQuest()
     {
         if (m_ActiveQuest == null) return;
@@ -404,16 +391,13 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
 
             case QuestType.Hatch:
             case QuestType.Population:
-                // 부화소가 이미 있는지 확인
                 var hatchStation = DataManager.Instance.PlayerData.PlacedBuildings.FirstOrDefault(b => b.BuildingId == GlobalData.ID.HatchStation);
                 if (hatchStation != null)
                 {
-                    // 부화소 팝업 열기
                     UIManager.Instance.ShowPopup<HatchStationPopup>(CanvasType.HUD_Overlay);
                 }
                 else
                 {
-                    // 부화소 먼저 지으라고 건축 창 열어줌
                     UIManager.Instance.ShowPopup<BuildingPopup>(CanvasType.HUD_Overlay);
                     UIManager.Instance.ShowToastMessage(LocalizingManager.Instance.GetText(LocalizationCategory.ToastMessage, "NeedBuildHatchStation"));
                 }
@@ -424,7 +408,6 @@ public class QuestManager : Singleton<QuestManager>, IInitializable
                 break;
 
             case QuestType.CollectItem:
-                // 아이템 획득처에 따라 다르지만 기본적으로 던전 목록 열기
                 UIManager.Instance.ShowPopup<DungeonListPopup>(CanvasType.HUD_Overlay);
                 break;
         }

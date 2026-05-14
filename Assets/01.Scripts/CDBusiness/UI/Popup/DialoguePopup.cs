@@ -24,7 +24,16 @@ public class DialoguePopup : BasePopup
 
     public override void Show()
     {
+        // [추가] 팝업 자체의 등장 애니메이션 속도 강제 조정 (0.2초)
+        var anims = GetComponentsInChildren<DOTweenAnimation>(true);
+        foreach (var anim in anims)
+        {
+            anim.duration = 0.2f;
+        }
+
         base.Show();
+        // 리스너 등록 전에 기존 리스너 제거 (안전장치)
+        DialogueManager.Instance.OnLineStarted -= UpdateLine;
         DialogueManager.Instance.OnLineStarted += UpdateLine;
     }
 
@@ -73,8 +82,8 @@ public class DialoguePopup : BasePopup
         m_IsTyping = true;
         m_NextIndicator?.SetActive(false);
 
-        // 글자 수에 비례한 시간 설정 (최소 0.5초)
-        float duration = Mathf.Max(0.5f, m_TargetContent.Length * 0.03f);
+        // [수정] 타이핑 속도 대폭 향상 (최소 0.2초, 글자당 0.015초)
+        float duration = Mathf.Max(0.2f, m_TargetContent.Length * 0.015f);
 
         m_TypeTween = DOTween.To(() => 0, x => {
             int len = Mathf.FloorToInt(m_TargetContent.Length * x / duration);

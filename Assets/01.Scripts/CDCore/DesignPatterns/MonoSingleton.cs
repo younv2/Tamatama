@@ -19,6 +19,7 @@ namespace CD.Core
         public static bool HasInstance => m_Instance != null;
         private static readonly object m_Lock = new object();
         private static bool m_ApplicationIsQuitting;
+        public static bool IsQuitting => m_ApplicationIsQuitting;
 
         // DontDestroy 여부
         protected virtual bool Persistent => true;

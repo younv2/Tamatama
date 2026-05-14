@@ -76,7 +76,19 @@ namespace CD.Core
             m_OnLongClickCallback = null;
         }
 
-        #region 콜백 이벤트 관련
+        /// <summary>
+        /// 슬롯을 가이드 시스템의 타겟으로 등록하기 위한 키를 설정합니다.
+        /// </summary>
+        public void SetGuideKey(string _key)
+        {
+            var btn = GetComponent<CDButton>();
+            if (btn != null)
+            {
+                btn.SetUnlockOverrideKey(_key);
+            }
+        }
+
+        #region 클릭 이벤트 등록 관련
         public void SetOnClickCallback(Action<BaseSlot> _callback)
         {
             m_OnClickCallback = _callback;

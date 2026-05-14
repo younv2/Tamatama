@@ -20,6 +20,7 @@ public class BuildingSlot : BaseSlot
     public void SetData(BuildingSettingDataElement _data)
     {
         m_Data = _data;
+        SetGuideKey(_data.Id); // 가이드 타겟 키 설정
         SetClickEvent();
         Init();
     }
@@ -85,8 +86,6 @@ public class BuildingSlot : BaseSlot
         {
             m_Icon.color = isLimitReached ? Color.gray : Color.white;
         }
-
-        CDLogger.Log($"[BuildingSlot] Name Updated: {m_Data.Id} -> {buildingName}{limitStr}", CDLogType.UI);
     }
 
     private async UniTaskVoid LoadIconAsync(string _spritePath)

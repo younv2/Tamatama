@@ -45,12 +45,45 @@ namespace CD.Core
             }
         }
 
+        protected override void OnEnable()
+        {
+            base.OnEnable();
+            string finalKey = string.IsNullOrEmpty(m_UnlockKey) ? m_AutoKey : m_UnlockKey;
+            UIGuideManager.Instance.RegisterButton(finalKey, this);
+        }
+
+        protected override void OnDisable()
+        {
+            base.OnDisable();
+            
+            // [수정] 앱 종료 중이거나 인스턴스가 이미 없는 경우 접근 방지
+            if (!UIGuideManager.IsQuitting && UIGuideManager.HasInstance)
+            {
+                string finalKey = string.IsNullOrEmpty(m_UnlockKey) ? m_AutoKey : m_UnlockKey;
+                UIGuideManager.Instance.UnregisterButton(finalKey,this);
+            }
+            
+            // 비활성화 시 크기 원복 (가이드 타겟이었을 경우 대비)
+            transform.localScale = Vector3.one;
+        }
+
         /// <summary>
         /// 동적 UI를 위해 외부에서 해금 키를 직접 주입합니다.
         /// </summary>
         public void SetUnlockOverrideKey(string _key)
         {
+            // [수정] 기존 키 해제 후 새 키로 재등록
+            string oldKey = string.IsNullOrEmpty(m_UnlockKey) ? m_AutoKey : m_UnlockKey;
+
+            CDLogger.Log($"[UI] SetUnlockOverrideKey: {oldKey} -> {_key} (Obj: {gameObject.name})", CDLogType.UI);
+
+            if (UIGuideManager.Instance != null) 
+                UIGuideManager.Instance.UnregisterButton(oldKey, this);
+
             m_UnlockKey = _key;
+
+            if (gameObject.activeInHierarchy && UIGuideManager.Instance != null)
+                UIGuideManager.Instance.RegisterButton(_key, this);
         }
 
         public void SetText(string _text)
@@ -93,11 +126,13 @@ namespace CD.Core
         #endregion
         private void HandleClick()
         {
+            CDLogger.Log($"[UI] CDButton.HandleClick: {gameObject.name}", CDLogType.UI);
             if (m_IsLongPressed)
                 return;
 
-            // [추가] 해금 여부 체크
             string finalKey = string.IsNullOrEmpty(m_UnlockKey) ? m_AutoKey : m_UnlockKey;
+
+            // [추가] 해금 여부 체크
             if (!ContentUnlockUtil.IsUnlocked(finalKey, true))
             {
                 return;

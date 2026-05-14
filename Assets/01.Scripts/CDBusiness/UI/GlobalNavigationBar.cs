@@ -69,12 +69,26 @@ public class GlobalNavigationBar : BaseUI
 
     public void UpdateUI(GNBType _type)
     {
-        if (_type != GNBType.None && m_CurrentType == _type) return;
+        // 동일한 탭이거나, 초기화(None) 상태에서 다시 None을 호출하는 경우 무시
+        if (m_CurrentType == _type) return;
 
         m_IsInternalChange = true;
         
-        // [수정] GNB 이동 시 모든 기존 팝업을 닫아 깨끗한 상태로 시작
-        UIManager.Instance.CloseAllPopups();
+        // [수정] 
+        // 1. 다른 탭으로 이동할 때는 모든 기존 팝업을 닫아 깨끗한 상태로 시작
+        if (_type != GNBType.None)
+        {
+            UIManager.Instance.CloseAllPopups();
+        }
+        // 2. 유저가 현재 탭을 다시 눌러서 끄는 상황(None으로 변경)이라면
+        // 스토리 다이얼로그 등을 보호하기 위해 전체가 아닌 '현재 GNB 관련 팝업'만 닫음
+        else if (m_CurrentType != GNBType.None)
+        {
+            if (m_GnbToPopupMap.TryGetValue(m_CurrentType, out var prevPopupType))
+            {
+                UIManager.Instance.ClosePopup(prevPopupType);
+            }
+        }
 
         m_CurrentType = _type;
 
