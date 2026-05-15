@@ -92,6 +92,11 @@ public class GameSystem : MonoSingleton<GameSystem>
 #endif
     }
 
+    private void OnDestroy()
+    {
+        DataManager.Instance.Shutdown();
+    }
+
     private void OnApplicationPause(bool _isPaused)
     {
         if (!_isPaused)

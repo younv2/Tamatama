@@ -278,6 +278,28 @@ public class TamaManager : Singleton<TamaManager>, IInitializable
         return GridManager.Instance.CellToWorld(GridManager.Instance.GetNearestWalkableCell(Vector2Int.zero, 10));
     }
 
+    public IReadOnlyList<TamaObject> GetActiveTamas() => m_TamaList;
+
+    public TamaObject GetNearestTamaWithJob(JobType _job, Vector3 _position, float _maxDist)
+    {
+        TamaObject closest = null;
+        float minDist = _maxDist;
+
+        foreach (var tama in m_TamaList)
+        {
+            if (tama == null || !tama.gameObject.activeInHierarchy) continue;
+            if (tama.Data == null || tama.Data.JobType != _job) continue;
+
+            float dist = Vector3.Distance(_position, tama.transform.position);
+            if (dist < minDist)
+            {
+                minDist = dist;
+                closest = tama;
+            }
+        }
+        return closest;
+    }
+
     public List<TamaObject> GetTamaObjects(List<TamaData> _dataList)
     {
         var ids = _dataList.Select(d => d.TamaId).ToList();

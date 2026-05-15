@@ -1,6 +1,5 @@
 using UnityEngine;
 using CD.Core;
-using System.Linq;
 using Cysharp.Threading.Tasks;
 
 /// <summary>
@@ -20,9 +19,7 @@ public class VisitorBehavior : MonoBehaviour
     private async UniTaskVoid ExecuteVisitSequence()
     {
         // 1. 마을 구경 (랜덤한 건물 방문)
-        var buildings = Object.FindObjectsByType<BuildingObject>()
-            .Where(b => !b.IsPreview && b.BuildingData?.SettingData != null)
-            .ToList();
+        var buildings = GridManager.Instance.GetPlacedBuildings();
 
         if (buildings.Count > 0)
         {
@@ -38,9 +35,8 @@ public class VisitorBehavior : MonoBehaviour
             // 대장간인 경우 대장장이 타마에게 직접 지급 시도
             if (target.BuildingData.SettingData.InteractionType == BuildingInteractionType.Work)
             {
-                var blacksmith = Object.FindObjectsByType<TamaObject>()
-                    .FirstOrDefault(t => t.Data.JobType == JobType.Blacksmith && 
-                                       Vector3.Distance(t.transform.position, target.transform.position) < 3.0f);
+                var blacksmith = TamaManager.Instance.GetNearestTamaWithJob(
+                    JobType.Blacksmith, target.transform.position, 3.0f);
 
                 if (blacksmith != null)
                 {

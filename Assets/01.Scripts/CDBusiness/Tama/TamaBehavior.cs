@@ -4,8 +4,6 @@ using CD.Core.AI.BT;
 using Cysharp.Threading.Tasks;
 using System.Threading;
 using System.Collections.Generic;
-using System.Linq;
-
 public class TamaBehavior
 {
     private TamaObject m_Owner;
@@ -62,16 +60,13 @@ public class TamaBehavior
 
         // [추가] 룬 자율 강화 액션 (대장간에서 대장장이와 상호작용)
         var selfEnhanceAction = new BTAction("SelfEnhanceRune", () => {
-            var buildings = Object.FindObjectsByType<BuildingObject>();
-            BuildingObject forge = buildings.FirstOrDefault(b => 
-                !b.IsPreview && b.BuildingData?.SettingData?.InteractionType == BuildingInteractionType.Work);
+            BuildingObject forge = GridManager.Instance.GetNearestBuilding(
+                m_Owner.transform.position, BuildingInteractionType.Work);
 
             if (forge != null)
             {
-                var blacksmiths = Object.FindObjectsByType<TamaObject>();
-                var workingBlacksmith = blacksmiths.FirstOrDefault(t => 
-                    t.Data.JobType == JobType.Blacksmith && 
-                    Vector3.Distance(t.transform.position, forge.transform.position) < 2.0f);
+                var workingBlacksmith = TamaManager.Instance.GetNearestTamaWithJob(
+                    JobType.Blacksmith, forge.transform.position, 2.0f);
 
                 if (workingBlacksmith != null)
                 {
@@ -104,22 +99,8 @@ public class TamaBehavior
     {
         if (m_IsActionRunning) return BTStatus.Running;
 
-        // 주변 아이템 탐색
         float searchRange = m_Data.GetStatValue(StatType.SearchRange);
-        var loots = Object.FindObjectsByType<LootItemObject>();
-        
-        LootItemObject nearest = null;
-        float minDist = searchRange;
-
-        foreach (var loot in loots)
-        {
-            float dist = Vector3.Distance(m_Owner.transform.position, loot.transform.position);
-            if (dist < minDist)
-            {
-                minDist = dist;
-                nearest = loot;
-            }
-        }
+        LootItemObject nearest = LootItemObject.GetNearest(m_Owner.transform.position, searchRange);
 
         if (nearest != null)
         {
@@ -141,30 +122,8 @@ public class TamaBehavior
     {
         if (m_IsActionRunning) return BTStatus.Running;
 
-        // 1. 해당 타입의 모든 건물 찾기
-        var buildings = Object.FindObjectsByType<BuildingObject>();
-        BuildingObject targetBuilding = null;
-        float minDist = float.MaxValue;
-
-        foreach (var b in buildings)
-        {
-            // [수정] 배치 중인 프리뷰이거나, 아직 데이터가 초기화되지 않은 건물은 무시 (NRE 방지)
-            if (b.IsPreview || b.BuildingData == null || b.BuildingData.SettingData == null) continue;
-
-            if (b.BuildingData.SettingData.InteractionType != _type) continue;
-
-            // [추가] 입구가 막혀있는지 사전 체크 (끼임 방지)
-            Vector2Int bCell = GridManager.Instance.WorldToCell(b.transform.position);
-            Vector2Int entrance = GridManager.Instance.GetNearestWalkableCell(bCell, 3);
-            if (entrance == bCell) continue; // 주변에 밟을 수 있는 땅이 아예 없음
-
-            float dist = Vector3.Distance(m_Owner.transform.position, b.transform.position);
-            if (dist < minDist)
-            {
-                minDist = dist;
-                targetBuilding = b;
-            }
-        }
+        BuildingObject targetBuilding = GridManager.Instance.GetNearestBuilding(
+            m_Owner.transform.position, _type, float.MaxValue);
 
         if (targetBuilding != null)
         {

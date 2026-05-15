@@ -180,32 +180,54 @@ public class GridManager : Singleton<GridManager>, IInitializable
     public BuildingObject GetNearestBuilding(Vector3 _currentPos, BuildingInteractionType _type, float _maxDist = 20.0f)
     {
         BuildingObject closest = null;
-        float minContext = _maxDist;
+        float minDist = _maxDist;
 
         foreach (var entity in m_PlacedEntities)
         {
-            if (entity is BuildingObject building && building.BuildingData?.SettingData?.InteractionType == _type)
+            if (entity is not BuildingObject building) continue;
+            if (!IsValidPlacedBuilding(building)) continue;
+            if (building.BuildingData.SettingData.InteractionType != _type) continue;
+            if (!HasWalkableEntrance(building)) continue;
+
+            float dist = Vector3.Distance(_currentPos, building.transform.position);
+            if (dist < minDist)
             {
-                float dist = Vector3.Distance(_currentPos, building.transform.position);
-                if (dist < minContext)
-                {
-                    minContext = dist;
-                    closest = building;
-                }
+                minDist = dist;
+                closest = building;
             }
         }
         return closest;
     }
 
+    public List<BuildingObject> GetPlacedBuildings()
+    {
+        var result = new List<BuildingObject>();
+        foreach (var entity in m_PlacedEntities)
+        {
+            if (entity is BuildingObject building && IsValidPlacedBuilding(building))
+                result.Add(building);
+        }
+        return result;
+    }
+
+    private bool IsValidPlacedBuilding(BuildingObject _building)
+    {
+        return _building != null && !_building.IsPreview
+            && _building.BuildingData != null && _building.BuildingData.SettingData != null;
+    }
+
+    private bool HasWalkableEntrance(BuildingObject _building)
+    {
+        Vector2Int bCell = WorldToCell(_building.transform.position);
+        Vector2Int entrance = GetNearestWalkableCell(bCell, 3);
+        return entrance != bCell;
+    }
 
     private void NudgeTamasInArea(Vector2Int _origin, Vector2Int _size)
     {
         if (TamaManager.Instance == null) return;
 
-        Rect area = new Rect(_origin.x - 0.5f, _origin.y - 0.5f, _size.x + 1f, _size.y + 1f);
-        var allTamas = Object.FindObjectsByType<TamaObject>();
-
-        foreach (var tama in allTamas)
+        foreach (var tama in TamaManager.Instance.GetActiveTamas())
         {
             Vector2Int tamaCell = WorldToCell(tama.transform.position);
             if (tamaCell.x >= _origin.x && tamaCell.x < _origin.x + _size.x &&

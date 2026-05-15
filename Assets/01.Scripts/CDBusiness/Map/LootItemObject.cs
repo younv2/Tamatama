@@ -1,10 +1,48 @@
+using System.Collections.Generic;
 using UnityEngine;
 using CD.Core;
 
 public class LootItemObject : MonoBehaviour
 {
+    private static readonly List<LootItemObject> m_ActiveLoots = new();
+
     public BaseInventoryItemData ItemData;
     private bool m_IsCollected = false;
+
+    private void OnEnable()
+    {
+        if (!m_ActiveLoots.Contains(this))
+            m_ActiveLoots.Add(this);
+    }
+
+    private void OnDestroy()
+    {
+        m_ActiveLoots.Remove(this);
+    }
+
+    public static LootItemObject GetNearest(Vector3 _position, float _maxRange)
+    {
+        LootItemObject nearest = null;
+        float minDist = _maxRange;
+
+        for (int i = m_ActiveLoots.Count - 1; i >= 0; i--)
+        {
+            var loot = m_ActiveLoots[i];
+            if (loot == null)
+            {
+                m_ActiveLoots.RemoveAt(i);
+                continue;
+            }
+
+            float dist = Vector3.Distance(_position, loot.transform.position);
+            if (dist < minDist)
+            {
+                minDist = dist;
+                nearest = loot;
+            }
+        }
+        return nearest;
+    }
 
     public void Init(BaseInventoryItemData _data)
     {
