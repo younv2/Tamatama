@@ -20,6 +20,7 @@ public class BuildingSlot : BaseSlot
     public void SetData(BuildingSettingDataElement _data)
     {
         m_Data = _data;
+        CDLogger.Log($"[UI] BuildingSlot.SetData: ID={_data.Id}", CDLogType.UI);
         SetGuideKey(_data.Id); // 가이드 타겟 키 설정
         SetClickEvent();
         Init();

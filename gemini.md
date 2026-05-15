@@ -27,11 +27,10 @@ Refer to Notion [Project Summaries](https://www.notion.so/Project-Summaries-3613
 ---
 
 ## 4. Work Progress (AI-Readable Summary)
-- **UI Guide & Navigation**: Implemented `UIGuideManager` (Singleton) for smart, path-based visual guidance (`GuidePath` via List<string>). Supports right-to-left evaluation for nested popups, dynamic target snapping (using `rect.center`), and case-insensitive matching for duplicate keys (e.g., `CloseBtn`). 
-- **Popup & Animation**: Overhauled `NewContentUnlockPopup` for zero-latency sequential display (0.15s root, 0.1s slot intervals). Improved GNB logic to selectively close popups while protecting initial story dialogues.
-- **Quest & Dialogue**: Narrative-driven loop with async sequence control. Added data integrity auto-fix for predecessors. Dialogue speed increased (minimum 0.2s) with auto-hiding guide finger during sequences.
-- **Core Optimization**: Lazy initialization in `TextUI`, Sibling Index management for pooled objects, and enhanced Data Sync tool supporting nested objects/arrays.
-- **System Stability**: Added `IsQuitting` to `MonoSingleton` and patched `CDButton.OnDisable` to silence "Ghost Singleton" logs during app shutdown.
+- **UI Guide & Navigation**: Implemented `UIGuideManager` (Singleton). Supports `GuidePath` (JSON Array via `List<string>`) with right-to-left evaluation for nested UI hierarchy. Features **Parent-Link Tracking**: pointer finger parents to the target UI for zero-Update cost tracking (supports Sliders/ScrollViews). Includes case-insensitive matching and multi-registry for duplicate keys (prioritizes active buttons). Auto-hides during dialogues.
+- **Popup & Animation Overhaul**: Achieved zero-latency entrance for `NewContentUnlockPopup` (0.15s root, 0.1s slot intervals). Removed blocking icon loading waits; icons now appear dynamically upon load. GNB logic refined to selectively close popups (Tab -> None) while protecting system/story overlays during initialization.
+- **System Stability & Safety**: Integrated `IsQuitting` state in `MonoSingleton` to prevent shutdown log spam. Patched `CDButton.OnDisable` and `BaseSlot.OnDisable` for safe unregistration. Unified `BaseSlot` and `CDButton` under a common `RegisterTarget` interface for guide compatibility.
+- **Core Optimization**: Enforced `GetComponentInChildren` for slot button discovery. Optimized dialogue typing speed (min 0.2s). Standardized `Data Sync` for `List<string>` array support.
 
 ---
 

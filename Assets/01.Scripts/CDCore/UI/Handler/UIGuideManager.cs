@@ -10,11 +10,12 @@ namespace CD.Core
 {
     public class UIGuideManager : MonoSingleton<UIGuideManager>
     {
-        // 동일한 키를 가진 버튼이 여러 개 있을 수 있으므로 List로 관리
-        private Dictionary<string, List<CDButton>> m_RegisteredButtons = new(StringComparer.OrdinalIgnoreCase);
+        // 모든 UI 요소(버튼, 슬롯 등)를 수용할 수 있도록 MonoBehaviour로 관리
+        private Dictionary<string, List<MonoBehaviour>> m_RegisteredTargets = new(StringComparer.OrdinalIgnoreCase);
         private List<string> m_GuidePath;
 
         private RectTransform m_FingerInstance;
+        private RectTransform m_OriginalRoot; // 원래 보관 장소
         private string m_CurrentShowingKey = string.Empty;
         private bool m_IsDialogueActive = false;
 
@@ -23,8 +24,11 @@ namespace CD.Core
             PrepareFingerInstance().Forget();
             
             // 다이얼로그 상태 감지
-            DialogueManager.Instance.OnDialogueStarted += () => SetDialogueState(true);
-            DialogueManager.Instance.OnDialogueEnded += () => SetDialogueState(false);
+            if (DialogueManager.Instance != null)
+            {
+                DialogueManager.Instance.OnDialogueStarted += () => SetDialogueState(true);
+                DialogueManager.Instance.OnDialogueEnded += () => SetDialogueState(false);
+            }
         }
 
         private async UniTaskVoid PrepareFingerInstance()
@@ -34,6 +38,7 @@ namespace CD.Core
             {
                 if (UIManager.Instance.TryGetCanvasRoot(CanvasType.System_Overlay, out var root))
                 {
+                    m_OriginalRoot = root as RectTransform; // [수정] Transform을 RectTransform으로 캐스팅
                     var go = Instantiate(prefab, root);
                     m_FingerInstance = go.GetComponent<RectTransform>();
                     m_FingerInstance.gameObject.SetActive(false);
@@ -48,27 +53,24 @@ namespace CD.Core
 
             if (_isActive)
             {
-                // 다이얼로그 중에는 손가락 숨김
                 if (m_FingerInstance != null) m_FingerInstance.gameObject.SetActive(false);
             }
             else
             {
-                // 다이얼로그 끝나면 다시 타겟 찾기
                 EvaluateBestTarget("DialogueEnded");
             }
         }
 
-        public void RegisterButton(string _key, CDButton _button)
+        public void RegisterTarget(string _key, MonoBehaviour _target)
         {
-            if (string.IsNullOrEmpty(_key)) return;
+            if (string.IsNullOrEmpty(_key) || _target == null) return;
 
-            if (!m_RegisteredButtons.ContainsKey(_key))
-                m_RegisteredButtons[_key] = new List<CDButton>();
+            if (!m_RegisteredTargets.ContainsKey(_key))
+                m_RegisteredTargets[_key] = new List<MonoBehaviour>();
             
-            if (!m_RegisteredButtons[_key].Contains(_button))
+            if (!m_RegisteredTargets[_key].Contains(_target))
             {
-                m_RegisteredButtons[_key].Add(_button);
-                CDLogger.Log($"[Guide] RegisterButton Success: {_key} (Total Buttons with this key: {m_RegisteredButtons[_key].Count})", CDLogType.UI);
+                m_RegisteredTargets[_key].Add(_target);
             }
 
             EvaluateBestTargetDelayed().Forget();
@@ -77,17 +79,17 @@ namespace CD.Core
         private async UniTaskVoid EvaluateBestTargetDelayed()
         {
             await UniTask.NextFrame();
-            EvaluateBestTarget("ButtonRegistered");
+            EvaluateBestTarget("TargetRegistered");
         }
 
-        public void UnregisterButton(string _key, CDButton _button)
+        public void UnregisterTarget(string _key, MonoBehaviour _target)
         {
-            if (m_RegisteredButtons.TryGetValue(_key, out var list))
+            if (m_RegisteredTargets.TryGetValue(_key, out var list))
             {
-                list.Remove(_button);
-                if (list.Count == 0) m_RegisteredButtons.Remove(_key);
+                list.Remove(_target);
+                if (list.Count == 0) m_RegisteredTargets.Remove(_key);
                 
-                EvaluateBestTarget("ButtonUnregistered");
+                EvaluateBestTarget("TargetUnregistered");
             }
         }
 
@@ -112,36 +114,46 @@ namespace CD.Core
             m_GuidePath = null;
             m_CurrentShowingKey = string.Empty;
 
-            if (m_FingerInstance != null) m_FingerInstance.gameObject.SetActive(false);
+            if (m_FingerInstance != null)
+            {
+                m_FingerInstance.gameObject.SetActive(false);
+                m_FingerInstance.SetParent(m_OriginalRoot, false); // 원래 루트로 복귀
+            }
         }
 
         private void EvaluateBestTarget(string _reason = "Manual")
         {
             if (m_GuidePath == null || m_GuidePath.Count == 0) return;
-            if (m_IsDialogueActive) return; // 다이얼로그 중에는 타겟 계산 중단
+            
+            if (m_IsDialogueActive)
+            {
+                if (m_FingerInstance != null) m_FingerInstance.gameObject.SetActive(false);
+                return;
+            }
+
+            CDLogger.Log($"[Guide] Evaluating Best Target (Reason: {_reason}). Path: {string.Join(" -> ", m_GuidePath)}", CDLogType.UI);
 
             string bestKey = string.Empty;
-            CDButton bestButton = null;
+            MonoBehaviour bestTarget = null;
             int bestIndex = -1;
 
-            // 경로의 역순(뒤에서부터)으로 확인
             for (int i = m_GuidePath.Count - 1; i >= 0; i--)
             {
                 string key = m_GuidePath[i].Trim();
-                if (m_RegisteredButtons.TryGetValue(key, out var buttons))
+                if (m_RegisteredTargets.TryGetValue(key, out var targets))
                 {
-                    var activeBtn = buttons.FirstOrDefault(b => b != null && b.gameObject.activeInHierarchy);
-                    if (activeBtn != null)
+                    var activeTarget = targets.FirstOrDefault(t => t != null && t.gameObject.activeInHierarchy);
+                    if (activeTarget != null)
                     {
                         bestKey = key;
-                        bestButton = activeBtn;
+                        bestTarget = activeTarget;
                         bestIndex = i;
                         break;
                     }
                 }
             }
 
-            if (bestButton != null)
+            if (bestTarget != null)
             {
                 if (m_CurrentShowingKey != bestKey)
                 {
@@ -149,25 +161,36 @@ namespace CD.Core
                     m_CurrentShowingKey = bestKey;
                 }
                 
-                ActivateFinger(bestButton.transform as RectTransform);
+                ActivateFinger(bestTarget.transform as RectTransform);
             }
             else
             {
                 m_CurrentShowingKey = string.Empty;
-                if (m_FingerInstance != null) m_FingerInstance.gameObject.SetActive(false);
+                if (m_FingerInstance != null)
+                {
+                    m_FingerInstance.gameObject.SetActive(false);
+                    m_FingerInstance.SetParent(m_OriginalRoot, false);
+                }
             }
         }
 
         private void ActivateFinger(RectTransform _target)
         {
             if (m_FingerInstance == null || _target == null) return;
-            if (m_IsDialogueActive) return; // 안전장치
+            if (m_IsDialogueActive) return;
 
-            if (!m_FingerInstance.gameObject.activeSelf)
-                m_FingerInstance.gameObject.SetActive(true);
+            // [수정] 타겟의 자식으로 들어가서 움직임을 자동으로 따라가게 함
+            m_FingerInstance.SetParent(_target, false);
+            m_FingerInstance.gameObject.SetActive(true);
             
-            Vector3 targetWorldPos = _target.TransformPoint(_target.rect.center);     
-            m_FingerInstance.position = targetWorldPos;
+            // 타겟의 피봇을 고려한 중앙 좌표 계산
+            Vector2 pivotOffset = new Vector2(
+                _target.rect.width * (0.5f - _target.pivot.x),
+                _target.rect.height * (0.5f - _target.pivot.y)
+            );
+
+            m_FingerInstance.localPosition = pivotOffset;
+            m_FingerInstance.localScale = Vector3.one; 
         }
     }
 }

@@ -49,21 +49,21 @@ namespace CD.Core
         {
             base.OnEnable();
             string finalKey = string.IsNullOrEmpty(m_UnlockKey) ? m_AutoKey : m_UnlockKey;
-            UIGuideManager.Instance.RegisterButton(finalKey, this);
+            
+            // CDButton도 이제 Target으로서 등록
+            UIGuideManager.Instance.RegisterTarget(finalKey, this);
         }
 
         protected override void OnDisable()
         {
             base.OnDisable();
             
-            // [수정] 앱 종료 중이거나 인스턴스가 이미 없는 경우 접근 방지
             if (!UIGuideManager.IsQuitting && UIGuideManager.HasInstance)
             {
                 string finalKey = string.IsNullOrEmpty(m_UnlockKey) ? m_AutoKey : m_UnlockKey;
-                UIGuideManager.Instance.UnregisterButton(finalKey,this);
+                UIGuideManager.Instance.UnregisterTarget(finalKey, this);
             }
             
-            // 비활성화 시 크기 원복 (가이드 타겟이었을 경우 대비)
             transform.localScale = Vector3.one;
         }
 
@@ -72,18 +72,15 @@ namespace CD.Core
         /// </summary>
         public void SetUnlockOverrideKey(string _key)
         {
-            // [수정] 기존 키 해제 후 새 키로 재등록
             string oldKey = string.IsNullOrEmpty(m_UnlockKey) ? m_AutoKey : m_UnlockKey;
-
-            CDLogger.Log($"[UI] SetUnlockOverrideKey: {oldKey} -> {_key} (Obj: {gameObject.name})", CDLogType.UI);
-
+            
             if (UIGuideManager.Instance != null) 
-                UIGuideManager.Instance.UnregisterButton(oldKey, this);
+                UIGuideManager.Instance.UnregisterTarget(oldKey, this);
 
             m_UnlockKey = _key;
 
             if (gameObject.activeInHierarchy && UIGuideManager.Instance != null)
-                UIGuideManager.Instance.RegisterButton(_key, this);
+                UIGuideManager.Instance.RegisterTarget(_key, this);
         }
 
         public void SetText(string _text)

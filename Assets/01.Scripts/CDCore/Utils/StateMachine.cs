@@ -1,42 +1,8 @@
-/*
- *  MADE 7rzr 2024-11-06
- * StateMachine System with Reserved State Transition
- * Reserved 방식 FSM(Finite State Machine)
- *  이렇게안하면 전환했을때 이전꺼의 update 랑 옮긴거 enter 순서가 보장이 안될수도있음
- * Lock : 잠궈짐 
- * 같은 상태 진입시 exit enter 다부름 
- * 
- * 
- * ex 1)  등록
- *     void Start()
-    {
-        // 상태머신 생성
-        m_StateMachine = new KD.StateMachine<Player>(this);
-
-        // 상태들 등록 (콜백 방식)
-        m_StateMachine.RegisterState(STATE_IDLE, OnIdleEnter, OnIdleUpdate, OnIdleExit);
-        m_StateMachine.RegisterState(STATE_MOVE, OnMoveEnter, OnMoveUpdate, OnMoveExit);
-        m_StateMachine.RegisterState(STATE_ATTACK, OnAttackEnter, OnAttackUpdate, OnAttackExit);
-        m_StateMachine.RegisterState(STATE_DEAD, OnDeadEnter, OnDeadUpdate, OnDeadExit);
-
-        // 첫 상태 시작
-        m_StateMachine.StartWithState(STATE_IDLE, "game_start");
-    }
- * ex 2) 전환
- *             m_StateMachine.TransitState(STATE_MOVE, false, moveDir, 5.0f); 
- * 
- * ex 3 ) 전달된 파라미터 사용
- *  void OnAttackEnter(KD.IState<Player> _prev)
-    {
-    var parameters = m_StateMachine.GetStateParams();  // 클래스 멤버변수로 접근
-    }   
- */
-
 using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-namespace KD
+namespace CD.Core
 {
     /// <summary>
     /// 상태 인터페이스
