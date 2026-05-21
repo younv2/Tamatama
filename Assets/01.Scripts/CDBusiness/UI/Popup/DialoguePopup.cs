@@ -70,9 +70,14 @@ public class DialoguePopup : BasePopup
             return;
         }
 
-        m_Portrait.gameObject.SetActive(true);
+        // 스프라이트 로드 완료 전까지 숨겨두어 None 이미지 노출 방지
+        m_Portrait.gameObject.SetActive(false);
         var sprite = await ResourcesSystem.Instance.LoadResourceAsync<Sprite>(_path);
-        if (sprite != null) m_Portrait.sprite = sprite;
+        if (sprite != null)
+        {
+            m_Portrait.sprite = sprite;
+            m_Portrait.gameObject.SetActive(true);
+        }
     }
 
     private void StartTyping()
