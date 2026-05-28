@@ -25,7 +25,7 @@ public class InventoryPopup : BasePopup
         if (m_ItemBars != null)
         {
             m_ItemBars.Init(); // 명시적 초기화 (풀 생성)
-            m_ItemBars.AddBar("gold");
+            m_ItemBars.AddBar(GlobalData.ID.Gold);
         }
     }
 

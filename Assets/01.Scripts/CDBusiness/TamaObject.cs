@@ -340,7 +340,7 @@ public class TamaObject : MonoBehaviour
         var selectedService = m_Data.SelectBestService(_building.BuildingData.SettingData);
         if (selectedService != null)
         {
-            if (selectedService.Cost.TryGetValue("Gold", out float goldCost))
+            if (selectedService.Cost.TryGetValue(GlobalData.ID.Gold, out float goldCost))
             {
                 long cost = (long)goldCost;
                 if (!m_Data.PayGold(cost))

@@ -63,7 +63,7 @@ public class GameSystem : MonoSingleton<GameSystem>
         if (Input.GetKeyDown(KeyCode.Space))
         {
             // 인간 알 추가 (테스트용)
-            PlayerInventoryUtil.AddItem("human_egg_01", 1);
+            PlayerInventoryUtil.AddItem("NormalHumanEgg", 1);
             CDLogger.Log("인간 알(human_egg_01) 1개가 추가되었습니다. (Space Bar)", CDLogType.Gameplay);
         }
 

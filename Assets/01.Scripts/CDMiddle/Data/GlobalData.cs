@@ -10,8 +10,8 @@ public static class GlobalData
     // 핵심 시스템 ID
     public static class ID
     {
-        public const string Gold = "gold";
-        public const string HatchStation = "hatchstation_01";
+        public const string Gold = "Gold";
+        public const string HatchStation = "HatchStation";
         public const string HumanEgg = "human_egg_01";
         public const string HUD_Dungeon = "HUD_Dungeon";
         

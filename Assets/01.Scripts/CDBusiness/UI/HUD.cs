@@ -52,7 +52,7 @@ public class HUD : BaseUI
         if (m_ItemBars == null)
             return;
         m_ItemBars.Init();
-        m_ItemBars.AddBar("gold");
+        m_ItemBars.AddBar(GlobalData.ID.Gold);
     }
     public override void UpdateUI()
     {

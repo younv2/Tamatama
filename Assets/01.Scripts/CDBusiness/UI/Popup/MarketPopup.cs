@@ -24,7 +24,7 @@ public class MarketPopup : BasePopup
         if (m_ItemBars != null)
         {
             m_ItemBars.Init();
-            m_ItemBars.AddBar("gold");
+            m_ItemBars.AddBar(GlobalData.ID.Gold);
         }
     }
 
