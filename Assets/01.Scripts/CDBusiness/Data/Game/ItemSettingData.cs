@@ -21,5 +21,4 @@ public class ItemSettingDataElement
     public ItemType Type;
     public ItemGrade Grade;
     public EquipmentType EquipType; // [추가] 장착 부위 타입
-    public string TargetId; // 추가 (건물 ID 등 연관 데이터 연결용)
 }

@@ -24,16 +24,27 @@ public static class AuthService
 
         if (res.ResultCode == NetResultCode.Succeed)
         {
-            // ResultData를 JObject로 변환하여 필요한 값만 쏙쏙!
             var data = res.ResultData;
-            
-            NetworkManager.Instance.SetAccessTokenKey(data["AccessToken"]?.ToString() ?? "");
-            string refreshToken = data["RefreshToken"]?.ToString();
-            string uid = data["Uid"]?.ToString();
 
-            PlayerPrefs.SetString("RefreshToken", refreshToken);
+            string accessToken = res.NewAccessToken;
+            if (string.IsNullOrEmpty(accessToken))
+                accessToken = data?["AccessToken"]?.ToString() ?? "";
 
-            CDLogger.Log($"✅ 로그인 성공! Uid: {uid}");
+            string refreshToken = res.NewRefreshToken;
+            if (string.IsNullOrEmpty(refreshToken))
+                refreshToken = data?["RefreshToken"]?.ToString() ?? "";
+
+            string uid = data?["Uid"]?.ToString();
+
+            NetworkManager.Instance.SetAccessTokenKey(accessToken);
+
+            if (!string.IsNullOrEmpty(refreshToken))
+                PlayerPrefs.SetString("RefreshToken", refreshToken);
+
+            PlayerService.StorePendingServerUser(data);
+            PlayerPrefs.SetString("Uid", uid ?? "");
+
+            CDLogger.Log($"로그인 성공! Uid: {uid}", CDLogType.System);
             return true;
         }
         

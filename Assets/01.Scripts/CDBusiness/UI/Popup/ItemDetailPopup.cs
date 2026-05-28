@@ -1,4 +1,5 @@
 using CD.Core;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 
 public class ItemDetailPopup : BasePopup
@@ -34,7 +35,17 @@ public class ItemDetailPopup : BasePopup
     }
     public void OnClickUseBtn(CDButton _btn)
     {
-        PlayerInventoryUtil.UseItem(m_ItemData);
+        OnClickUseBtnAsync().Forget();
+    }
+
+    private async UniTaskVoid OnClickUseBtnAsync()
+    {
+        if (m_ItemData == null) return;
+
+        if (ItemMetaDataUtil.GetItemTypeInId(m_ItemData.Id) == ItemType.Egg)
+            await PlayerInventoryUtil.UseEggItemAsync(m_ItemData.Id);
+        else
+            PlayerInventoryUtil.UseItem(m_ItemData);
 
         OnClose();
     }

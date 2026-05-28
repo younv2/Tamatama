@@ -1,6 +1,7 @@
 // [2026-03-15] AI로 작성됨
 
 using CD.Core;
+using Cysharp.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.UI;
 public class HatchSlot : BaseSlot, IPoolable
@@ -76,8 +77,7 @@ public class HatchSlot : BaseSlot, IPoolable
                 }
                 break;
             case HatchState.EndHatch:
-                HatchSystem.Instance.ClaimHatchResult(m_NestIdx, m_EggIdx);
-                UIManager.Instance.ShowToastMessage("새로운 타마가 탄생했습니다!");
+                OnClaimHatchAsync().Forget();
                 break;
             default:
                 break;
@@ -90,6 +90,12 @@ public class HatchSlot : BaseSlot, IPoolable
             return;
 
         CDLogger.Log("해칭중 상세 속성 보여주기", CDLogType.UI);
+    }
+
+    private async UniTaskVoid OnClaimHatchAsync()
+    {
+        await HatchSystem.Instance.ClaimHatchResultAsync(m_NestIdx, m_EggIdx);
+        UIManager.Instance.ShowToastMessage("새로운 타마가 탄생했습니다!");
     }
 
     public void OnRelease()

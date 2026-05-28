@@ -31,7 +31,6 @@ public class GameSystem : MonoSingleton<GameSystem>
         await SoundManager.Instance.InitAsync();
         UIGuideManager.Instance.Init();
         await UIManager.Instance.InitAsync();
-        await SaveManager.Instance.InitAsync(); // DataManager보다 먼저 초기화되어야 함
         await DataManager.Instance.InitAsync();
         
         // 데이터가 로드된 후 스토리/기록 매니저 부팅

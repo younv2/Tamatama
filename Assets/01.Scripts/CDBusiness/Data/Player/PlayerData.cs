@@ -56,7 +56,6 @@ public class PlayerData
         if (IsNewUser)
         {
             CDLogger.Log("신규 유저다! 초기 아이템을 지급하자.", CDLogType.System);
-            GiveStarterItems();
 
             Gold = config.NewUserGoldAmount; // 초기 자금 연동
 
@@ -93,8 +92,4 @@ public class PlayerData
         return true;
     }
 
-    private void GiveStarterItems()
-    {
-        PlayerInventoryUtil.AddItem("NormalHumanEgg", 3);
-    }
 }

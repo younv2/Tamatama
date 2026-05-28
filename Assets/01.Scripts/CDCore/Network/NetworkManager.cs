@@ -15,6 +15,11 @@ public class NetResponse
     public string ToastMessage;
 
     public JToken ResultData;
+
+    /// <summary>로그인·토큰 갱신 시 루트 레벨로 내려오는 액세스 토큰</summary>
+    public string NewAccessToken;
+    /// <summary>로그인·토큰 갱신 시 루트 레벨로 내려오는 리프레시 토큰</summary>
+    public string NewRefreshToken;
 }
 namespace CD.Core
 {

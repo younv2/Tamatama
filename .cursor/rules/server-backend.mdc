@@ -1,0 +1,14 @@
+---
+description: Tamatama-Server 백엔드 작업 시 서버 .cursorrules를 먼저 읽도록 안내
+alwaysApply: true
+---
+
+# Server work pointer
+
+When the user or task involves **Tamatama-Server**, backend API, Node/TypeScript, `HATCH_INFO`, Auth, MongoDB, or `/Hatch/*` endpoints:
+
+1. **Read first**: `c:\Users\younv\OneDrive\Desktop\Unity\Tamatama-Server\.cursorrules` (full file).
+2. **Edit server code** under `Tamatama-Server/` only (sibling: `../Tamatama-Server` from this repo).
+3. Follow server rules: DB access in `API/` only; `Services/` for business logic; `ResponseSystem` / `LoggerSystem` required.
+
+Do not implement server-only changes using only Unity `.cursorrules`.

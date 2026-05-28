@@ -11,6 +11,7 @@ public static class GlobalData
     public static class ID
     {
         public const string Gold = "Gold";
+        public const string Diamond = "Diamond";
         public const string HatchStation = "HatchStation";
         public const string HumanEgg = "human_egg_01";
         public const string HUD_Dungeon = "HUD_Dungeon";
@@ -18,6 +19,7 @@ public static class GlobalData
         public const string Feature_Hatch = "Feature_Hatch";
         public const string Feature_Dungeon = "Feature_Dungeon";
         public const string Feature_Market = "Feature_Market";
+        
     }
 
     // 로컬 저장 키

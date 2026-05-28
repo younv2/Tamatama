@@ -22,6 +22,9 @@ public class DataManager : Singleton<DataManager>, IInitializable
         if (m_PlayerData == null) m_PlayerData = new PlayerData();
 
         await m_GameData.InitAsync();
+
+        if (PlayerService.HasPendingServerUser)
+            PlayerService.ApplyPendingServerUser(m_PlayerData);
         
         // [중요] 게임 데이터가 로드된 후 모든 캐릭터 스탯 강제 리프레시
         if (m_PlayerData != null && m_PlayerData.Characters != null)

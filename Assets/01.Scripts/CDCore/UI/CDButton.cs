@@ -51,7 +51,8 @@ namespace CD.Core
             string finalKey = string.IsNullOrEmpty(m_UnlockKey) ? m_AutoKey : m_UnlockKey;
             
             // CDButton도 이제 Target으로서 등록
-            UIGuideManager.Instance.RegisterTarget(finalKey, this);
+            if(UIGuideManager.HasInstance)
+                UIGuideManager.Instance.RegisterTarget(finalKey, this);
         }
 
         protected override void OnDisable()

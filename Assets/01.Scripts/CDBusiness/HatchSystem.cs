@@ -34,77 +34,18 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
         }
     }
 
-    public bool StartHatch(string _originalItemId, EggSettingDataElement _eggDetail, int _nestIdx = -1, int _eggIdx = -1)
+    /// <summary>서버에서 알 차감·랜덤 부화 시간·슬롯 세팅</summary>
+    public async UniTask<bool> StartHatchAsync(string _itemId, int _nestIdx = -1, int _eggIdx = -1)
     {
-        if (_eggDetail == null) return false;
+        if (string.IsNullOrEmpty(_itemId)) return false;
 
-        // [추가] 인구 제한 체크 (PlayerData와 GlobalConfig 직접 참조)
-        var pData = DataManager.Instance.PlayerData;
-        var config = DataManager.Instance.GameData.GlobalConfigSettingData;
-        if (pData.Characters.Count >= config.MaxTamaCount)
-        {
-            UIManager.Instance.ShowToastMessage("마을 인구수가 가득 찼습니다! (인구 제한)");
-            return false;
-        }
-
-        if (_nestIdx == -1 || _eggIdx == -1)
-        {
-            if (!FindFirstEmptySlot(out _nestIdx, out _eggIdx))
-            {
-                UIManager.Instance.ShowToastMessage("사용 가능한 빈 둥지가 없습니다!");
-                return false;
-            }
-        }
-
-        var slotData = DataManager.Instance.PlayerData.HatchData.Nests[_nestIdx].Eggs[_eggIdx];
-        double duration = UnityEngine.Random.Range((float)_eggDetail.MinHatchTime, (float)_eggDetail.MaxHatchTime);
-        
-        // [수정] 수집률(%) 기반 보너스 적용
-        var progress = DataManager.Instance.PlayerData.EggEncyclopedia.GetProgress(_eggDetail.Id);
-        var milestone = GetCurrentMilestone(progress.DiscoveryPercent);
-        if (milestone != null)
-        {
-            duration = duration * (1.0f - milestone.TimeReduceRate);
-        }
-
-        slotData.RaceType = _eggDetail.RaceId;
-        slotData.ItemId = _originalItemId;
-        slotData.State = HatchState.Hatching;
-        slotData.StartTime = TimeManager.Instance.GetRealTime();
-        slotData.EndTime = slotData.StartTime.AddSeconds(duration);
-        slotData.TotalHatchTime = duration;
-
-        CDLogger.Log($"{_originalItemId} 부화 시작! (수집률 {progress.DiscoveryPercent:F1}% 반영 후 기간: {duration:F1}s)", CDLogType.Gameplay);
-        return true;
+        bool ok = await HatchNetworkService.StartHatchAsync(_itemId, _nestIdx, _eggIdx);
+        if (ok)
+            CDLogger.Log($"{_itemId} 부화 시작 (서버)", CDLogType.Gameplay);
+        return ok;
     }
 
-    private EggCollectionMilestoneData GetCurrentMilestone(float _percent)
-    {
-        var milestones = DataManager.Instance.GameData.EggCollectionSettingData.Milestones;
-        if (milestones == null || milestones.Count == 0) return null;
-        
-        // 요구 퍼센트가 현재 퍼센트보다 작거나 같은 것 중 가장 큰 퍼센트 찾기
-        return milestones.Where(m => _percent >= m.MinPercent)
-                         .OrderByDescending(m => m.MinPercent)
-                         .FirstOrDefault();
-    }
-
-    private bool FindFirstEmptySlot(out int _nestIdx, out int _eggIdx)
-    {
-        var nests = DataManager.Instance.PlayerData.HatchData.Nests;
-        for (int i = 0; i < nests.Count; i++)
-        {
-            for (int j = 0; j < nests[i].Eggs.Count; j++)
-            {
-                if (nests[i].Eggs[j].State == HatchState.Empty)
-                {
-                    _nestIdx = i; _eggIdx = j; return true;
-                }
-            }
-        }
-        _nestIdx = -1; _eggIdx = -1; return false;
-    }
-
+    /// <summary>로컬 UI용 — 서버 Finish(슬롯 초기화)는 수령 클릭 시에만 호출</summary>
     public void CheckAllHatchingProgress()
     {
         if (DataManager.Instance?.PlayerData?.HatchData?.Nests == null) return;
@@ -125,52 +66,42 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
         }
     }
 
-    public void ReduceHatchTime(int _nestIdx, int _eggIdx, float _time)
+    public async UniTask<bool> ReduceHatchTimeByAdAsync(int _nestIdx, int _eggIdx)
     {
-        var nest = DataManager.Instance.PlayerData.HatchData.Nests[_nestIdx];
-        var egg = nest.Eggs[_eggIdx];
-        if (egg.State != HatchState.Hatching) return;
+        return await HatchNetworkService.ReduceHatchTimeByAdAsync(_nestIdx, _eggIdx);
+    }
 
-        egg.EndTime = egg.EndTime.AddSeconds(-_time);
-        if (GetRemainingTime(_nestIdx, _eggIdx).TotalSeconds <= 0)
+    public async UniTask<bool> InstantHatchAsync(int _nestIdx, int _eggIdx)
+    {
+        return await HatchNetworkService.InstantHatchAsync(_nestIdx, _eggIdx);
+    }
+
+    public async UniTask<bool> CancelHatchAsync(int _nestIdx, int _eggIdx)
+    {
+        bool ok = await HatchNetworkService.CancelHatchAsync(_nestIdx, _eggIdx);
+        if (ok)
         {
-            egg.State = HatchState.EndHatch;
+            CDLogger.Log($"부화 취소됨 (Nest: {_nestIdx}, Slot: {_eggIdx})", CDLogType.Gameplay);
+            EventBus.Publish(new HatchCompleteEvent { Type = HatchEventType.Canceled, NestIdx = _nestIdx, EggIdx = _eggIdx });
         }
+        return ok;
     }
 
-    public void InstanceHatch(int _nestIdx, int _eggIdx)
-    {
-        var nest = DataManager.Instance.PlayerData.HatchData.Nests[_nestIdx];
-        var egg = nest.Eggs[_eggIdx];
-        if (egg.State != HatchState.Hatching) return;
-
-        egg.EndTime = egg.StartTime;
-        egg.State = HatchState.EndHatch;
-    }
-
-    public void CancelHatch(int _nestIdx, int _eggIdx)
-    {
-        var nest = DataManager.Instance.PlayerData.HatchData.Nests[_nestIdx];
-        var egg = nest.Eggs[_eggIdx];
-        if (egg.State != HatchState.Hatching) return;
-
-        CDLogger.Log($"부화 취소됨: {egg.ItemId} (Nest: {_nestIdx}, Slot: {_eggIdx})", CDLogType.Gameplay);
-
-        egg.State = HatchState.Empty;
-        egg.ItemId = string.Empty;
-        egg.RaceType = RaceType.None;
-        egg.TotalHatchTime = 0;
-
-        EventBus.Publish(new HatchCompleteEvent { Type = HatchEventType.Canceled, NestIdx = _nestIdx, EggIdx = _eggIdx });
-    }
-
-    public void ClaimHatchResult(int _nestIdx, int _eggIdx)
+    public async UniTask ClaimHatchResultAsync(int _nestIdx, int _eggIdx)
     {
         var nests = DataManager.Instance.PlayerData.HatchData.Nests;
         var egg = nests[_nestIdx].Eggs[_eggIdx];
-        if (egg.State != HatchState.EndHatch) return;
 
-        // [추가] 인구 제한 체크 (PlayerData와 GlobalConfig 직접 참조)
+        if (egg.State != HatchState.Hatching && egg.State != HatchState.EndHatch)
+            return;
+
+        if (egg.State == HatchState.Hatching && TimeManager.Instance.GetRealTime() < egg.EndTime)
+            return;
+
+        string itemId = egg.ItemId;
+        RaceType raceType = egg.RaceType;
+        double totalHatchTime = egg.TotalHatchTime;
+
         var playerData = DataManager.Instance.PlayerData;
         var config = DataManager.Instance.GameData.GlobalConfigSettingData;
         if (playerData.Characters.Count >= config.MaxTamaCount)
@@ -179,34 +110,33 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
             return;
         }
 
-        var itemData = DataManager.Instance.GameData.ItemSettingData.ItemDataDic[egg.ItemId];
-        var eggDetail = DataManager.Instance.GameData.EggSettingData.EggDataDic[itemData.TargetId];
-        var raceData = DataManager.Instance.GameData.GetRaceData(egg.RaceType);
+        if (!await HatchNetworkService.FinishHatchAsync(_nestIdx, _eggIdx))
+            return;
+
+        var eggDetail = DataManager.Instance.GameData.GetEggDetail(itemId);
+        var raceData = DataManager.Instance.GameData.GetRaceData(raceType);
         var statGrades = DataManager.Instance.GameData.StatGradeSettingData.GradeDatas;
-        
+
         if (raceData == null || eggDetail == null) return;
 
         TamaData newChar = new TamaData();
-        newChar.RaceType = egg.RaceType;
-        newChar.Name = $"{egg.RaceType}_{UnityEngine.Random.Range(100, 999)}";
+        newChar.RaceType = raceType;
+        newChar.Name = $"{raceType}_{UnityEngine.Random.Range(100, 999)}";
 
-        // [복구] 성향 초기화
         var personalityData = DataManager.Instance.GameData.PersonalitySettingData.PersonalityDataDic;
-        // 성격 랜덤 할당 (2대 축)
         newChar.Tendency.Integrity = GetRandomPersonality(personalityData, "Integrity");
         newChar.Tendency.Audacity = GetRandomPersonality(personalityData, "Audacity");
-        // 보너스 계산
+
         float gradeBonus = 1.0f;
         var progress = DataManager.Instance.PlayerData.EggEncyclopedia.GetProgress(eggDetail.Id);
         var milestone = GetCurrentMilestone(progress.DiscoveryPercent);
         if (milestone != null) gradeBonus = milestone.GradeBonus;
 
-        // 스탯 생성
         StatType[] mainStats = { StatType.STR, StatType.AGI, StatType.INT, StatType.LUK, StatType.VIT, StatType.END };
         foreach (StatType type in mainStats)
         {
             float baseVal = raceData.GetBaseStat(type);
-            newChar.AllStats[type] = GenerateStatBase(type, baseVal, egg.TotalHatchTime, statGrades, gradeBonus);
+            newChar.AllStats[type] = GenerateStatBase(type, baseVal, totalHatchTime, statGrades, gradeBonus);
         }
 
         newChar.OverallGrade = CalculateOverallGrade(newChar.AllStats);
@@ -216,68 +146,64 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
 
         newChar.Aptitude = (AptitudeType)UnityEngine.Random.Range(0, 3);
 
-        // [추가] 직업 할당 (Novice 1%, 전문직 99% 균등 분배)
         float rand = UnityEngine.Random.value;
-        if (rand < 0.01f) // 1% 확률로 Novice
+        if (rand < 0.01f)
         {
             newChar.JobType = JobType.Novice;
         }
-        else // 나머지 99% 확률로 전문직 중 하나
+        else
         {
-            // None과 Novice를 제외한 실제 전문직 중 선택
             var jobTypes = Enum.GetValues(typeof(JobType))
                                .Cast<JobType>()
                                .Where(j => j != JobType.None && j != JobType.Novice)
                                .ToList();
-                               
-            if (jobTypes.Count > 0)
-            {
-                newChar.JobType = jobTypes[UnityEngine.Random.Range(0, jobTypes.Count)];
-            }
-            else
-            {
-                newChar.JobType = JobType.Novice;
-            }
+
+            newChar.JobType = jobTypes.Count > 0
+                ? jobTypes[UnityEngine.Random.Range(0, jobTypes.Count)]
+                : JobType.Novice;
         }
         CDLogger.Log($"[부화] {newChar.Name}의 직업이 {newChar.JobType}로 결정되었습니다.", CDLogType.Gameplay);
 
-        GenerateVisualDNA(newChar, raceData, eggDetail); 
-
-        // [추가] 수집률 업데이트 (방금 태어난 타마의 파츠 등록)
+        GenerateVisualDNA(newChar, raceData, eggDetail);
         UpdateCollectionProgress(eggDetail, newChar.VisualDNA.Values.ToList());
 
         if (!string.IsNullOrEmpty(raceData.FixedSkill1)) newChar.FixedSkills.Add(raceData.FixedSkill1);
-        
+
         var allSkills = DataManager.Instance.GameData.SkillSettingData.SkillDatas;
         var randomSkillPool = allSkills.FindAll(x => x.IsRandomGetWhenHatch);
         if (randomSkillPool.Count > 0)
         {
             var selected = randomSkillPool.OrderBy(x => UnityEngine.Random.value).Take(2);
-            foreach(var s in selected) newChar.RandomSkills.Add(s.Id);
+            foreach (var s in selected) newChar.RandomSkills.Add(s.Id);
         }
 
         DataManager.Instance.PlayerData.Characters.Add(newChar);
         TamaManager.Instance.SpawnTama(newChar);
 
-        // [추가] 마을 역사 기록
         VillageHistoryManager.Instance.RecordEvent("VillageHistory_TamaHatched", newChar.Name, newChar.RaceType.ToString());
 
-        egg.State = HatchState.Empty;
         EventBus.Publish(new HatchCompleteEvent { Type = HatchEventType.Claimed, NestIdx = _nestIdx, EggIdx = _eggIdx });
-        
-        SaveManager.Instance.SaveData(GlobalData.Key.PlayerData, DataManager.Instance.PlayerData);
+        DataManager.Instance.SaveData();
+    }
+
+    private EggCollectionMilestoneData GetCurrentMilestone(float _percent)
+    {
+        var milestones = DataManager.Instance.GameData.EggCollectionSettingData.Milestones;
+        if (milestones == null || milestones.Count == 0) return null;
+
+        return milestones.Where(m => _percent >= m.MinPercent)
+                         .OrderByDescending(m => m.MinPercent)
+                         .FirstOrDefault();
     }
 
     private void UpdateCollectionProgress(EggSettingDataElement _egg, List<string> _discoveredParts)
     {
         var progress = DataManager.Instance.PlayerData.EggEncyclopedia.GetProgress(_egg.Id);
-        
-        // 이 알에서 나올 수 있는 전체 파츠 수 계산
+
         int totalPossible = 0;
         var allParts = DataManager.Instance.GameData.VisualPartsSettingData.PartsByCategoryDic;
         foreach (var categoryList in allParts.Values)
         {
-            // 1. 종족 제한 체크 && 2. 비주얼 풀 체크
             totalPossible += categoryList.Count(p => p.IsRaceAllowed(_egg.RaceId) && p.IsInPool(_egg.VisualPool));
         }
 
@@ -332,9 +258,9 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
 
             if (allPartsDic.TryGetValue(category, out var partsPool))
             {
-                var candidates = partsPool.FindAll(p => 
-                    _char.OverallGrade >= p.MinGrade && 
-                    _char.OverallGrade <= p.MaxGrade && 
+                var candidates = partsPool.FindAll(p =>
+                    _char.OverallGrade >= p.MinGrade &&
+                    _char.OverallGrade <= p.MaxGrade &&
                     p.IsRaceAllowed(_race.Id) &&
                     p.IsInPool(_egg.VisualPool)
                 );
@@ -357,7 +283,7 @@ public class HatchSystem : Singleton<HatchSystem>, IInitializable
     private float GetRandomPersonality(Dictionary<string, PersonalitySettingDataElement> _dic, string _id)
     {
         if (_dic.TryGetValue(_id, out var data)) return UnityEngine.Random.Range(data.MinValue, data.MaxValue);
-        return UnityEngine.Random.Range(40f, 60f); 
+        return UnityEngine.Random.Range(40f, 60f);
     }
 
     public TimeSpan GetRemainingTime(int _nestIdx, int _eggIdx)

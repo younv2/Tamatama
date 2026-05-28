@@ -18,6 +18,7 @@ namespace CD.Core
         private RectTransform m_OriginalRoot; // 원래 보관 장소
         private string m_CurrentShowingKey = string.Empty;
         private bool m_IsDialogueActive = false;
+        private bool m_EvaluateScheduled;
 
         public void Init()
         {
@@ -57,7 +58,7 @@ namespace CD.Core
             }
             else
             {
-                EvaluateBestTarget("DialogueEnded");
+                RequestEvaluateBestTarget("DialogueEnded", immediate: true);
             }
         }
 
@@ -73,13 +74,7 @@ namespace CD.Core
                 m_RegisteredTargets[_key].Add(_target);
             }
 
-            EvaluateBestTargetDelayed().Forget();
-        }
-
-        private async UniTaskVoid EvaluateBestTargetDelayed()
-        {
-            await UniTask.NextFrame();
-            EvaluateBestTarget("TargetRegistered");
+            RequestEvaluateBestTarget("TargetRegistered");
         }
 
         public void UnregisterTarget(string _key, MonoBehaviour _target)
@@ -89,8 +84,41 @@ namespace CD.Core
                 list.Remove(_target);
                 if (list.Count == 0) m_RegisteredTargets.Remove(_key);
                 
-                EvaluateBestTarget("TargetUnregistered");
+                RequestEvaluateBestTarget("TargetUnregistered");
             }
+        }
+
+        /// <summary>
+        /// 가이드가 켜져 있을 때만 평가합니다. Register/Unregister는 프레임당 1회로 묶습니다.
+        /// </summary>
+        private void RequestEvaluateBestTarget(string _reason, bool immediate = false)
+        {
+            if (m_GuidePath == null || m_GuidePath.Count == 0)
+                return;
+
+            if (immediate)
+            {
+                m_EvaluateScheduled = false;
+                EvaluateBestTarget(_reason);
+                return;
+            }
+
+            if (m_EvaluateScheduled)
+                return;
+
+            m_EvaluateScheduled = true;
+            EvaluateBestTargetNextFrame(_reason).Forget();
+        }
+
+        private async UniTaskVoid EvaluateBestTargetNextFrame(string _reason)
+        {
+            await UniTask.NextFrame();
+            m_EvaluateScheduled = false;
+
+            if (m_GuidePath == null || m_GuidePath.Count == 0)
+                return;
+
+            EvaluateBestTarget(_reason);
         }
 
         public void ShowGuide(List<string> _path)
@@ -105,7 +133,7 @@ namespace CD.Core
             }
 
             m_GuidePath = _path;
-            EvaluateBestTarget("ShowGuideCalled");
+            RequestEvaluateBestTarget("ShowGuideCalled", immediate: true);
         }
 
         public void HideGuide()
@@ -131,11 +159,8 @@ namespace CD.Core
                 return;
             }
 
-            CDLogger.Log($"[Guide] Evaluating Best Target (Reason: {_reason}). Path: {string.Join(" -> ", m_GuidePath)}", CDLogType.UI);
-
             string bestKey = string.Empty;
             MonoBehaviour bestTarget = null;
-            int bestIndex = -1;
 
             for (int i = m_GuidePath.Count - 1; i >= 0; i--)
             {
@@ -147,7 +172,6 @@ namespace CD.Core
                     {
                         bestKey = key;
                         bestTarget = activeTarget;
-                        bestIndex = i;
                         break;
                     }
                 }
@@ -155,13 +179,16 @@ namespace CD.Core
 
             if (bestTarget != null)
             {
-                if (m_CurrentShowingKey != bestKey)
+                bool targetChanged = m_CurrentShowingKey != bestKey;
+                if (targetChanged)
                 {
-                    CDLogger.Log($"[Guide] >>> Target CHANGED to: {bestKey} (Index: {bestIndex})", CDLogType.UI);
+                    CDLogger.Log($"[Guide] Target -> {bestKey} ({_reason})", CDLogType.UI);
                     m_CurrentShowingKey = bestKey;
                 }
-                
-                ActivateFinger(bestTarget.transform as RectTransform);
+
+                bool fingerInactive = m_FingerInstance == null || !m_FingerInstance.gameObject.activeSelf;
+                if (targetChanged || fingerInactive)
+                    ActivateFinger(bestTarget.transform as RectTransform);
             }
             else
             {

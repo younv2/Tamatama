@@ -75,6 +75,30 @@ public static class PlayerInventoryUtil
 
     #region UseItem (아이템 사용)
 
+    /// <summary>알 사용 — 서버 StartHatch (인벤 차감은 서버)</summary>
+    public static async Cysharp.Threading.Tasks.UniTask<bool> UseEggItemAsync(string _itemId)
+    {
+        if (!ItemMetaDataUtil.IsValidItemId(_itemId))
+        {
+            CDLogger.LogError($"Invalid Item Id: {_itemId}");
+            return false;
+        }
+
+        var itemData = GetItemDataById(_itemId);
+        if (itemData == null || itemData.Count <= 0)
+        {
+            CDLogger.Log("인벤토리에 해당 알이 없습니다.", CDLogType.Gameplay);
+            return false;
+        }
+
+        bool started = await HatchSystem.Instance.StartHatchAsync(_itemId);
+        if (started)
+            EventBus.Publish(new InventoryUpdateEvent { UpdatedItemId = _itemId });
+
+        return started;
+    }
+
+
     public static bool UseItem(BaseInventoryItemData _item, int _count = 1)
     {
         if (_item == null) return false;
@@ -112,8 +136,14 @@ public static class PlayerInventoryUtil
             return false;
         }
 
+        // 알: 서버 StartHatch에서 인벤토리 차감
+        if (type == ItemType.Egg)
+        {
+            return UseEggItemAsync(_itemId).GetAwaiter().GetResult();
+        }
+
         // 1. 아이템 효과 먼저 발동 (성공 시에만 소모 진행)
-        if (!ItemEffectHandler.ApplyEffect(_itemId))
+        if (!ItemEffectHandler.ApplyEffectAsync(_itemId).GetAwaiter().GetResult())
         {
             CDLogger.Log($"아이템 효과 발동 실패: {_itemId}. 아이템을 소모하지 않습니다.", CDLogType.Gameplay);
             return false;

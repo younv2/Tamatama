@@ -104,11 +104,12 @@ public class HatchDetailPopup : BasePopup
             m_TimeText.text = left > 0 ? GetTimeText(left) : "00:00:00";
         }
 
-        // 부화 완료 시 처리
+        // 부화 완료 — 로컬 UI만 EndHatch (수령 시 Finish API)
         if (left <= 0 && m_HatchEggData.State == HatchState.Hatching)
         {
             m_HatchEggData.State = HatchState.EndHatch;
-            OnClose(); 
+            EventBus.Publish(new HatchCompleteEvent { Type = HatchEventType.Finished, NestIdx = m_NestIdx, EggIdx = m_EggIdx });
+            OnClose();
         }
     }
 
@@ -139,20 +140,35 @@ public class HatchDetailPopup : BasePopup
     }
     public void OnClickDestroyBtn(CDButton _btn)
     {
-        HatchSystem.Instance.CancelHatch(m_NestIdx, m_EggIdx);
+        OnClickDestroyBtnAsync().Forget();
+    }
+
+    private async UniTaskVoid OnClickDestroyBtnAsync()
+    {
+        await HatchSystem.Instance.CancelHatchAsync(m_NestIdx, m_EggIdx);
         UIManager.Instance.ShowToastMessage($"{LocalizingManager.Instance.GetText(LocalizationCategory.ToastMessage, "EggDestroied")}");
         OnClose();
     }
+
     public void OnClickInstantBtn(CDButton _btn)
     {
-        HatchSystem.Instance.InstanceHatch(m_NestIdx, m_EggIdx);
+        OnClickInstantBtnAsync().Forget();
+    }
 
+    private async UniTaskVoid OnClickInstantBtnAsync()
+    {
+        await HatchSystem.Instance.InstantHatchAsync(m_NestIdx, m_EggIdx);
         OnClose();
     }
+
     public void OnClickAdBtn(CDButton _btn)
     {
-        HatchSystem.Instance.ReduceHatchTime(m_NestIdx,m_EggIdx,DataManager.Instance.GameData.GlobalConfigSettingData.AdHatchReduceTime);
+        OnClickAdBtnAsync().Forget();
+    }
 
+    private async UniTaskVoid OnClickAdBtnAsync()
+    {
+        await HatchSystem.Instance.ReduceHatchTimeByAdAsync(m_NestIdx, m_EggIdx);
         OnClose();
     }
 }
