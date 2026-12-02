@@ -6,8 +6,6 @@ namespace CD.Core
     [System.Serializable] // 인스펙터에서 보일 수 있게
     public class TextLocalizer
     {
-        public enum FontPolicy { Auto, Fixed }
-
         [SerializeField] private string m_Category;
         [SerializeField] private string m_Key;
         [SerializeField] private FontPolicy m_FontPolicy = FontPolicy.Auto;

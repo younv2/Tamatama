@@ -7,22 +7,6 @@ using UnityEngine;
 using UnityEngine.Networking;
 
 
-public enum NetResultCode
-{
-    Succeed = 0,
-
-    Error_UserNotExist = 101,                      //계정자체가 존재하지 않는 유저
-    Error_SessionExpired = 102,                    //세션 끊김
-    Error_InvalidParameters = 103,                 //잘못된 요청값
-    Error_HackSuspicious = 104,                    //핵 의심
-    Error_InvalidUserData = 105,                   //서버 및 DB에 존재하는 유저의 데이터가 유효하지 않은 경우
-    Error_DBError = 106,                           //DB처리 오류
-    Error_ServerError = 107,                       //DB가 아니라 서버처리상의 오류
-    Error_SettingError = 108,                      //셋팅 데이터에 문제가 있는 경우
-
-
-    ERROR_Unknown = 999
-}
 [Serializable]
 public class NetResponse
 {
@@ -31,13 +15,11 @@ public class NetResponse
     public string ToastMessage;
 
     public JToken ResultData;
-}
-public enum HttpMethod
-{
-    GET,
-    POST,
-    PUT,
-    DELETE
+
+    /// <summary>로그인·토큰 갱신 시 루트 레벨로 내려오는 액세스 토큰</summary>
+    public string NewAccessToken;
+    /// <summary>로그인·토큰 갱신 시 루트 레벨로 내려오는 리프레시 토큰</summary>
+    public string NewRefreshToken;
 }
 namespace CD.Core
 {

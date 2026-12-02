@@ -352,6 +352,8 @@ namespace CD.Core
             if (_val.ToLower() == "true" || _val.ToLower() == "false") return "bool";
             if (int.TryParse(_val, out _)) return "int";
             if (long.TryParse(_val, out _)) return "long";
+            // [수정] 콤마(,)가 포함된 문자열은 숫자로 자동 변환하지 않음 (Size: 2,2 등을 보존하기 위함)
+            if (_val.Contains(",")) return "string";
             if (double.TryParse(_val.Replace("f", ""), out _)) return "double";
             return "string";
         }
@@ -391,6 +393,18 @@ namespace CD.Core
         {
             if (string.IsNullOrEmpty(_val)) return "";
 
+            // 0. 리스트 처리 (항목 구분자 "|" 가 있으면 객체 리스트로 간주)
+            if (_val.Contains("|"))
+            {
+                string[] parts = _val.Split(new char[] { '|' }, System.StringSplitOptions.RemoveEmptyEntries);
+                var list = new List<object>();
+                foreach (var p in parts)
+                {
+                    list.Add(GetTypedValue(p.Trim()));
+                }
+                return list;
+            }
+
             // 1. 딕셔너리 처리 (Key&:&Value 형태가 포함된 경우)
             if (_val.Contains("&:&"))
             {
@@ -400,16 +414,41 @@ namespace CD.Core
                 
                 foreach (var pair in pairs)
                 {
-                    // 키-값 구분자 "&:&"로 분리
-                    string[] kv = pair.Split(new string[] { "&:&" }, System.StringSplitOptions.None);
-                    if (kv.Length >= 2)
+                    // [수정] 첫 번째 &:& 만 분리하여 값 내부의 특수문자 보존
+                    int sepIdx = pair.IndexOf("&:&");
+                    if (sepIdx != -1)
                     {
-                        string k = kv[0].Trim();
-                        string v = kv[1].Trim();
-                        dict[k] = GetTypedValue(v); // 값은 재귀적으로 타입 추론
+                        string k = pair.Substring(0, sepIdx).Trim();
+                        string v = pair.Substring(sepIdx + 3).Trim();
+                        dict[k] = GetTypedValue(v); 
                     }
                 }
                 return dict;
+            }
+
+            // [추가] 1.5 심플 딕셔너리 처리 (Key:Value, Key2:Value2 형태)
+            // &:& 가 없는 경우에만 실행하며, 콜론(:)이 있어야 함. 
+            // 2,2 같은 좌표 정보(콤마만 있음)는 무시하기 위해 조건 추가.
+            if (_val.Contains(":"))
+            {
+                string[] pairs = _val.Split(new char[] { ',' }, System.StringSplitOptions.RemoveEmptyEntries);
+                var simpleDict = new Dictionary<string, object>();
+                bool hasValidPair = false;
+
+                foreach (var p in pairs)
+                {
+                    if (p.Contains(":"))
+                    {
+                        string[] kv = p.Split(new char[] { ':' }, 2);
+                        if (kv.Length == 2)
+                        {
+                            simpleDict[kv[0].Trim()] = GetTypedValue(kv[1].Trim());
+                            hasValidPair = true;
+                        }
+                    }
+                }
+
+                if (hasValidPair) return simpleDict;
             }
 
             // 2. 리스트 처리 (항목 구분자 "&&"만 있는 경우)

@@ -26,28 +26,7 @@ namespace CD.Core
     {
         public bool MasterLogSwitch = true;
         public LoggerConfig[] LoggerConfigs;
-
-        private void OnValidate()
-        {
-            if (LoggerConfigs == null) return;
-
-            var duplicateCheck = new System.Collections.Generic.HashSet<CDLogType>();
-            foreach (var config in LoggerConfigs)
-            {
-                if (config == null) continue;
-
-                if (duplicateCheck.Contains(config.LogType))
-                {
-                    CDLogger.Log($"중복된 타입이 발견되었습니다: {config.LogType}",CDLogType.System);
-                }
-                else
-                {
-                    duplicateCheck.Add(config.LogType);
-                }
-            }
-        }
     }
-
 }
 
 

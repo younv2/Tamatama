@@ -615,6 +615,7 @@ MonoBehaviour:
       m_Calls: []
   m_Text: {fileID: 304634435}
   cooldownTime: 0.2
+  m_UnlockKey: 
 --- !u!1 &1064731364
 GameObject:
   m_ObjectHideFlags: 0
@@ -734,8 +735,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: db12f05696358da49862e59f4f482691, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameEntry
-  loginPanel: {fileID: 254075724}
-  loadingUI: {fileID: 27652992}
+  m_LoginPanel: {fileID: 254075724}
+  m_LoadingUI: {fileID: 27652992}
 --- !u!1 &1271701537
 GameObject:
   m_ObjectHideFlags: 0

@@ -30,12 +30,16 @@ public class RadarChart : MaskableGraphic
     {
         _vh.Clear();
 
+        if (!Application.isPlaying && !m_ShowInEditor) return;
+
         int elementCount = Elements.Length;
         if (elementCount < 3) return;
 
         DrawGrid(_vh, elementCount);
         DrawFill(_vh, elementCount);
     }
+    
+    [SerializeField] private bool m_ShowInEditor = true;
     private void DrawGrid(VertexHelper _vh, int _elementCount)
     {
         for (int i = 0; i < _elementCount; i++)
@@ -158,14 +162,6 @@ public class RadarChart : MaskableGraphic
             m_LabelPool.Release(m_SpawnedLabels[i]);
 
             m_SpawnedLabels.RemoveAt(i);
-        }
-    }
-    #if UNITY_EDITOR
-    protected override void OnValidate()
-    {
-        base.OnValidate();
-        SetVerticesDirty();
-        // 주의: OnValidate 안에서는 Instantiate를 호출할 수 없어 라벨 생성은 분리했습니다.
-    }
-    #endif
-}
+            }
+            }
+            }

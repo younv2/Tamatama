@@ -843,7 +843,7 @@ namespace VHierarchy.Libs
         public static Object[] FindObjects(Type type)
         {
 #if UNITY_2023_1_OR_NEWER
-            return Object.FindObjectsByType(type, FindObjectsSortMode.None);
+            return Object.FindObjectsByType(type);
 #else
             return Object.FindObjectsOfType(type);
 #endif
@@ -851,7 +851,7 @@ namespace VHierarchy.Libs
         public static T[] FindObjects<T>() where T : Object
         {
 #if UNITY_2023_1_OR_NEWER
-            return Object.FindObjectsByType<T>(FindObjectsSortMode.None);
+            return Object.FindObjectsByType<T>();
 #else
             return Object.FindObjectsOfType<T>();
 #endif

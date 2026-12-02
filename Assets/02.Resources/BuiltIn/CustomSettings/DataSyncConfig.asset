@@ -51,9 +51,24 @@ MonoBehaviour:
     - Dungeon
     - Job
     - EggCollection
+    - Quest
+    - Dialogue
+    - ContentUnlock
     IsSplitFiles: 1
     GroupByColumn: 
     KeyColumn: 
     IsKeyValueFormat: 0
+    SplitExportColumns: []
+    SubFolder: 
+  - FileName: Rune
+    SheetId: 19FwFon6c_6Bo5uI5IRbVHga-3-E0n7l1Ls441JgDSFg
+    TabName:
+    - RuneConfig
+    - RuneSet
+    - RunePool
+    IsSplitFiles: 0
+    GroupByColumn: 
+    KeyColumn: 
+    IsKeyValueFormat: 1
     SplitExportColumns: []
     SubFolder: 

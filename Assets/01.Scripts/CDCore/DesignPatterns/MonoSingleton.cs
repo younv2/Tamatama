@@ -19,6 +19,7 @@ namespace CD.Core
         public static bool HasInstance => m_Instance != null;
         private static readonly object m_Lock = new object();
         private static bool m_ApplicationIsQuitting;
+        public static bool IsQuitting => m_ApplicationIsQuitting;
 
         // DontDestroy 여부
         protected virtual bool Persistent => true;
@@ -52,7 +53,7 @@ namespace CD.Core
                         CDLogger.Log($"An instance of {typeof(T)} is needed in the scene, so '{m_Instance.name}' was created with DontDestroyOnLoad.",CDLogType.System);
                     }
 
-                    if (FindObjectsByType(typeof(T), FindObjectsSortMode.None).Length > 1)
+                    if (FindObjectsByType(typeof(T)).Length > 1)
                     {
                         CDLogger.LogError($"Something went really wrong - there should never be more than 1 singleton! Reopening the scene might fix it.");
                     }

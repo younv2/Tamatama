@@ -16,6 +16,8 @@ namespace CD.Core
 {
     public static class EventBus
     {
+        public static bool LogOnPublish = false;
+
         public static Dictionary<Type, Delegate> Events = new();
 
         public static void Subscribe<T>(Action<T> _handler) 
@@ -38,7 +40,8 @@ namespace CD.Core
             if (Events.TryGetValue(type, out Delegate del))
             {
                 (del as Action<T>)?.Invoke(_eventData);
-                CDLogger.Log("이벤트 실행 됨.", CDLogType.System, _filePath, _memberName);
+                if (LogOnPublish)
+                    CDLogger.Log("이벤트 실행 됨.", CDLogType.System, _filePath, _memberName);
             }
         }
 

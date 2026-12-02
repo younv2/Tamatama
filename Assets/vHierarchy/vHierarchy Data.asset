@@ -15,6 +15,7 @@ MonoBehaviour:
   sceneDatas_byGuid:
     keys:
     - 8c9cfa26abfee488c85f1582747f6a02
+    - f259f0db4d7165b4fb8987be9657becf
     values:
     - goDatas_byGlobalId:
         keys:
@@ -24,6 +25,9 @@ MonoBehaviour:
           iconNameOrGuid: Light Icon
           isIconRecursive: 0
           isColorRecursive: 0
+    - goDatas_byGlobalId:
+        keys: []
+        values: []
   bookmarks:
   - _go: {fileID: 0}
     globalId:

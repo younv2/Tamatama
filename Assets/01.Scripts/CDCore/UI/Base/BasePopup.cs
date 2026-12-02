@@ -8,6 +8,7 @@
     -
  
  */
+using DG.Tweening;
 using Unity.VisualScripting;
 using UnityEngine;
 using UnityEngine.UI;
@@ -20,6 +21,19 @@ namespace CD.Core
         [SerializeField] private TextUI m_TitleTxt;
         [SerializeField] private CDButton m_CloseBtn;
         [SerializeField] private CDButton m_CloseCensor;
+
+        public override void Show()
+        {
+            base.Show();
+
+            // [수정] DOTweenAnimation 완전 초기화 후 재생 (Rewind -> Restart)
+            var anims = GetComponentsInChildren<DOTweenAnimation>();
+            foreach (var anim in anims)
+            {
+                anim.DORewind();
+                anim.DORestart();
+            }
+        }
 
         public override void OnInit()
         {

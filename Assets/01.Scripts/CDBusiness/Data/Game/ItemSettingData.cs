@@ -1,0 +1,24 @@
+using System;
+using System.Collections.Generic;
+
+[Serializable]
+public class ItemSettingData
+{
+    public List<ItemSettingDataElement> ItemDatas = new();
+    public Dictionary<string, ItemSettingDataElement> ItemDataDic = new();
+}
+
+[Serializable]
+public class ItemSettingDataElement
+{
+    public string Id;
+    public string IconImagePath; // [수정] SpriteName -> IconImagePath
+    public long MaxStack;   // long으로 변경
+    public float Weight;    // 아이템 개당 무게
+    public long Price;     // 아이템 기본 가격
+
+    // 명시적 속성 필드
+    public ItemType Type;
+    public ItemGrade Grade;
+    public EquipmentType EquipType; // [추가] 장착 부위 타입
+}

@@ -23,12 +23,21 @@ namespace CD.Core
         protected override void Awake()
         {
             base.Awake();
-            m_Localizer.Init(this); 
+            EnsureInit();
+        }
+
+        private bool m_IsLocalizerInit = false;
+        private void EnsureInit()
+        {
+            if (m_IsLocalizerInit) return;
+            m_Localizer.Init(this);
+            m_IsLocalizerInit = true;
         }
 
         protected override void OnEnable()
         {
             base.OnEnable();
+            EnsureInit(); // OnEnable에서도 안전하게 체크
             m_Localizer.OnEnable();
         }
 
@@ -39,8 +48,22 @@ namespace CD.Core
         }
 
         // 밖에서 부를 함수들 래핑(Wrapping)
-        public void SetLocalizeKey(string _key) => m_Localizer.SetKey(_key);
-        public void SetCategoryAndKey(string _category, string _key) => m_Localizer.SetCategoryAndKey(_category, _key);
-        public void SetTextOverride(string _text) => m_Localizer.SetTextOverride(_text);
+        public void SetLocalizeKey(string _key)
+        {
+            EnsureInit();
+            m_Localizer.SetKey(_key);
+        }
+
+        public void SetCategoryAndKey(string _category, string _key)
+        {
+            EnsureInit();
+            m_Localizer.SetCategoryAndKey(_category, _key);
+        }
+
+        public void SetTextOverride(string _text)
+        {
+            EnsureInit();
+            m_Localizer.SetTextOverride(_text);
+        }
     }
 }

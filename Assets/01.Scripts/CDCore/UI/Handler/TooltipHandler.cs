@@ -3,11 +3,6 @@ using UnityEngine;
 
 namespace CD.Core
 {
-    public enum TooltipType
-    {
-        Base,
-    }
-
     public class TooltipHandler
     {
         private Dictionary<TooltipType, SimpleObjectPool<BaseTooltip>> m_TooltipPools = new();

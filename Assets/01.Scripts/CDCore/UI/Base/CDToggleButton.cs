@@ -16,7 +16,6 @@ namespace CD.Core
 {
     public class CDToggleButton : CDButton
     {
-        [Header("[Visuals]")]
         [SerializeField] private GameObject m_OnObject;
         [SerializeField] private GameObject m_OffObject;
 
@@ -63,7 +62,6 @@ namespace CD.Core
         {
             if (m_OnObject != null) 
                 m_OnObject.SetActive(m_IsOn);
-            else
                 
             if (m_OffObject != null) 
                 m_OffObject.SetActive(!m_IsOn);

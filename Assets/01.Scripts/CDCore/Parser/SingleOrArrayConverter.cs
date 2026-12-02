@@ -77,4 +77,33 @@ namespace CD.Core
             throw new NotImplementedException();
         }
     }
+
+    /// <summary>
+    /// Dictionary 형태에 대해 객체 혹은 빈 문자열("")일 경우를 모두 처리해주는 컨버터
+    /// </summary>
+    public class FlexibleDictionaryConverter<TKey, TValue> : JsonConverter
+    {
+        public override bool CanConvert(Type objectType)
+        {
+            return objectType == typeof(Dictionary<TKey, TValue>);
+        }
+
+        public override object ReadJson(JsonReader reader, Type objectType, object existingValue, JsonSerializer serializer)
+        {
+            JToken token = JToken.Load(reader);
+            if (token.Type == JTokenType.Object)
+            {
+                return token.ToObject<Dictionary<TKey, TValue>>(serializer);
+            }
+            
+            // 빈 문자열이거나 다른 타입일 경우 빈 딕셔너리 반환
+            return new Dictionary<TKey, TValue>();
+        }
+
+        public override bool CanWrite => false;
+        public override void WriteJson(JsonWriter writer, object value, JsonSerializer serializer)
+        {
+            throw new NotImplementedException();
+        }
+    }
 }

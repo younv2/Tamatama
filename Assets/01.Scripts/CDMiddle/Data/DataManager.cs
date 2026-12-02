@@ -12,14 +12,19 @@ public class DataManager : Singleton<DataManager>, IInitializable
     public bool IsInit { get; private set; }
     
     private bool m_IsDirty = false; // 저장이 필요한 상태인지 여부
+    private bool m_IsEventSubscribed = false;
 
     public async UniTask InitAsync()
     {
         if (IsInit) return;
 
         m_PlayerData = SaveManager.Instance.LoadData<PlayerData>("PlayerData");
+        if (m_PlayerData == null) m_PlayerData = new PlayerData();
 
         await m_GameData.InitAsync();
+
+        if (PlayerService.HasPendingServerUser)
+            PlayerService.ApplyPendingServerUser(m_PlayerData);
         
         // [중요] 게임 데이터가 로드된 후 모든 캐릭터 스탯 강제 리프레시
         if (m_PlayerData != null && m_PlayerData.Characters != null)
@@ -32,11 +37,27 @@ public class DataManager : Singleton<DataManager>, IInitializable
 
         m_PlayerData.Init();
         
-        // 주요 데이터 변경 이벤트들을 구독하여 자동 저장 트리거
-        EventBus.Subscribe<InventoryUpdateEvent>(OnDataChanged);
-        EventBus.Subscribe<HatchCompleteEvent>(OnDataChanged);
+        SubscribeSaveEvents();
 
         IsInit = true;
+    }
+
+    private void SubscribeSaveEvents()
+    {
+        if (m_IsEventSubscribed) return;
+
+        EventBus.Subscribe<InventoryUpdateEvent>(OnDataChanged);
+        EventBus.Subscribe<HatchCompleteEvent>(OnDataChanged);
+        m_IsEventSubscribed = true;
+    }
+
+    public void Shutdown()
+    {
+        if (!m_IsEventSubscribed) return;
+
+        EventBus.Unsubscribe<InventoryUpdateEvent>(OnDataChanged);
+        EventBus.Unsubscribe<HatchCompleteEvent>(OnDataChanged);
+        m_IsEventSubscribed = false;
     }
 
     private void OnDataChanged<T>(T _event)
@@ -72,9 +93,4 @@ public class DataManager : Singleton<DataManager>, IInitializable
         CDLogger.Log("[DataManager] 데이터 변경 감지: 자동 저장 완료", CDLogType.System);
     }
     
-    public void OnDestroy()
-    {
-        EventBus.Unsubscribe<InventoryUpdateEvent>(OnDataChanged);
-        EventBus.Unsubscribe<HatchCompleteEvent>(OnDataChanged);
-    }
 }

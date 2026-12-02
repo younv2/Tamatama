@@ -7,6 +7,7 @@ namespace CD.Core
 {
     public abstract class BaseSlot : BaseUI, IPointerClickHandler, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
     {
+        private string m_GuideKey = string.Empty;
 
         private Coroutine m_LongClickCoroutine;
         private float m_LongPressDuration = 0.5f;
@@ -18,10 +19,25 @@ namespace CD.Core
         public override void Init()
         {
             base.Init();
-            UpdateUI();
         }
 
         public override void UpdateUI() { }
+
+        protected virtual void OnEnable()
+        {
+            if (!string.IsNullOrEmpty(m_GuideKey))
+            {
+                UIGuideManager.Instance.RegisterTarget(m_GuideKey, this);
+            }
+        }
+
+        protected virtual void OnDisable()
+        {
+            if (!UIGuideManager.IsQuitting && UIGuideManager.HasInstance && !string.IsNullOrEmpty(m_GuideKey))
+            {
+                UIGuideManager.Instance.UnregisterTarget(m_GuideKey, this);
+            }
+        }
 
         private void OnClick()
         {
@@ -77,7 +93,21 @@ namespace CD.Core
             m_OnLongClickCallback = null;
         }
 
-        #region 콜백 이벤트 관련
+        /// <summary>
+        /// 슬롯을 가이드 시스템의 타겟으로 등록하기 위한 키를 설정합니다.
+        /// </summary>
+        public void SetGuideKey(string _key)
+        {
+            if (!string.IsNullOrEmpty(m_GuideKey) && UIGuideManager.Instance != null)
+                UIGuideManager.Instance.UnregisterTarget(m_GuideKey, this);
+
+            m_GuideKey = _key;
+
+            if (gameObject.activeInHierarchy && UIGuideManager.Instance != null)
+                UIGuideManager.Instance.RegisterTarget(m_GuideKey, this);
+        }
+
+        #region 클릭 이벤트 등록 관련
         public void SetOnClickCallback(Action<BaseSlot> _callback)
         {
             m_OnClickCallback = _callback;

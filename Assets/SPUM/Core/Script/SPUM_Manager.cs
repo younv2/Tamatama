@@ -357,7 +357,7 @@ public class SPUM_Manager : MonoBehaviour
             }
         }
         #if UNITY_2023_1_OR_NEWER
-            var ItemButtons = FindObjectsByType<SPUM_SpriteButtonST>(FindObjectsSortMode.None);
+            var ItemButtons = FindObjectsByType<SPUM_SpriteButtonST>();
         #else
             #pragma warning disable CS0618
             var ItemButtons = FindObjectsOfType<SPUM_SpriteButtonST>();
@@ -593,7 +593,7 @@ public class SPUM_Manager : MonoBehaviour
     public void ItemRandomAll()
     {
         #if UNITY_2023_1_OR_NEWER
-            var ItemButtons = FindObjectsByType<SPUM_SpriteButtonST>(FindObjectsSortMode.None);
+            var ItemButtons = FindObjectsByType<SPUM_SpriteButtonST>();
         #else
             #pragma warning disable CS0618
             var ItemButtons = FindObjectsOfType<SPUM_SpriteButtonST>();
@@ -611,7 +611,7 @@ public class SPUM_Manager : MonoBehaviour
     {
         //Debug.Log("ItemResetAll");
         #if UNITY_2023_1_OR_NEWER
-            var ItemButtons = FindObjectsByType<SPUM_SpriteButtonST>(FindObjectsSortMode.None);
+            var ItemButtons = FindObjectsByType<SPUM_SpriteButtonST>();
         #else
             #pragma warning disable CS0618
             var ItemButtons = FindObjectsOfType<SPUM_SpriteButtonST>();
@@ -629,7 +629,7 @@ public class SPUM_Manager : MonoBehaviour
         SetType(PreviewPrefab.UnitType);
 
         #if UNITY_2023_1_OR_NEWER
-            var ItemButtons = FindObjectsByType<SPUM_SpriteButtonST>(FindObjectsSortMode.None);
+            var ItemButtons = FindObjectsByType<SPUM_SpriteButtonST>();
         #else
             #pragma warning disable CS0618
             var ItemButtons = FindObjectsOfType<SPUM_SpriteButtonST>();
@@ -654,7 +654,7 @@ public class SPUM_Manager : MonoBehaviour
                                             .GroupBy(m => new { m.PartType, m.UnitType, m.Dir })
                                             .ToDictionary(g => g.Key, g => g.First().Color);
         #if UNITY_2023_1_OR_NEWER
-            var ItemButtons = FindObjectsByType<SPUM_SpriteButtonST>(FindObjectsSortMode.None);
+            var ItemButtons = FindObjectsByType<SPUM_SpriteButtonST>();
         #else
             #pragma warning disable CS0618
             var ItemButtons = FindObjectsOfType<SPUM_SpriteButtonST>();

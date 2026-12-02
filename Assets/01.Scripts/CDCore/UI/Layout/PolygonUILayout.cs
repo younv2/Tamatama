@@ -50,13 +50,5 @@ namespace CD.Core
         }
 
         public override void SetLayoutVertical() { }
-
-#if UNITY_EDITOR
-        protected override void OnValidate()
-        {
-            base.OnValidate();
-            SetDirty();
-        }
-#endif
     }
 }

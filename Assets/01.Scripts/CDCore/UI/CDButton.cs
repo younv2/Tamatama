@@ -27,15 +27,61 @@ namespace CD.Core
 
         private bool m_IsLongPressed = false;
 
+        [Header("[Unlock Settings]")]
+        [SerializeField] private string m_UnlockKey; // 인스펙터 수동 입력 (최우선)
+        private string m_AutoKey; // 자동 생성된 키 (오브젝트명 기반)
+
         protected override void Awake()
         {
             base.Awake();
+
+            // 오브젝트 이름을 기반으로 자동 키 생성 (예: Btn_Dungeon)
+            m_AutoKey = gameObject.name;
 
             this.onClick.AddListener(HandleClick);
             if (m_Text == null)
             {
                 m_Text = GetComponentInChildren<TextUI>(true);
             }
+        }
+
+        protected override void OnEnable()
+        {
+            base.OnEnable();
+            string finalKey = string.IsNullOrEmpty(m_UnlockKey) ? m_AutoKey : m_UnlockKey;
+            
+            // CDButton도 이제 Target으로서 등록
+            if(UIGuideManager.HasInstance)
+                UIGuideManager.Instance.RegisterTarget(finalKey, this);
+        }
+
+        protected override void OnDisable()
+        {
+            base.OnDisable();
+            
+            if (!UIGuideManager.IsQuitting && UIGuideManager.HasInstance)
+            {
+                string finalKey = string.IsNullOrEmpty(m_UnlockKey) ? m_AutoKey : m_UnlockKey;
+                UIGuideManager.Instance.UnregisterTarget(finalKey, this);
+            }
+            
+            transform.localScale = Vector3.one;
+        }
+
+        /// <summary>
+        /// 동적 UI를 위해 외부에서 해금 키를 직접 주입합니다.
+        /// </summary>
+        public void SetUnlockOverrideKey(string _key)
+        {
+            string oldKey = string.IsNullOrEmpty(m_UnlockKey) ? m_AutoKey : m_UnlockKey;
+            
+            if (UIGuideManager.Instance != null) 
+                UIGuideManager.Instance.UnregisterTarget(oldKey, this);
+
+            m_UnlockKey = _key;
+
+            if (gameObject.activeInHierarchy && UIGuideManager.Instance != null)
+                UIGuideManager.Instance.RegisterTarget(_key, this);
         }
 
         public void SetText(string _text)
@@ -78,8 +124,17 @@ namespace CD.Core
         #endregion
         private void HandleClick()
         {
+            CDLogger.Log($"[UI] CDButton.HandleClick: {gameObject.name}", CDLogType.UI);
             if (m_IsLongPressed)
                 return;
+
+            string finalKey = string.IsNullOrEmpty(m_UnlockKey) ? m_AutoKey : m_UnlockKey;
+
+            // [추가] 해금 여부 체크
+            if (!ContentUnlockUtil.IsUnlocked(finalKey, true))
+            {
+                return;
+            }
 
             if (Time.time - m_LastClickTime < cooldownTime)
             {
@@ -90,8 +145,16 @@ namespace CD.Core
             m_LastClickTime = Time.time;
             m_OnClick?.Invoke(this);
         }
+
         public override void OnPointerDown(PointerEventData eventData)
         {
+            // [추가] 해금 여부 체크 (롱프레스 시작 방지)
+            string finalKey = string.IsNullOrEmpty(m_UnlockKey) ? m_AutoKey : m_UnlockKey;
+            if (!ContentUnlockUtil.IsUnlocked(finalKey, false)) // 토스트는 HandleClick에서만 띄움
+            {
+                return;
+            }
+
             m_IsLongPressed = false;
             base.OnPointerDown(eventData);
 

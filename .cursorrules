@@ -1,0 +1,74 @@
+# Tamatama Project Context
+
+## 1. Mandates
+- **Directives Only**: Do NOT perform tasks unless explicitly instructed ("Fix X", "Implement Y"). Concepts and "think about X" are inquiries; provide text analysis only.
+- **Data Integrity**: **Google Sheets is the Source of Truth.** All remote JSONs are sync-controlled. Never edit local JSONs.
+- **Sheet Reference**: When the user says "**시트 확인해줘!**", use this URL: [Tamatama Data Sheet](https://docs.google.com/spreadsheets/d/1qoDld5j-F5qvgTxgeP1vj_Y9k6jr7uUFKo9dQnPN3u4/edit?gid=0#gid=0).
+- **Data Access**: All data fields (PlayerData, TamaData, etc.) MUST be **public**. No encapsulation unless requested.
+- **Naming**: 
+  - Fields: `m_Field` (m_ + PascalCase)
+  - Params: `_param` (_ + camelCase)
+  - Locals: `localVariable` (camelCase, NO underscore)
+  - Methods: `PascalCase`
+- **Logging**: Use `CDLogger.Log("msg", CDLogType.Type)`. NEVER use `Debug.Log`.
+- **Constants**: Use `GlobalData` for strings/constants. Use `GameEnums` for enums. No magic strings in business logic.
+- **Meta**: Don't read and write .meta File
+
+---
+
+## 2. Documentation Policy
+- **Local Files (`gemini.md`, `Docs/Design/*.md`)**: Written in **English**. Optimized for AI context efficiency and token saving. Focus on technical architecture, system state, and logic.
+- **External Archive (Notion)**: Written in **Korean**. Optimized for human readability. Focus on daily progress, feature descriptions, and visual updates.
+
+---
+
+## 3. Strategic Vision
+Refer to Notion [Project Summaries](https://www.notion.so/Project-Summaries-36138f1b01c281dab7eef102efe4894a) for detailed history.
+
+---
+
+## 4. Work Progress (AI-Readable Summary)
+- **UI Guide & Navigation**: Implemented `UIGuideManager` (Singleton). Supports `GuidePath` (JSON Array via `List<string>`) with right-to-left evaluation for nested UI hierarchy. Features **Parent-Link Tracking**: pointer finger parents to the target UI for zero-Update cost tracking (supports Sliders/ScrollViews). Includes case-insensitive matching and multi-registry for duplicate keys (prioritizes active buttons). Auto-hides during dialogues.
+- **Popup & Animation Overhaul**: Achieved zero-latency entrance for `NewContentUnlockPopup` (0.15s root, 0.1s slot intervals). Removed blocking icon loading waits; icons now appear dynamically upon load. GNB logic refined to selectively close popups (Tab -> None) while protecting system/story overlays during initialization.
+- **System Stability & Safety**: Integrated `IsQuitting` state in `MonoSingleton` to prevent shutdown log spam. Patched `CDButton.OnDisable` and `BaseSlot.OnDisable` for safe unregistration. Unified `BaseSlot` and `CDButton` under a common `RegisterTarget` interface for guide compatibility.
+- **Core Optimization**: Enforced `GetComponentInChildren` for slot button discovery. Optimized dialogue typing speed (min 0.2s). Standardized `Data Sync` for `List<string>` array support.
+
+---
+
+## 5. Technical Stack
+- **Layers**: `CDCore` (Framework), `CDMiddle` (Data/Enums), `CDBusiness` (Features).
+- **Systems**: Behavior Tree AI, UIManager (Singleton), ResourcesSystem (Addressables + UniTask).
+
+---
+
+## 6. Backend Server (Tamatama-Server) — Direct Access
+
+에이전트는 **로컬 파일시스템으로 서버 저장소에 바로 접근**할 수 있다. 별도 MCP 없이 읽기·수정·터미널 실행이 가능하다.
+
+| 항목 | 경로 |
+|------|------|
+| **서버 루트 (절대)** | `c:\Users\younv\OneDrive\Desktop\Unity\Tamatama-Server` |
+| **클라이언트 기준 상대** | `../Tamatama-Server` |
+| **서버 규칙 (필수)** | `Tamatama-Server/.cursorrules` |
+| **배포 URL** | `https://Tamatama-Server.onrender.com` |
+
+### 서버 작업 시 (MANDATORY)
+1. 작업 시작 전 **`Tamatama-Server/.cursorrules` 전체를 Read**한다. (Unity `.cursorrules`만으로 서버 작업하지 않는다.)
+2. 서버 코드·API·`Data/*.json` 변경은 **`Tamatama-Server/` 폴더 안**에서만 한다.
+3. 클라이언트 연동(`NetworkService`, `HatchNetworkService` 등)이 필요하면 Unity 프로젝트도 함께 수정한다.
+4. 서버 게임 데이터는 `Tamatama-Server/Data/` (예: `Egg.json`, `GlobalConfig.json`) — Unity Addressables JSON과 **시트 동기화 후 맞출 것**.
+
+### 서버 작업에 해당하는 예
+- API 추가·수정 (`API/`, `Services/`)
+- `HATCH_INFO`, `INVENTORY_INFO`, Auth, DB 유저 데이터
+- TypeScript, Express, MongoDB, Render 배포 관련
+
+---
+
+## 7. Automation & Notification Rules (MANDATORY — NO EXCEPTIONS)
+- **Always Notify**: You MUST run `send_discord.py` at the end of **every** user turn where you produced a substantive reply. This includes analysis-only, Q&A, single-file edits, refactors, and bug fixes. **Never skip** because the task was "just reading" or "only advice."
+- **When to Run**: Execute the script as the **last step** of your response workflow, after all other tool calls finish.
+- **Execution Command** (run from project root):
+  `python send_discord.py "[1–2 sentence summary of what you did or answered, in Korean or English] 작업을 완료했습니다."`
+- **If `requests` is missing**: Run `pip install requests` once, then retry the script.
+- **Code changes only**: If you edited C# files, resolve compilation/LSP errors before sending the notification. For non-code replies, send the notification immediately — no compile check required.

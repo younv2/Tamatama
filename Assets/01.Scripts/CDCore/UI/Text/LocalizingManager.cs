@@ -11,10 +11,6 @@ using UnityEngine;
 
 namespace CD.Core
 {
-    public enum LocalizationLanguage
-    {
-        KO, EN
-    }
     public class LocalizingData
     {
         public string Category;
@@ -72,6 +68,12 @@ namespace CD.Core
             ApplyLanguageInternal(lang);
             OnLanguageChanged?.Invoke(CurLanguage);
         }
+
+        public string GetText(LocalizationCategory _category, string _key, params object[] _params)
+        {
+            return GetText(_category.ToString(), _key, _params);
+        }
+
         public string GetText(string _category, string _key, params object[] _params)
         {
             string resultText = $"[{_category}::{_key}]";
